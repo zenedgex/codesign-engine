@@ -24,7 +24,7 @@ PROJECTS = [
     {
         "id": "lamport", "name": "Lamport", "icon": "route",
         "area": "LLM deployment planning", "status": "Open source · hackathon open",
-        "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist. Hackathon to 10 January 2027, ₹1,00,000 in prizes.",
+        "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist. Hackathon to 10 January 2027, ₹5,00,000 in prizes.",
         "contact": ("lamport/hackathon/", "Join the hackathon"),
         "hint": "The model, your GPUs or the chip you are designing, and your latency target",
         "pages": [("lamport/", "Overview", "route"), ("lamport/hackathon/", "Hackathon", "trophy")],
