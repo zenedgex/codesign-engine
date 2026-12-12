@@ -22,6 +22,14 @@ PROJECTS = [
         "pages": [("perch/", "Overview", "server")],
     },
     {
+        "id": "lamport", "name": "Lamport", "icon": "route",
+        "area": "LLM deployment planning", "status": "Open source · hackathon open",
+        "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist. Hackathon to 10 January 2027, ₹1,00,000 in prizes.",
+        "contact": ("lamport/#contact", "Join the hackathon"),
+        "hint": "The model, your GPUs or the chip you are designing, and your latency target",
+        "pages": [("lamport/", "Overview", "route")],
+    },
+    {
         "id": "proprio", "name": "Proprio", "icon": "bot",
         "area": "Robot inference", "status": "Technical preview",
         "blurb": "Runs an unmodified vision-language-action robot policy faster and proves, tick by tick, that the actions are bit-identical to the policy as trained.",
@@ -58,6 +66,7 @@ ICONS = {
     "server": '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>',
     "bot": '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/>',
     "chart": '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17V9"/>',
+    "route": '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     "play": '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
     "message": '<path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12z"/>',

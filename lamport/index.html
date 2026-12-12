@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing. Hackathon 13 Dec 2026 to 10 Jan 2027, with ₹1,00,000 in prizes.">
+<meta property="og:title" content="Lamport: LLM deployment planner, and its hackathon">
+<meta property="og:description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing. Hackathon 13 Dec 2026 to 10 Jan 2027, with ₹1,00,000 in prizes.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Lamport: LLM deployment planner and hackathon · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Lamport page: the site's light world and lime accent. Hero with an input-to-plan figure, measured
+   proof row, what it does, evidence with gaps labelled, the hackathon, challenges, how to join. */
+:root {
+  --void: #FFFFFF; --slab: #F6F7F3; --slab-2: #EFF1EB; --slab-3: #E7EAE2;
+  --line: #E2E5DD; --line-2: #CFD4C7;
+  --text: #12161C; --muted: #4F5866; --faint: #6B7380;
+  --leaf: #A9CC72; --lime: #D0E6A5; --green: #4A7A16; --green-deep: #3F6B12; --green-2: #6A9A2C; --ok: #7FC8A9; --amber: #B7791F;
+  --display: 'Inter', 'Arial Black', Arial, sans-serif;
+  --body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+html { background: var(--void); scroll-behavior: smooth; scroll-padding-top: 84px }
+html, body { margin: 0 }
+img { max-width: 100% }
+[hidden] { display: none !important }
+body { background: var(--void); color: var(--text); font: 400 17px/1.6 var(--body); padding-inline: 20px; padding-block: 0 72px; -webkit-font-smoothing: antialiased }
+.wrap { max-width: 1200px; margin-inline: auto }
+a { color: var(--green); text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 3px }
+h1, h2, h3 { margin: 0; font-family: var(--display); text-wrap: balance }
+h1 { font-size: clamp(46px, 7vw, 100px); line-height: .94; font-weight: 770; font-stretch: 112%; letter-spacing: -.028em }
+h2 { font-size: clamp(30px, 4vw, 54px); line-height: 1.03; font-weight: 720; font-stretch: 110%; letter-spacing: -.02em }
+h3 { font-size: 20px; font-weight: 650; font-stretch: 106%; line-height: 1.2 }
+p { margin: 0; max-width: 64ch }
+h1 em, h2 em { font-style: normal; background: linear-gradient(92deg, var(--green-deep), var(--green-2)); -webkit-background-clip: text; background-clip: text; color: transparent }
+.label { font: 500 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--faint); display: flex; align-items: center; gap: 12px }
+.label::after { content: ""; flex: 0 0 40px; height: 1px; background: var(--line-2) }
+
+.bar { position: sticky; top: 0; z-index: 20; margin-inline: -20px; padding: 14px 20px; background: color-mix(in srgb, var(--void) 78%, transparent); backdrop-filter: saturate(140%) blur(14px); border-bottom: 1px solid var(--line) }
+.bar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap }
+.mark { display: flex; align-items: center; gap: 10px; font: 700 15px/1 var(--display); font-stretch: 116%; letter-spacing: .02em; color: var(--text); text-decoration: none }
+.mark svg { width: 24px; height: 24px }
+.bar nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; align-items: center }
+.bar nav a { color: var(--muted); text-decoration: none }
+.bar nav a:hover, .bar nav a.on { color: var(--text) }
+.bar nav a.go { color: #11160B; background: linear-gradient(92deg, var(--leaf), var(--lime)); padding: 8px 14px; border-radius: 999px; font-weight: 600 }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; padding-block: 110px 40px }
+.hero > * { min-width: 0 }
+.copy { display: flex; flex-direction: column; gap: 26px }
+.kicker { font: 500 12.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--green); display: flex; align-items: center; gap: 12px }
+.kicker::before { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, var(--leaf), var(--lime)) }
+.sub { font: 500 clamp(18px, 1.7vw, 22px)/1.45 var(--body); max-width: 46ch }
+.chip { align-self: flex-start; font: 500 12.5px/1.3 var(--mono); color: var(--muted); border: 1px solid var(--line-2); background: var(--slab); padding: 9px 12px; border-radius: 999px }
+.chip b { color: var(--green); font-weight: 500 }
+.cta { display: flex; gap: 14px; flex-wrap: wrap }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border-radius: 4px; font: 600 15px/1 var(--body); text-decoration: none }
+.btn.primary { background: linear-gradient(92deg, var(--leaf), var(--lime)); color: #11160B; box-shadow: 0 10px 40px -12px rgba(169, 204, 114, .55) }
+.btn.line { color: var(--text); border: 1px solid var(--line-2); background: var(--slab) }
+
+/* Hero visual: three inputs into Lamport, out comes a plan and its launch command. */
+.flow { margin: 0; max-width: 520px; width: 100%; justify-self: end; border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: radial-gradient(90% 90% at 70% 20%, rgba(169, 204, 114,.16), transparent 60%), var(--slab); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.flow .in { border: 1px solid var(--line-2); background: var(--void); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; min-width: 0 }
+.flow .in span { font: 500 10.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint) }
+.flow .in b { font: 600 13px/1.3 var(--body) }
+.flow .core { grid-column: 1 / -1; position: relative; margin-top: 18px; text-align: center; padding: 14px; border-radius: 8px; background: linear-gradient(92deg, var(--leaf), var(--lime)); color: #11160B; font: 700 18px/1.1 var(--display); font-stretch: 112% }
+.flow .core small { display: block; margin-top: 6px; font: 500 11.5px/1.3 var(--mono); letter-spacing: .02em; font-stretch: 100% }
+.flow .core::before, .flow .out::before { content: "↓"; position: absolute; top: -19px; left: 50%; transform: translateX(-50%); color: var(--green); font: 600 15px/1 var(--mono) }
+.flow .out { grid-column: 1 / -1; position: relative; margin: 18px 0 0; padding: 14px 16px; border-radius: 8px; background: #12161C; color: #E7EAE2; font: 400 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
+.flow .out .c { color: #8C95A3 } .flow .out .g { color: var(--leaf) }
+.flow figcaption { grid-column: 1 / -1; font: 400 13px/1.45 var(--body); color: var(--muted) }
+.card.prize h3 { font: 700 clamp(26px, 2.6vw, 34px)/1 var(--display); font-stretch: 112% }
+.cta.col { flex-direction: column; align-items: stretch }
+code { font: 400 .9em var(--mono); background: var(--slab-2); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px }
+
+section { padding-block: 120px 0; display: flex; flex-direction: column; gap: 40px }
+.head { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: end }
+.head > * { min-width: 0 }
+.head .body { color: var(--muted); font-size: 18px; display: flex; flex-direction: column; gap: 14px }
+.stack { display: flex; flex-direction: column; gap: 20px }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.card { background: var(--slab); border: 1px solid var(--line); border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 12px; min-width: 0 }
+.card p { color: var(--muted); font-size: 15.5px }
+.card .k { font: 500 11.5px/1 var(--mono); letter-spacing: .16em; color: var(--green) }
+table { width: 100%; border-collapse: collapse; font-size: 15.5px }
+th { text-align: left; font: 500 11.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); padding: 0 16px 14px 0 }
+td { padding: 15px 16px 15px 0; border-top: 1px solid var(--line); color: var(--muted); vertical-align: top }
+td:first-child { color: var(--text); white-space: nowrap }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono) }
+.tbl { overflow-x: auto; background: var(--slab); border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px }
+.tbl table { min-width: 720px }
+tr.ours td { background: rgba(208,230,165,.18) }
+tr.ours td:first-child { color: var(--green-deep); font-weight: 600 }
+.proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+.metric { padding: 30px 22px 30px 0; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.metric + .metric { padding-left: 22px; border-left: 1px solid var(--line) }
+.metric b { font: 680 clamp(30px, 3.3vw, 44px)/1 var(--display); font-stretch: 112%; letter-spacing: -.01em }
+.metric span { font-size: 14px; color: var(--muted); line-height: 1.45 }
+.jump { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px }
+.jump a { font: 500 13px/1 var(--body); color: var(--muted); text-decoration: none; border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 13px; background: var(--slab) }
+.jump a:hover { color: var(--text); border-color: var(--green) }
+.fine { font-size: 14px; color: var(--faint); max-width: 96ch }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap }
+.tag.m { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent) }
+.tag.d { color: var(--amber); border-color: rgba(183,121,31,.4) }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--slab) }
+.steps > div { padding: 26px 22px; display: flex; flex-direction: column; gap: 10px; border-left: 1px solid var(--line); min-width: 0 }
+.steps > div:first-child { border-left: none }
+.steps p { color: var(--muted); font-size: 15px }
+.steps .k, .card .k { font: 500 11.5px/1 var(--mono); letter-spacing: .16em; color: var(--green) }
+.st { font: 500 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; padding: 6px 8px; border-radius: 4px; align-self: flex-start }
+.st.done { color: #0B2A1E; background: var(--ok) }
+.st.now { color: #11160B; background: var(--lime) }
+.st.next { color: var(--muted); border: 1px solid var(--line-2) }
+.close { margin-top: 120px; border: 1px solid var(--line); border-radius: 14px; padding: 64px 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: center; background: radial-gradient(80% 140% at 100% 0%, color-mix(in srgb, var(--leaf) 28%, transparent), transparent 60%), var(--slab) }
+.close > * { min-width: 0 }
+.mail code { color: var(--text); background: var(--slab-2); border: 1px solid var(--line-2); padding: 12px 14px; border-radius: 4px; font: 400 15px/1 var(--mono); user-select: all; display: inline-block }
+footer { margin-top: 80px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--faint); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap }
+footer a { color: var(--muted); text-decoration: none }
+ul.plain { margin: 0; padding-left: 1.1em; color: var(--muted); max-width: 70ch; display: grid; gap: 8px }
+
+@media (max-width: 960px) {
+  .hero, .head, .close { grid-template-columns: minmax(0, 1fr); gap: 32px }
+  .hero { padding-block: 64px 0 }
+  .flow { justify-self: start; max-width: 520px }
+  .grid3 { grid-template-columns: minmax(0, 1fr) }
+  .proof, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .metric:nth-child(3) { padding-left: 0; border-left: none }
+  .metric:nth-child(n+3) { border-top: 1px solid var(--line) }
+  .steps > div:nth-child(3) { border-left: none }
+  .steps > div:nth-child(n+3) { border-top: 1px solid var(--line) }
+  .close { padding: 36px 26px }
+  section { padding-block: 88px 0 }
+}
+@media (max-width: 560px) {
+  .proof, .steps { grid-template-columns: minmax(0, 1fr) }
+  .metric + .metric, .steps > div + div { padding-left: 0; border-left: none; border-top: 1px solid var(--line) }
+  .steps > div + div { padding-left: 22px }
+}
+</style>
+<link rel="stylesheet" href="../assets/zx.css">
+</head>
+<body>
+<!--zx:header-->
+<header class="zx-header">
+  <div class="zx-header__row">
+    <button class="zx-icon-btn zx-menu" type="button" aria-label="Open navigation" aria-controls="zx-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="zx-logo" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <div class="zx-header__end">
+      <button class="zx-search-btn" type="button" data-zx-search aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+      <a class="zx-pill" href="../contact/">Contact us</a>
+    </div>
+  </div>
+</header>
+<nav class="zx-tabs" aria-label="Main"><div class="zx-tabs__in"><a href="../">Home</a><a href="../projects/" aria-current="page">Projects</a><a href="../contact/">Contact</a></div></nav>
+<!--/zx:header-->
+<div class="zx-shell">
+<!--zx:side-->
+<aside class="zx-side" id="zx-side" aria-label="Site">
+  <div class="zx-side__head"><a class="zx-logo" href="../"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg-side" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a></div>
+  <nav class="zx-nav" aria-label="Pages">
+    <a class="zx-nav__link" href="../" data-zx-page="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home</span></a>
+    <a class="zx-nav__link" href="../projects/" data-zx-page="Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>All projects</span></a>
+    <p class="zx-nav__group">Perch</p>
+    <a class="zx-nav__link" href="../perch/" data-zx-page="Perch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg><span>Overview</span></a>
+    <p class="zx-nav__group">Lamport</p>
+    <a class="zx-nav__link" href="../lamport/" data-zx-page="Lamport" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/></svg><span>Overview</span></a>
+    <p class="zx-nav__group">Proprio</p>
+    <a class="zx-nav__link" href="../proprio/" data-zx-page="Proprio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></svg><span>Overview</span></a>
+    <p class="zx-nav__group">Atelier Studio</p>
+    <a class="zx-nav__link" href="../engine/" data-zx-page="Atelier Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Overview</span></a>
+    <a class="zx-nav__link" href="../technology/" data-zx-page="Atelier Studio · Technology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Technology</span></a>
+    <a class="zx-nav__link" href="../benchmarks/" data-zx-page="Atelier Studio · Benchmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17V9"/></svg><span>Benchmarks</span></a>
+    <a class="zx-nav__link" href="../demo/" data-zx-page="Atelier Studio · Live demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>Live demo</span></a>
+    <p class="zx-nav__group">Sutra NPU IP</p>
+    <a class="zx-nav__link" href="../ip/" data-zx-page="Sutra NPU IP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span>Overview</span></a>
+    <p class="zx-nav__group">Company</p>
+    <a class="zx-nav__link" href="../contact/" data-zx-page="Contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12z"/></svg><span>Contact</span></a>
+    <a class="zx-nav__link" href="mailto:hello@zenedgex.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>hello@zenedgex.in</span><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  </nav>
+</aside>
+<!--/zx:side-->
+<div class="zx-scrim"></div>
+<main class="zx-main" id="zx-main">
+
+<div class="wrap" id="top">
+  <div class="hero">
+    <div class="copy">
+      <p class="kicker">Lamport · open-source deployment planner</p>
+      <h1>Where every byte lives. <em>Decided, not guessed.</em></h1>
+      <p class="sub">Lamport plans how to run a large language model: the split across devices, the card count, which memory tier holds which weights, experts and KV cache, and the exact vLLM or SGLang command that runs it. It also sizes accelerators that don't exist yet.</p>
+      <p class="chip"><b>Open source, Apache-2.0</b> · Rust core, Python CLI · never changes model math</p>
+      <div class="cta"><a class="btn primary" href="#hackathon">Hackathon: ₹1,00,000 in prizes <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport">GitHub</a></div>
+    </div>
+    <figure class="flow" aria-label="Lamport takes a model, a machine and a workload, and returns a plan and the launch command">
+      <div class="in"><span>Model</span><b>HF config</b></div>
+      <div class="in"><span>Machine</span><b>GPUs, SRAM, HBM, links</b></div>
+      <div class="in"><span>Workload</span><b>traffic mix, SLO</b></div>
+      <div class="core">Lamport<small>split search · MILP placement · calibrated cost model</small></div>
+      <pre class="out"><span class="c"># predicted, with its reason</span>
+split: tp=4 dp=2 ep=True
+predicted: 4.21 ms/token
+ties within 10%: tp=2 dp=4, tp=8
+<span class="g">vllm serve … --tensor-parallel-size 4 \
+  --data-parallel-size 2 --enable-expert-parallel</span></pre>
+      <figcaption>Qwen3-30B-A3B on 8×H100 for a real traffic mix, abridged from the README. Uncalibrated prediction.</figcaption>
+    </figure>
+  </div>
+
+  <nav class="jump" aria-label="On this page"><a href="#what">What it does</a><a href="#evidence">Evidence</a><a href="#hackathon">Hackathon</a><a href="#challenges">Challenges</a><a href="#join">How to join</a></nav>
+  <div class="proof" id="keys" style="margin-top:12px"><div class="metric"><b>5–15%</b><span>TPOT error on held-out published runs after calibration, most GPUs (MI325X 30%) <span class="tag m">measured</span></span></div><div class="metric"><b>98.7%</b><span>of configuration pairs predicted more than 10% apart are ordered correctly <span class="tag m">measured</span></span></div><div class="metric"><b>86%</b><span>of the time it picks the best tensor-parallel degree at a 20 ms target <span class="tag m">measured</span></span></div><div class="metric"><b>1.6–2.1×</b><span>predicted gain on MoE models over the engine default, not yet measured on hardware <span class="tag d">predicted</span></span></div></div>
+
+  <section id="what">
+    <div class="head">
+      <div class="stack"><p class="label">What it does</p><h2>One plan, <em>from model to launch command.</em></h2></div>
+      <div class="body"><p>On memory-centric accelerators, and increasingly on GPUs, speed is set by where bytes live. Lamport makes those choices from first principles and says why, instead of by rule of thumb.</p></div>
+    </div>
+    <div class="steps">
+      <div><span class="k">01 / PLAN</span><h3>Search the split</h3><p>TP, DP, PP and expert parallelism, with exact pruning, against your latency target and traffic mix.</p></div>
+      <div><span class="k">02 / PLACE</span><h3>Place every byte</h3><p>Weights, experts and KV cache across SRAM, HBM, DRAM and host memory, solved as a MILP.</p></div>
+      <div><span class="k">03 / RUN</span><h3>Launch and check</h3><p>The vLLM or SGLang command, run with allow-listed flags only, and an A/B test against the engine default with 95% intervals.</p></div>
+      <div><span class="k">04 / SIZE</span><h3>Size the silicon</h3><p>Vary SRAM, bandwidth or chiplets on a chip that doesn't exist yet, with die yield and cost, before tape-out.</p></div>
+    </div>
+  </section>
+
+  <section id="evidence">
+    <div class="head">
+      <div class="stack"><p class="label">Evidence</p><h2>What is measured, <em>and what isn't.</em></h2></div>
+      <div class="body"><p>Calibrated on published InferenceMAX results and checked on runs and models left out of the fit. The gaps are listed as plainly as the wins; the hackathon is aimed at them.</p></div>
+    </div>
+    <div class="tbl"><table><thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
+      <tr class="ours"><td>TPOT, held-out runs</td><td>5–15% median error on most GPUs; MI325X 30%</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>TPOT, held-out models</td><td>8–10% on Hopper; 21–35% on AMD and B200</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>Ranking configurations</td><td>98.7% correct when predicted more than 10% apart; 67% within 10%, so those count as ties</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>Choosing TP at 20 ms</td><td>Best option 86% of the time; always-TP8 loses in 56% of cases</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>Serving replay, 186 runs</td><td>Output per GPU within 5–24% calibrated, against 53–121% uncalibrated</td><td><span class="tag m">measured</span></td></tr>
+      <tr><td>TTFT under load</td><td>18–42% too low at 32–256 concurrent requests</td><td><span class="tag d">known gap</span></td></tr>
+      <tr><td>Plan vs engine default</td><td>1.6–2.1× on MoE models, from the model only; no end-to-end A/B yet</td><td><span class="tag d">predicted</span></td></tr>
+    </tbody></table></div>
+    <p class="fine">Sources and methods are in the repository's documentation. Published benchmark data is downloaded by script and not redistributed.</p>
+  </section>
+
+  <section id="hackathon">
+    <div class="head">
+      <div class="stack"><p class="label">Hackathon</p><h2>Make it measurably right. <em>₹1,00,000 in prizes.</em></h2></div>
+      <div class="body"><p><b style="color:var(--text)">13 December 2026 to 10 January 2027, 23:59 IST.</b> Online and open to anyone. Results by 24 January 2027.</p><p>Every challenge has a scoring script in the repository and a public leaderboard. Honest results count, including a measured loss. Most challenges need only a laptop.</p></div>
+    </div>
+    <div class="grid3">
+      <div class="card prize"><span class="k">TOP PRIZE</span><h3>₹25,000</h3><p>The most careful, reproducible A/B of Lamport's plan against the engine default on a real GPU. A well-measured loss can win.</p></div>
+      <div class="card prize"><span class="k">MODELLING</span><h3>₹15,000 + ₹15,000</h3><p>Fix TTFT under load, and transfer calibrations across models on AMD and B200. Each must beat its baseline, including on runs published after the start.</p></div>
+      <div class="card prize"><span class="k">EVERYTHING ELSE</span><h3>₹45,000</h3><p>₹10,000 for the best GPU calibration, ₹10,000 for the cheapest chip, ₹10,000 for the best new hardware, model, corpus or speed-up, and ₹3,000 for each of five good first issues.</p></div>
+    </div>
+  </section>
+
+  <section id="challenges">
+    <div class="head">
+      <div class="stack"><p class="label">Challenges</p><h2>Nine problems, <em>each with a score.</em></h2></div>
+      <div class="body"><p>Pick one, comment on its issue so others know, and score your work with <code>experiments/hackathon/score.py</code>. Lower is better unless noted.</p></div>
+    </div>
+    <div class="tbl"><table><thead><tr><th>#</th><th>Challenge</th><th>You need</th><th>Score</th><th class="n">Prize</th></tr></thead><tbody>
+      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/32">1</a></td><td>Measure it for real</td><td>A GPU running vLLM or SGLang</td><td>Plan throughput ÷ engine default, with a 95% interval</td><td class="n">₹25,000</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/33">2</a></td><td>Calibrate your GPU</td><td>A GPU</td><td>Median error on held-out runs</td><td class="n">₹10,000</td></tr>
+      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/34">3</a></td><td>Fix TTFT under load</td><td>A laptop</td><td>Median TTFT error over 186 runs, today 29.0%</td><td class="n">₹15,000</td></tr>
+      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/35">4</a></td><td>Transfer across models on AMD and B200</td><td>A laptop</td><td>Held-out-model error, today 29.4%</td><td class="n">₹15,000</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/36">5</a></td><td>New hardware</td><td>Public documentation</td><td>Validated machine file, share of sourced figures</td><td class="n">pool</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/37">6</a></td><td>New models</td><td>A laptop</td><td>Exact parameter count, plus one published check</td><td class="n">pool</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/38">7</a></td><td>Grow the corpus</td><td>Care with sources</td><td>Points accepted, held-out error</td><td class="n">pool</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/39">8</a></td><td>Design the cheapest chip</td><td>A laptop</td><td>Cost of Llama-3.1-70B at 10 ms/token</td><td class="n">₹10,000</td></tr>
+      <tr><td><a href="https://github.com/inferphysics/lamport/issues/40">9</a></td><td>Make the planner faster</td><td>Rust</td><td>Benchmark time, results unchanged</td><td class="n">pool</td></tr>
+    </tbody></table></div>
+    <p class="fine">"Pool" is one ₹10,000 prize for the best single contribution across challenges 5, 6, 7 and 9. Full rules and prize terms are in <a href="https://github.com/inferphysics/lamport/blob/main/HACKATHON.md">HACKATHON.md</a>. Maintainers can take part but can't win prizes.</p>
+  </section>
+
+  <section id="join">
+    <div class="head">
+      <div class="stack"><p class="label">How to join</p><h2>Four steps, <em>no sign-up form.</em></h2></div>
+      <div class="body"><p>Everything happens on GitHub. Questions and team-finding go in the repository's Discussions.</p></div>
+    </div>
+    <div class="steps">
+      <div><span class="k">01 / PICK</span><h3>Choose a challenge</h3><p>Comment on its issue, labelled <code>hackathon</code>, so others can see who is working on what.</p></div>
+      <div><span class="k">02 / BUILD</span><h3>Work on a fork</h3><p>Read CONTRIBUTING.md first: every figure needs a source, nothing is tuned to a test set, and the full gate must pass.</p></div>
+      <div><span class="k">03 / SCORE</span><h3>Run the scorer</h3><p><code>score.py &lt;challenge&gt;</code> prints your score and a leaderboard row.</p></div>
+      <div><span class="k">04 / SUBMIT</span><h3>Open a pull request</h3><p>Title it <code>[hackathon N] …</code> with the scorer output, exact commands and your environment. Merged entries join the leaderboard.</p></div>
+    </div>
+  </section>
+
+  <div class="close" id="contact">
+    <div class="stack">
+      <p class="label">Start tomorrow</p>
+      <h2 style="font-size:clamp(30px,3.6vw,48px)">Bring a GPU or a laptop, <em>leave a measured result.</em></h2>
+      <p style="color:var(--muted)">The hackathon opens on 13 December 2026. Read the rules, pick a challenge and say hello in Discussions.</p>
+    </div>
+    <div class="cta col"><a class="btn primary" href="https://github.com/inferphysics/lamport/blob/main/HACKATHON.md">Read the rules <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport/discussions/50">Discussions</a><a class="btn line" href="https://github.com/inferphysics/lamport/blob/main/docs/hackathon/leaderboard.md">Leaderboard</a></div>
+  </div>
+
+  <!--zx:pager-->
+<nav class="zx-pager" aria-label="Pages"><a class="prev" href="../perch/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span><small>Previous</small><b>Perch</b></span></a><a class="next" href="../proprio/"><span><small>Next</small><b>Proprio</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+<!--/zx:pager-->
+</div>
+
+</main>
+</div>
+<div class="zx-footer"><div class="zx-footer__in"><footer>
+    <span>© 2026 ZenEdgeX · Lamport is open source under Apache-2.0</span>
+    <!--zx:footnav-->
+<nav aria-label="Footer"><a href="../projects/">Projects</a><a href="../contact/">Contact</a><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></nav>
+<!--/zx:footnav-->
+  </footer></div></div>
+
+<script src="../assets/zx.js" defer></script>
+</body>
+</html>
