@@ -259,7 +259,7 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
 
 <div class="wrap" id="top">
 
-  <nav class="jump" aria-label="On this page"><a href="#timeline">Timeline</a><a href="#prizes">Prizes</a><a href="#challenges">Challenges</a><a href="#first">Good first issues</a><a href="#how">How to enter</a><a href="#judging">Judging</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#timeline">Timeline</a><a href="#leaderboard">Leaderboard</a><a href="#prizes">Prizes</a><a href="#challenges">Challenges</a><a href="#first">Good first issues</a><a href="#how">How to enter</a><a href="#judging">Judging</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></nav>
 
   <section id="why">
     <div class="split">
@@ -281,6 +281,25 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
       <li><time>After 10 Jan</time><h3>Final scoring</h3><p>Challenges 3 and 4 are re-scored on runs published after 13 December, which nobody could have fitted to.</p></li>
       <li><time>By 24 Jan 2027</time><h3>Results</h3><p>Winners announced in Discussions and on the leaderboard. Every merged entry is credited.</p></li>
     </ol>
+  </section>
+
+  <section id="leaderboard">
+    <div class="split">
+      <div><p class="label">Leaderboard · updated 13 Dec 2026</p><h2>Merged entries, <em>re-scored on main.</em></h2></div>
+      <div class="prose"><p>Every merged entry is re-scored by a maintainer on <code>main</code>. A place isn't a prize: winners are decided after the close on 10 January, and anyone can still beat an entry before then. Challenges 3 and 4 are re-scored on held-out runs after the close.</p></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Challenge</th><th>Contributor</th><th class="n">Score</th><th>Entry</th><th>PR</th></tr></thead>
+        <tbody>
+          <tr><td>3 · TTFT under load</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">25.5%<br><small>baseline 29.0%</small></td><td>Block-scaled formats use their native compute peak; attention runs at the activation format's peak. Throughput 13.1%, 186 runs. Provisional until held-out scoring.</td><td><a href="https://github.com/inferphysics/lamport/pull/64">#64</a></td></tr>
+          <tr><td>5 · New hardware</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">67%<br><small>sourced</small></td><td>Intel Gaudi 3, 8 cards on a RoCE mesh, with Intel FP8 throughput trust checks.</td><td><a href="https://github.com/inferphysics/lamport/pull/57">#57</a></td></tr>
+          <tr><td>6 · New models</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">pass</td><td>Qwen3.5, dense and MoE, parameter counts exact against the published checkpoints.</td><td><a href="https://github.com/inferphysics/lamport/pull/58">#58</a></td></tr>
+          <tr><td>Good first issue #43</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">first</td><td>Worked guide: plan Qwen3-30B-A3B on 2× H100 with public calibration.</td><td><a href="https://github.com/inferphysics/lamport/pull/56">#56</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose" style="margin-top:14px"><a href="https://github.com/inferphysics/lamport/blob/main/docs/hackathon/leaderboard.md">Full leaderboard and baselines on GitHub →</a></p>
   </section>
 
   <section id="prizes">
