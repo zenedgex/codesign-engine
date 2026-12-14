@@ -281,7 +281,7 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
       <div><p class="label">Why this hackathon</p><h2>A planner is only as good <em>as its last measurement.</em></h2></div>
       <div class="prose">
         <p><a href="../">Lamport</a> is an open-source planner for LLM inference. It chooses how to split a model across devices, where every weight and KV-cache byte lives, and the exact vLLM or SGLang command to run. It also sizes accelerators before they are built.</p>
-        <p>Calibrated on published GPU results, it predicts per-token latency within about 5–15% on held-out runs. But it has never been measured end to end against an engine's default on real hardware, and it has two known gaps: time to first token under load, and transfer across models on AMD and B200.</p>
+        <p>Calibrated on published GPU results, it predicts per-token latency within about 5–15% on held-out runs. Its first runs on real H100s ranked plans correctly and found two planner errors, since fixed. But its predicted gains on MoE models are unmeasured, and it has known gaps: time to first token under load, transfer across models on AMD and B200, and small models.</p>
         <p>Those are problems no single team can close alone. Every challenge below has an objective score from a script in the repository, so the best work wins on evidence, not on presentation.</p>
       </div>
     </div>

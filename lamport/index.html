@@ -224,7 +224,7 @@ ties within 10%: tp=2 dp=4, tp=8
   </div>
 
   <nav class="jump" aria-label="On this page"><a href="#what">What it does</a><a href="#evidence">Evidence</a><a href="#hackathon">Hackathon</a><a href="#challenges">Challenges</a><a href="#join">How to join</a></nav>
-  <div class="proof" id="keys" style="margin-top:12px"><div class="metric"><b>5–15%</b><span>TPOT error on held-out published runs after calibration, most GPUs (MI325X 30%) <span class="tag m">measured</span></span></div><div class="metric"><b>98.7%</b><span>of configuration pairs predicted more than 10% apart are ordered correctly <span class="tag m">measured</span></span></div><div class="metric"><b>86%</b><span>of the time it picks the best tensor-parallel degree at a 20 ms target <span class="tag m">measured</span></span></div><div class="metric"><b>1.6–2.1×</b><span>predicted gain on MoE models over the engine default, not yet measured on hardware <span class="tag d">predicted</span></span></div></div>
+  <div class="proof" id="keys" style="margin-top:12px"><div class="metric"><b>5–15%</b><span>TPOT error on held-out published runs after calibration, most GPUs (MI325X 29%) <span class="tag m">measured</span></span></div><div class="metric"><b>98.7%</b><span>of configuration pairs predicted more than 10% apart are ordered correctly <span class="tag m">measured</span></span></div><div class="metric"><b>86%</b><span>of the time it picks the best tensor-parallel degree at a 20 ms target <span class="tag m">measured</span></span></div><div class="metric"><b>1.6–2.1×</b><span>predicted gain on MoE models over the engine default, not yet measured on hardware <span class="tag d">predicted</span></span></div></div>
 
   <section id="what">
     <div class="head">
@@ -242,16 +242,19 @@ ties within 10%: tp=2 dp=4, tp=8
   <section id="evidence">
     <div class="head">
       <div class="stack"><p class="label">Evidence</p><h2>What is measured, <em>and what isn't.</em></h2></div>
-      <div class="body"><p>Calibrated on published InferenceMAX results and checked on runs and models left out of the fit. The gaps are listed as plainly as the wins; the hackathon is aimed at them.</p></div>
+      <div class="body"><p>Calibrated on published InferenceMAX results, checked on runs and models left out of the fit, and on our own runs on 4× H100. The gaps are listed as plainly as the wins; the hackathon is aimed at them.</p></div>
     </div>
     <div class="tbl"><table><thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
-      <tr class="ours"><td>TPOT, held-out runs</td><td>5–15% median error on most GPUs; MI325X 30%</td><td><span class="tag m">measured</span></td></tr>
-      <tr class="ours"><td>TPOT, held-out models</td><td>8–10% on Hopper; 21–35% on AMD and B200</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>TPOT, held-out runs</td><td>5–15% median error on most GPUs; MI325X 29%</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>TPOT, held-out models</td><td>8–9% on Hopper; 20–37% on AMD and B200</td><td><span class="tag m">measured</span></td></tr>
       <tr class="ours"><td>Ranking configurations</td><td>98.7% correct when predicted more than 10% apart; 67% within 10%, so those count as ties</td><td><span class="tag m">measured</span></td></tr>
       <tr class="ours"><td>Choosing TP at 20 ms</td><td>Best option 86% of the time; always-TP8 loses in 56% of cases</td><td><span class="tag m">measured</span></td></tr>
-      <tr class="ours"><td>Serving replay, 186 runs</td><td>Output per GPU within 5–24% calibrated, against 53–121% uncalibrated</td><td><span class="tag m">measured</span></td></tr>
-      <tr><td>TTFT under load</td><td>18–42% too low at 32–256 concurrent requests</td><td><span class="tag d">known gap</span></td></tr>
-      <tr><td>Plan vs engine default</td><td>1.6–2.1× on MoE models, from the model only; no end-to-end A/B yet</td><td><span class="tag d">predicted</span></td></tr>
+      <tr class="ours"><td>Serving replay, 186 runs</td><td>Output per GPU within 5–22% calibrated, against 62–122% uncalibrated</td><td><span class="tag m">measured</span></td></tr>
+      <tr><td>TTFT under load</td><td>12–42% too low at 32–256 concurrent requests</td><td><span class="tag d">known gap</span></td></tr>
+      <tr class="ours"><td>Plan vs vLLM default, 4× H100</td><td>Gemma-3-1B: replicas, 1.70× lower TPOT. Llama-3.1-8B: keeps the default, which beat replicas by 1.15×</td><td><span class="tag m">measured</span></td></tr>
+      <tr class="ours"><td>Simulator vs H100 runs, same requests</td><td>TPOT within 8% on Llama-3.1-8B and Qwen3-30B-A3B</td><td><span class="tag m">measured</span></td></tr>
+      <tr><td>Small models</td><td>Gemma-3-1B TPOT 18–41% optimistic; a per-step cost not yet attributed</td><td><span class="tag d">known gap</span></td></tr>
+      <tr><td>Plan vs engine default, MoE</td><td>1.6–2.1× from the model only; not yet measured on hardware</td><td><span class="tag d">predicted</span></td></tr>
     </tbody></table></div>
     <p class="fine">Sources and methods are in the repository's documentation. Published benchmark data is downloaded by script and not redistributed.</p>
   </section>
