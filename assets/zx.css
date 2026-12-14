@@ -32,6 +32,8 @@ h2 { font-weight: 700; letter-spacing: -.035em; line-height: 1.12 }
 .zx-main h2 { font-size: clamp(26px, 2.7vw, 38px) }
 h3 { font-weight: 600; letter-spacing: -.015em }
 h1 em, h2 em { background: linear-gradient(35deg, var(--green-deep), var(--green-2) 70%, #8BB548); -webkit-background-clip: text; background-clip: text; color: transparent }
+/* italic glyphs overhang their box; pad so background-clip:text doesn't cut the last letter of each line */
+h1 em, h2 em, .zx-hero h1 em { padding-right: .12em; margin-right: -.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone }
 .label, .kicker, .eyebrow { letter-spacing: .12em !important }
 .label::after { background: var(--line) !important }
 a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px }

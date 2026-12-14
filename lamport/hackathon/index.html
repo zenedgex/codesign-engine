@@ -96,6 +96,8 @@ ul.plain { margin: 0; padding-left: 1.1em; color: var(--muted); max-width: 70ch;
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(169,204,114,0) } 100% { box-shadow: 0 0 0 0 rgba(169,204,114,0) } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none } }
 .lede { font-size: clamp(17px, 1.5vw, 20px); color: #C9D1BF; max-width: 50ch }
+.cta { display: flex; gap: 14px; flex-wrap: wrap }
+.btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap }
 .btn.ghost { color: #EEF2E8; border: 1px solid rgba(238,242,232,.3) }
 .clock { border: 1px solid rgba(238,242,232,.16); border-radius: 14px; padding: 26px; background: rgba(255,255,255,.04); display: grid; gap: 20px }
 .clock__label { font: 500 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #9AA58C }
@@ -124,7 +126,8 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
 .prize { background: var(--slab); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
 .prize.big { grid-row: span 2; background: radial-gradient(90% 70% at 100% 0%, rgba(169,204,114,.35), transparent 65%), var(--slab); justify-content: flex-end }
 .prize b { font: 700 clamp(24px, 2.4vw, 32px)/1 var(--display); font-stretch: 112% }
-.prize.big b { font-size: clamp(40px, 4.4vw, 60px) }
+.prize.big { container-type: inline-size }
+.prize.big b { font-size: clamp(30px, 17cqi, 60px); white-space: nowrap }
 .prize p { color: var(--muted); font-size: 14.5px }
 .sw { width: 22px; height: 6px; border-radius: 3px }
 .filter { display: flex; gap: 8px; flex-wrap: wrap }
@@ -188,6 +191,18 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
   .ch summary { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 16px }
   .ch .need { display: none }
   .clock__digits { gap: 6px }
+  /* leaderboard rows become cards: challenge | PR, contributor | score, then the entry */
+  #leaderboard .tbl { padding: 6px 18px }
+  #leaderboard table { min-width: 0 }
+  #leaderboard thead { display: none }
+  #leaderboard tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--line) }
+  #leaderboard tr:first-child { border-top: 0 }
+  #leaderboard td { border: 0; padding: 0; white-space: normal }
+  #leaderboard td:nth-child(1) { grid-area: 1 / 1; font-weight: 600 }
+  #leaderboard td:nth-child(5) { grid-area: 1 / 2; text-align: right }
+  #leaderboard td:nth-child(2) { grid-area: 2 / 1 }
+  #leaderboard td:nth-child(3) { grid-area: 2 / 2 }
+  #leaderboard td:nth-child(4) { grid-area: 3 / 1 / 4 / 3; font-size: 14.5px }
 }
 </style>
 <link rel="stylesheet" href="../../assets/zx.css">
