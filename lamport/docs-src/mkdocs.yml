@@ -1,0 +1,127 @@
+# Lamport documentation site, published at zenedgex.in/lamport/docs/.
+# Build with: python lamport/docs-src/build.py --lamport <path to a Lamport checkout>
+site_name: Lamport
+site_description: Open-source LLM deployment planner and pre-silicon sizer
+site_url: https://zenedgex.in/lamport/docs/
+repo_url: https://github.com/inferphysics/lamport
+repo_name: inferphysics/lamport
+edit_uri: edit/main/docs/
+copyright: Lamport is Apache-2.0. Documentation built from the repository.
+docs_dir: _build/docs  # staged by build.py: Lamport's docs/ plus pages/
+site_dir: ../docs
+
+theme:
+  name: material
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+extra_css:
+  - stylesheets/lamport.css
+
+hooks:
+  - hooks.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed: {alternate_style: true}
+
+# Per-machine pages are generated and linked from hardware/index.md, not listed in the nav.
+not_in_nav: |
+  /hardware/*.md
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Install: get-started/install.md
+      - Quickstart: get-started/quickstart.md
+      - "Worked guide: Qwen3-30B-A3B on 2× H100": qwen3-2xh100-guide.md
+  - Guides:
+      - Public calibration: design/public-calibration.md
+      - Sizing hardware: design/sizing.md
+      - Silicon cost model: design/silicon-cost.md
+      - P99 targets: design/tail.md
+      - Attention-FFN disaggregation: design/afd.md
+      - KV policy: design/kv-policy.md
+      - Running on GPUs: design/gpu-backend.md
+      - Deployment and engines: design/runtime-deployment.md
+      - For accelerator vendors: vendor-guide.md
+      - Pilots: pilot.md
+  - Hardware:
+      - hardware/index.md
+  - Reference:
+      - Command line: reference/cli.md
+      - Machine files: design/machine-file.md
+      - Cost model: design/cost-model.md
+      - HAL: hal.md
+      - Engine and vendor translation: design/export-translation-notes.md
+      - Security: design/security.md
+  - Accuracy:
+      - Accuracy statement: accuracy.md
+      - Headroom test (pre-registered): headroom-test.md
+      - Headroom report: headroom-report.md
+  - Design:
+      - Architecture: architecture.md
+      - Requirements: requirements.md
+      - Engineering principles: engineering-principles.md
+      - Decisions:
+          - decisions/0001-languages.md
+          - decisions/0002-languages-revised.md
+          - decisions/0003-gain-claims-by-interconnect.md
+          - decisions/0004-release-scope.md
+          - decisions/0005-rebalance-to-memory-centric.md
+          - decisions/0006-llmd-integration.md
+          - decisions/0007-core-scaffold.md
+          - decisions/0008-milp-solver.md
+          - decisions/0009-narrow-to-planner.md
+          - decisions/0010-hal-wire-protocol.md
+          - decisions/0012-dense-replicas-in-search.md
+          - decisions/0013-pp-stage-engine-overhead.md
+  - Community:
+      - Hackathon: community/hackathon.md
+      - Leaderboard: hackathon/leaderboard.md
+      - Contributing: community/contributing.md
+      - Changelog: community/changelog.md

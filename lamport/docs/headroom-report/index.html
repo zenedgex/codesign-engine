@@ -1,0 +1,3785 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source LLM deployment planner and pre-silicon sizer">
+      
+      
+      
+        <link rel="canonical" href="https://zenedgex.in/lamport/docs/headroom-report/">
+      
+      
+        <link rel="prev" href="../headroom-test/">
+      
+      
+        <link rel="next" href="../architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Headroom report - Lamport</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/lamport.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#headroom-report" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Lamport" class="md-header__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Lamport
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Headroom report
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../get-started/install/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../design/public-calibration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../accuracy/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Accuracy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../community/hackathon/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Community
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Lamport" class="md-nav__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Lamport
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../get-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qwen3-2xh100-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked guide: Qwen3-30B-A3B on 2× H100
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/public-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/sizing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sizing hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/silicon-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silicon cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/tail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P99 targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/afd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention-FFN disaggregation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/kv-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KV policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/gpu-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running on GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/runtime-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../vendor-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For accelerator vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pilot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/machine-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/cost-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HAL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/export-translation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine and vendor translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accuracy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy statement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../headroom-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom test (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom report
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary-2026-12-05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary (2026-12-05)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-checks-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust checks (§3)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trust checks (§3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-sn40l-16-chips-llama-31-8b-decode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. SN40L, 16 chips, Llama-3.1-8B decode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-corsair-llama-3-70b-2-mstoken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Corsair, Llama-3-70B, ~2 ms/token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-c-moe-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C, C-MoE. GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e-machine-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Machine files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-q1-and-q2-fixed-cells-m1m3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1: Q1 and Q2 (fixed cells, M1–M3)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1: Q1 and Q2 (fixed cells, M1–M3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#by-machine-and-model-medians" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By machine and model (medians)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-the-gain-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the gain comes from
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deepseek-v3-d4-on-sn40l" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeepSeek-V3 (D4) on SN40L
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#solver-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solver fix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-against-the-pre-registered-rule-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading against the pre-registered rule (§8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#known-limits-of-this-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known limits of this run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensitivity-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensitivity (§7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-the-dense-gain-is-small-diagnosis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the dense gain is small: diagnosis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q3-hal-runtime-management-on-memory-centric-chips-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q3-HAL: runtime management on memory-centric chips (§12)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q3-gpu-kv-tiering-and-routing-on-a-pcie-class-gpu-host-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q3-GPU: KV tiering and routing on a PCIe-class GPU host (§13)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Q3-GPU: KV tiering and routing on a PCIe-class GPU host (§13)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnosis-routing-vs-cpu-tier-policy-exploratory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosis: routing vs CPU-tier policy (exploratory)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-checks-c-and-c-moe-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust checks C and C-MoE (GPU)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-gpu-fixed-cells-static-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 (GPU), fixed cells: static planning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is-the-split-gain-an-artefact-of-optimistic-link-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Is the split gain an artefact of optimistic link latency?
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0001-languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001: Programming languages per module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0002-languages-revised/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002: Language choices revised after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0003-gain-claims-by-interconnect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003: Gain claims by interconnect class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0004-release-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004: Release scope after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0005-rebalance-to-memory-centric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005: Rebalance the releases toward memory-centric accelerators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0006-llmd-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006: llm-d integration and packaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0007-core-scaffold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007: Core scaffold — YAML parser, Python binding and schema generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0008-milp-solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008: MILP solver for placement — HiGHS through the highs crate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0009-narrow-to-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009: Narrow Lamport to a deployment planner and sizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0010-hal-wire-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010: HAL out-of-process wire protocol: length-prefixed JSON over a local socket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0012-dense-replicas-in-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012: Search independent replicas (DP) for dense models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0013-pp-stage-engine-overhead/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/hackathon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hackathon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hackathon/leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../community/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary-2026-12-05" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary (2026-12-05)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-checks-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust checks (§3)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Trust checks (§3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a-sn40l-16-chips-llama-31-8b-decode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. SN40L, 16 chips, Llama-3.1-8B decode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b-corsair-llama-3-70b-2-mstoken" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. Corsair, Llama-3-70B, ~2 ms/token
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-c-moe-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C, C-MoE. GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#e-machine-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Machine files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-1-q1-and-q2-fixed-cells-m1m3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1: Q1 and Q2 (fixed cells, M1–M3)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 1: Q1 and Q2 (fixed cells, M1–M3)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#headline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Headline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#by-machine-and-model-medians" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By machine and model (medians)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-the-gain-comes-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the gain comes from
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deepseek-v3-d4-on-sn40l" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeepSeek-V3 (D4) on SN40L
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#solver-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Solver fix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-against-the-pre-registered-rule-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading against the pre-registered rule (§8)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#known-limits-of-this-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known limits of this run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sensitivity-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sensitivity (§7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-the-dense-gain-is-small-diagnosis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the dense gain is small: diagnosis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q3-hal-runtime-management-on-memory-centric-chips-12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q3-HAL: runtime management on memory-centric chips (§12)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q3-gpu-kv-tiering-and-routing-on-a-pcie-class-gpu-host-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q3-GPU: KV tiering and routing on a PCIe-class GPU host (§13)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Q3-GPU: KV tiering and routing on a PCIe-class GPU host (§13)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#diagnosis-routing-vs-cpu-tier-policy-exploratory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosis: routing vs CPU-tier policy (exploratory)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trust-checks-c-and-c-moe-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trust checks C and C-MoE (GPU)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-2-gpu-fixed-cells-static-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 (GPU), fixed cells: static planning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is-the-split-gain-an-artefact-of-optimistic-link-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Is the split gain an artefact of optimistic link latency?
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/inferphysics/lamport/edit/main/docs/headroom-report.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="headroom-report">Headroom report<a class="headerlink" href="#headroom-report" title="Permanent link">&para;</a></h1>
+<p>Status: <strong>in progress</strong> (Phase 1 due 2026-12-26). Spec: <code>headroom-test.md</code>. Reproduce with <code>uv run python experiments/headroom/checks.py</code>.</p>
+<h2 id="summary-2026-12-05">Summary (2026-12-05)<a class="headerlink" href="#summary-2026-12-05" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result</th>
+<th>§8 threshold</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1: L-static vs best of B1 and generous B2</td>
+<td>1.09× median (MoE 1.18–2.40×, dense 1.01×)</td>
+<td>1.15×</td>
+<td>fails for dense; passes for MoE</td>
+</tr>
+<tr>
+<td>L-static vs B1 (vendor rules)</td>
+<td>1.58× median; ≥ 1.3× in 100% of sensitivity samples</td>
+<td>—</td>
+<td>automatic split selection pays</td>
+</tr>
+<tr>
+<td>Q2: B3 vs B0</td>
+<td>1.01×</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Phase 2 static (GPU)</td>
+<td>1.00×, except Qwen3-30B-A3B on 8× H100 1.76–2.06× (EP/DP vs TP=8)</td>
+<td>—</td>
+<td>split choice for MoE only</td>
+</tr>
+<tr>
+<td>Q3-HAL (runtime re-planning, memory-centric chips)</td>
+<td>1.00–1.06× at valid loads</td>
+<td>1.15×</td>
+<td>fails</td>
+</tr>
+<tr>
+<td>Q3-GPU (routing + CPU-tier KV, PCIe host)</td>
+<td>capacity 0.06× / 0.34× / 1.00×</td>
+<td>1.3× (N9)</td>
+<td>fails</td>
+</tr>
+</tbody>
+</table>
+<p>What holds up: automatic split and card-count selection against vendor rules, MoE expert placement, and pre-silicon sizing. What doesn't: runtime tiering, both on-chip and over PCIe. GPU numbers are uncalibrated (checks C-70B and C-MoE fail).</p>
+<p>All numbers are predictions of the uncalibrated NumPy reference model (<code>cost-model.md</code> §14 lists its defaults). Nothing here was tuned to make a check pass.</p>
+<h2 id="trust-checks-3">Trust checks (§3)<a class="headerlink" href="#trust-checks-3" title="Permanent link">&para;</a></h2>
+<h3 id="a-sn40l-16-chips-llama-31-8b-decode">A. SN40L, 16 chips, Llama-3.1-8B decode<a class="headerlink" href="#a-sn40l-16-chips-llama-31-8b-decode" title="Permanent link">&para;</a></h3>
+<p>Reference: ~1,100 tok/s per user. This is SambaNova's Hot Chips 2024 measurement; DFModel models 1,188. Batch 1 is assumed (not stated). The band is ±15%.</p>
+<table>
+<thead>
+<tr>
+<th>Calibration</th>
+<th>Best split</th>
+<th>tok/s</th>
+<th>Error</th>
+<th>Pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default (host 0.5 ms per step)</td>
+<td>TP 16</td>
+<td>884</td>
+<td>−20%</td>
+<td>no</td>
+</tr>
+<tr>
+<td>No host overhead</td>
+<td>TP 16</td>
+<td>1,597</td>
+<td>+45%</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The result is bracketed by the host overhead per step, which is unknown for SN40L. About 0.25 ms per step would match.</li>
+<li>Fitting it from this same figure would make the check circular, so A stays <strong>"consistency only"</strong> until the vendor calibration kit (<code>machine-file.md</code> §5) supplies a measured host overhead.</li>
+<li>The chip-to-chip link (25 GB/s, 150 ns) is a DFModel modelling input and adds 0.32 ms of TP all-reduce per token. It is the second-largest unknown.</li>
+</ul>
+<h3 id="b-corsair-llama-3-70b-2-mstoken">B. Corsair, Llama-3-70B, ~2 ms/token<a class="headerlink" href="#b-corsair-llama-3-70b-2-mstoken" title="Permanent link">&para;</a></h3>
+<p>The claim doesn't state the card count, so it <strong>can't be checked as specified</strong>. The model's best split per card count (MXINT4 weights, FP8 KV, weights filled fastest-first):</p>
+<table>
+<thead>
+<tr>
+<th>Cards</th>
+<th>Split</th>
+<th>TPOT</th>
+<th>Bottleneck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>TP 8</td>
+<td>89 ms</td>
+<td>LPDDR</td>
+</tr>
+<tr>
+<td>2</td>
+<td>TP 16</td>
+<td>47 ms</td>
+<td>LPDDR</td>
+</tr>
+<tr>
+<td>4</td>
+<td>TP 32</td>
+<td>28 ms</td>
+<td>LPDDR + 7 ms of all-reduce</td>
+</tr>
+<tr>
+<td>16</td>
+<td>TP 32 × PP 4</td>
+<td>15 ms</td>
+<td>LPDDR (25% of weights outside SRAM)</td>
+</tr>
+<tr>
+<td>32</td>
+<td>TP 8 × PP 32</td>
+<td>2.6 ms</td>
+<td>LPDDR (1%)</td>
+</tr>
+<tr>
+<td>64 (one rack)</td>
+<td>TP 8 × PP 64</td>
+<td>1.3 ms</td>
+<td>compute</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The 2 ms figure needs all weights in SRAM: about 32–64 cards.</li>
+<li>At 64 cards the model is 37% faster than the claim. This is consistent with a vendor figure measured at batch &gt; 1, or with per-layer overheads above the 5 µs default. It is marked <strong>"uncalibrated"</strong>.</li>
+<li>Cards beyond 4 use experiment-only scale-out levels: 8 cards per PCIe switch (650 ns); racks through 400 Gb/s NICs (2 µs), with the NIC bandwidth assumed.</li>
+<li>Placement here is the uniform fill-fastest-first baseline (every layer gets the same tier fractions). Whole-layer placement from the planner will change the 8–32-card rows.</li>
+</ul>
+<h3 id="c-c-moe-gpu">C, C-MoE. GPU<a class="headerlink" href="#c-c-moe-gpu" title="Permanent link">&para;</a></h3>
+<p>Phase 2.</p>
+<h3 id="d-search">D. Search<a class="headerlink" href="#d-search" title="Permanent link">&para;</a></h3>
+<p>Week 2 (with the placement solver and split search).</p>
+<h3 id="e-machine-files">E. Machine files<a class="headerlink" href="#e-machine-files" title="Permanent link">&para;</a></h3>
+<p><strong>Pass.</strong> All 9 files reproduce their vendor totals and pass validation. Every file has at least one <code>assumed</code> figure, and reports show this as the weakest source.</p>
+<h2 id="phase-1-q1-and-q2-fixed-cells-m1m3">Phase 1: Q1 and Q2 (fixed cells, M1–M3)<a class="headerlink" href="#phase-1-q1-and-q2-fixed-cells-m1m3" title="Permanent link">&para;</a></h2>
+<p><strong>Run:</strong> rerun on the fixed solver (<code>f1ce8d8</code>; see "Solver fix" below), after the B3 fix (§12.1). The numbers are identical to the first run for these models. The data is in <code>results/headroom/cells.csv</code> and <code>phase1_summary.json</code>.</p>
+<ul>
+<li><strong>Cells:</strong> contexts 4k/32k/128k × concurrency 1/8/32/128, output 512, TPOT targets 20/50 ms.</li>
+<li><strong>Models:</strong> Llama-3.1-8B/70B and Qwen3-30B-A3B, with uniform and skewed (Zipf 0.8, assumed) expert popularity.</li>
+<li><strong>Formats:</strong> MXINT8 weights with FP8 KV on Corsair; BF16 on SN40L; FP8 on Fractile-like.</li>
+<li><strong>Metric:</strong> throughput at each TPOT target (best concurrency that meets it). Comparisons count only where both sides meet the target.</li>
+</ul>
+<h3 id="headline">Headline<a class="headerlink" href="#headline" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>n</th>
+<th>Median</th>
+<th>IQR</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q1:</strong> L-static vs best of B1 and B2</td>
+<td>116</td>
+<td><strong>1.09×</strong></td>
+<td>1.01–1.12×</td>
+<td>6.8×</td>
+</tr>
+<tr>
+<td>Q1, long context only (32k, 128k)</td>
+<td>74</td>
+<td>1.10×</td>
+<td>1.01–1.14×</td>
+<td>6.8×</td>
+</tr>
+<tr>
+<td>L-static vs <strong>B1 (vendor rules) only</strong></td>
+<td>92</td>
+<td><strong>1.58×</strong></td>
+<td>1.18–2.36×</td>
+<td>6.8×</td>
+</tr>
+<tr>
+<td><strong>Q2:</strong> B3 (vendor's own budget sweep) vs B1</td>
+<td>92</td>
+<td>1.01×</td>
+<td>1.00–1.06×</td>
+<td>4.9×</td>
+</tr>
+</tbody>
+</table>
+<h3 id="by-machine-and-model-medians">By machine and model (medians)<a class="headerlink" href="#by-machine-and-model-medians" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Model</th>
+<th>Q1</th>
+<th>vs B1</th>
+<th>Q2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corsair 1 card</td>
+<td>Llama-8B</td>
+<td>1.01</td>
+<td>1.05</td>
+<td>1.02</td>
+</tr>
+<tr>
+<td>Corsair 1 card</td>
+<td>Qwen3-30B-A3B</td>
+<td>1.18</td>
+<td>1.18</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Llama-8B</td>
+<td>1.01</td>
+<td>1.30</td>
+<td>1.07</td>
+</tr>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Qwen3-30B-A3B</td>
+<td><strong>1.31</strong></td>
+<td>1.61</td>
+<td>1.09</td>
+</tr>
+<tr>
+<td>Corsair 4 cards</td>
+<td>Llama-8B</td>
+<td>1.00</td>
+<td>1.82</td>
+<td>1.76</td>
+</tr>
+<tr>
+<td>Corsair 4 cards</td>
+<td>Qwen3-30B-A3B</td>
+<td><strong>1.68</strong></td>
+<td>2.68</td>
+<td>1.04</td>
+</tr>
+<tr>
+<td>SN40L 8</td>
+<td>Llama-8B / 70B / Qwen3</td>
+<td>1.10 / 1.08 / 1.09</td>
+<td>1.11 / 1.16 / 1.76</td>
+<td>≈1.0</td>
+</tr>
+<tr>
+<td>SN40L 16</td>
+<td>Llama-8B / 70B / Qwen3</td>
+<td>1.11 / 1.09 / 1.10</td>
+<td>2.38 / 1.31 / 3.83</td>
+<td>≈1.0</td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>all</td>
+<td>1.00</td>
+<td>(no vendor rules)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Llama-70B doesn't meet 20 or 50 ms on Corsair up to 4 cards with any contender, so it has no Corsair rows.</p>
+<h3 id="where-the-gain-comes-from">Where the gain comes from<a class="headerlink" href="#where-the-gain-comes-from" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Choosing the split.</strong> The vendor rules (TP inside a card, PP across cards on Corsair; TP over all chips on SN40L) leave bandwidth unused. A better split is most of the 1.58× over B1.</li>
+<li>B2 as implemented is generous: the best split in the whole space, with naive fastest-first placement. So it already contains this gain, and <strong>Q1 against B2 is small (1.09×)</strong>.</li>
+<li><strong>Placement, mainly for MoE.</strong> Against B2 the gain is concentrated in Qwen3-30B-A3B on Corsair (1.18–1.68×). There, choosing which tier holds experts versus KV (and in-memory-compute residency) matters. On dense models placement adds ≤ 1–3%.</li>
+<li><strong>A vendor sweeping memory budgets alone (Q2) gains almost nothing</strong> (median 1.01×). The exceptions, up to 4.9×, are cases where the vendor's split is badly memory-bound.</li>
+</ol>
+<h3 id="deepseek-v3-d4-on-sn40l">DeepSeek-V3 (D4) on SN40L<a class="headerlink" href="#deepseek-v3-d4-on-sn40l" title="Permanent link">&para;</a></h3>
+<p>D4 was first cut (cut order 2) and was added back because it is the flagship large MoE. Only SN40L has the capacity for it. Data: <code>cells_d4.csv</code> and <code>phase1_summary_d4.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>n</th>
+<th>Median</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1: L-static vs best of B1 and B2</td>
+<td>16</td>
+<td><strong>2.40×</strong></td>
+<td>1.54–3.58×</td>
+</tr>
+<tr>
+<td>Q1, long context</td>
+<td>10</td>
+<td><strong>2.58×</strong></td>
+<td>1.98–3.58×</td>
+</tr>
+<tr>
+<td>vs B1 only</td>
+<td>12</td>
+<td>2.96×</td>
+<td>1.66–3.89×</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>12</td>
+<td>1.00×</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>On SN40L-8, L-static is often the <strong>only</strong> contender that meets the target. B1 (TP over 8 chips, KV in HBM) doesn't fit, and B2's uniform placement misses the targets.</li>
+<li>The gain is placement, not just the split: which experts, layers and KV sit in HBM versus DDR on a 671B model whose weights are 10× HBM.</li>
+</ul>
+<h3 id="solver-fix">Solver fix<a class="headerlink" href="#solver-fix" title="Permanent link">&para;</a></h3>
+<p>A first run showed one D4 cell where L-static was worse than B2 (0.77×), which can't happen because L-static searches a superset of B2.</p>
+<ul>
+<li><strong>Cause:</strong> capacity rows in bytes (~1e12) sat next to time rows in microseconds. HiGHS failed with a solve error on some splits, and the code treated that as "infeasible", silently dropping those splits.</li>
+<li><strong>Fix</strong> (<code>f1ce8d8</code>): capacity rows are normalised to tier limits, and solver errors now raise.</li>
+<li><strong>Regression test:</strong> the MILP must solve, and be no worse, whenever the uniform placement fits.</li>
+<li>After the fix there are no cells where L-static is below the best baseline.</li>
+</ul>
+<h3 id="reading-against-the-pre-registered-rule-8">Reading against the pre-registered rule (§8)<a class="headerlink" href="#reading-against-the-pre-registered-rule-8" title="Permanent link">&para;</a></h3>
+<p>The rule compares Q1 on M1–M3 with 15% / 30%. The outcome depends on what B2 is:</p>
+<table>
+<thead>
+<tr>
+<th>B2 read as</th>
+<th>Q1 median</th>
+<th>Verdict by §8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The best split anywhere, naive placement (as implemented, "generous to the baseline")</td>
+<td>1.09×</td>
+<td><strong>&lt; 15% → stop the planner direction</strong></td>
+</tr>
+<tr>
+<td>A fixed even split (one uniform TP/PP, no search), i.e. vendor rules are the real practice</td>
+<td>≈ 1.58× (vs B1)</td>
+<td><strong>≥ 30% → go</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The data supports this narrower claim: <strong>automatic split selection is worth ~1.6× over today's vendor rules. On MoE, joint placement adds 1.2–1.7× (Qwen3-30B-A3B on Corsair) and 2.4× (DeepSeek-V3 on SN40L) even against the generous B2.</strong> But a competent team sweeping splits by hand would recover most of the dense-model gain. <strong>The founder must decide which reading sets the verdict.</strong> Sensitivity (§7) is in the next section.</p>
+<h3 id="known-limits-of-this-run">Known limits of this run<a class="headerlink" href="#known-limits-of-this-run" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The model is uncalibrated; trust checks A and B are "consistency only" / "uncalibrated".</li>
+<li>Skewed popularity uses an assumed Zipf 0.8, not EPLB data.</li>
+<li>DeepSeek-V3 (D4) wasn't run (cut order 2).</li>
+<li>The 90% load traces and the Q3-HAL dynamic runs are reported separately.</li>
+</ul>
+<h2 id="sensitivity-7">Sensitivity (§7)<a class="headerlink" href="#sensitivity-7" title="Permanent link">&para;</a></h2>
+<p><strong>Setup.</strong></p>
+<ul>
+<li>Core cases: Corsair 2 cards and SN40L-16 × Llama-3.1-70B and Qwen3-30B-A3B × 32k/128k context × concurrency 1/8/32.</li>
+<li>20 joint samples. Each draws slow-tier bandwidth, link latency, link bandwidth, compute efficiency and SRAM size in [0.7, 1.3], and ρ in [0.7, 1.0].</li>
+<li>Started at commit <code>f1ce8d8</code>, after the solver fix. The file records <code>d04392d</code>, the HEAD when the run ended; that provenance bug is fixed in <code>0e99489</code>, and the reference and experiment code are identical between the two commits. Data in <code>results/headroom/sensitivity.json</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Gain</th>
+<th>Median of sample medians</th>
+<th>Range over samples</th>
+<th>Samples ≥ 15%</th>
+<th>Samples ≥ 30%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1 (vs best of B1 and generous B2)</td>
+<td>1.10×</td>
+<td>1.09–1.12×</td>
+<td>0%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>L-static vs B1 (vendor rules)</td>
+<td>1.96×</td>
+<td>1.54–2.72×</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading.</strong> Both results are <strong>robust</strong> by the §7 definition (stable in ≥ 80% of samples), in opposite directions:</p>
+<ul>
+<li>the gain over vendor rules stays above 30% in every sample;</li>
+<li>the gain over a generous best-split baseline stays near 10% in every sample.</li>
+</ul>
+<p>The conclusion of the Q1/Q2 section doesn't depend on uncertain machine parameters. These core cases don't include DeepSeek-V3.</p>
+<h2 id="why-the-dense-gain-is-small-diagnosis">Why the dense gain is small: diagnosis<a class="headerlink" href="#why-the-dense-gain-is-small-diagnosis" title="Permanent link">&para;</a></h2>
+<p>Requested after Phase 1. Run at commit <code>ff484a9</code>; data in <code>results/headroom/dense_diagnosis.json</code>.</p>
+<ul>
+<li>Dense models: Llama-3.1-8B and 70B on M1–M3.</li>
+<li>Concurrency 1, 2, 4, …, 256 (finer than Phase 1's four points).</li>
+<li>Adds <strong>B2 read literally</strong>: one fixed even split (the largest TP the KV heads allow, PP over the rest, one group), tiers filled fastest-first.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>n</th>
+<th>Median</th>
+<th>IQR</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-static vs generous B2 (best split anywhere)</td>
+<td>50</td>
+<td><strong>1.01×</strong></td>
+<td>1.00–1.10×</td>
+<td>1.18×</td>
+</tr>
+<tr>
+<td>L-static vs <strong>literal B2</strong> (one fixed even split)</td>
+<td>50</td>
+<td><strong>1.64×</strong></td>
+<td>1.11–2.25×</td>
+<td>4.47×</td>
+</tr>
+<tr>
+<td>L-static vs B1 (vendor rules)</td>
+<td>38</td>
+<td>1.37×</td>
+<td>1.11–2.05×</td>
+<td>2.82×</td>
+</tr>
+<tr>
+<td>Generous B2 vs literal B2 (the value of choosing the split alone)</td>
+<td>50</td>
+<td>1.58×</td>
+<td>1.03–2.07×</td>
+<td>4.47×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Findings:</strong></p>
+<ol>
+<li><strong>It's not the algorithm.</strong> L-static is exact within the cost model: the MILP matches brute force, the Rust and Python solvers agree, and pruned search equals unpruned. Nothing can beat it within the model.</li>
+<li><strong>It's not the coarse grid.</strong> With 9 concurrency points instead of 4, the gain over generous B2 is unchanged (1.01×).</li>
+<li><strong>It's physics.</strong> 96–100% of layers in L-static's dense plans are bound by memory reads, not compute. When every byte of every identical layer is read every step, time ≈ bytes ÷ bandwidth, and "fill the fastest tier first, spread the rest evenly" is already optimal. MoE differs because experts are read with probability &lt; 1, so placement by access probability pays (1.2–2.4×).</li>
+<li><strong>The whole dense gain is choosing the split.</strong></li>
+<li><strong>Against one fixed even split</strong>, the spec's literal B2, it is <strong>1.64× (median), robust above 30%</strong>.</li>
+<li><strong>Against a baseline that already searches every split</strong>, it is ~1%.</li>
+</ol>
+<p><strong>What the model can't rule out:</strong> on in-memory-compute chips, splitting one layer's weights between SRAM and LPDDR may cost more on real hardware than the model's free split. That could favour whole-layer placement, and only vendor calibration (<code>machine-file.md</code> §5) can show it.</p>
+<p><strong>Bearing on the verdict:</strong></p>
+<ul>
+<li><strong>Dense models:</strong> the product value is <em>automatic split selection</em>. It is clearly above 30% against a fixed even split or vendor rules, and ~0% against someone who already sweeps every split with naive placement.</li>
+<li><strong>MoE models:</strong> placement adds value beyond that.</li>
+</ul>
+<h2 id="q3-hal-runtime-management-on-memory-centric-chips-12">Q3-HAL: runtime management on memory-centric chips (§12)<a class="headerlink" href="#q3-hal-runtime-management-on-memory-centric-chips-12" title="Permanent link">&para;</a></h2>
+<p><strong>Rerun with the amended capacity rule</strong> (§12.1, second amendment: ≥ 90% TPOT attainment <strong>and</strong> p99 TTFT ≤ 5 s). Run at <code>fd0e146</code>, 2,000 requests per trace, trace timestamps time-scaled. Data in <code>results/headroom/q3_hal.json</code>. Goodput gain = dynamic re-planning over the static plan.</p>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Model</th>
+<th>Trace</th>
+<th>Capacity</th>
+<th>Gain at 50% / 90%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Llama-8B</td>
+<td>Azure conversation</td>
+<td>7.0 req/s</td>
+<td>1.01× / 1.03×</td>
+</tr>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Llama-8B</td>
+<td>Azure code</td>
+<td>3.5 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>SN40L-16</td>
+<td>Llama-70B</td>
+<td>Azure conversation</td>
+<td>2.4 req/s</td>
+<td>1.00× / 1.02×</td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>Llama-8B</td>
+<td>Azure conversation</td>
+<td>135 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>Llama-8B</td>
+<td>Azure code</td>
+<td>16 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>Llama-8B</td>
+<td>Mooncake tool-agent</td>
+<td>6.6 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>Corsair, SN40L-16; Fractile-like (conversation)</td>
+<td></td>
+<td>Mooncake</td>
+<td>—</td>
+<td>B3 can't meet the rule at any load</td>
+</tr>
+<tr>
+<td>SN40L-16</td>
+<td>Llama-70B</td>
+<td>Azure code</td>
+<td>—</td>
+<td>B3 can't meet the rule at any load</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Every valid row is 1.00–1.06× (Mooncake rows below). By the §8 rule (Q3-HAL ≥ 15% to build L2), Q3-HAL fails.</strong></p>
+<ul>
+<li>The 16–21% Corsair gain in the first run was an artefact: it measured saturated throughput, with static TTFT medians of 10–55 s. At loads where the queue is stable, dynamic re-planning adds 0–3%.</li>
+<li>At a stable load the batch rarely grows enough for a different weight/KV split to pay, and moves cost bandwidth the decode needs.</li>
+<li>Fractile-like: 32 GB stacked DRAM holds weights and KV, so there is nothing to manage.</li>
+</ul>
+<p><strong>Mooncake rows with Poisson arrivals</strong> (<code>q3_hal.py --poisson --mooncake-only</code>, run at <code>5d7a172</code>; <code>results/headroom/q3_hal_poisson.json</code>). Mooncake timestamps are burst-quantised, so time-scaling couldn't set the load (§13.1).</p>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Trace</th>
+<th>Capacity</th>
+<th>Gain at 50% / 90%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Mooncake conversation</td>
+<td>0.42 req/s</td>
+<td>1.00× / 1.02×</td>
+</tr>
+<tr>
+<td>Corsair 2 cards</td>
+<td>Mooncake tool-agent</td>
+<td>0.63 req/s</td>
+<td>1.01× / <strong>1.06×</strong></td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>Mooncake conversation</td>
+<td>5.1 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>Fractile-like</td>
+<td>Mooncake tool-agent</td>
+<td>8.0 req/s</td>
+<td>1.00× / 1.00×</td>
+</tr>
+<tr>
+<td>SN40L-16</td>
+<td>both</td>
+<td>—</td>
+<td>B3 can't meet the rule at any load</td>
+</tr>
+</tbody>
+</table>
+<p>The largest gain in Q3-HAL is 1.06×: Corsair, long-prompt agent traffic, at 90% load. That's the direction where runtime moves could matter (SRAM-scarce chip, long contexts, high load), but it's still far below 15%.</p>
+<p><strong>Reading.</strong> L2 (runtime re-planning on the chip) isn't worth building on this evidence. Static planning, i.e. choosing the split, the card count and the MoE placement, carries the value. Runtime moves are a pilot question only if a vendor has a workload with large, slow batch swings.</p>
+<h2 id="q3-gpu-kv-tiering-and-routing-on-a-pcie-class-gpu-host-13">Q3-GPU: KV tiering and routing on a PCIe-class GPU host (§13)<a class="headerlink" href="#q3-gpu-kv-tiering-and-routing-on-a-pcie-class-gpu-host-13" title="Permanent link">&para;</a></h2>
+<p>Setup: Llama-3.1-8B BF16, 4 instances on <code>h100-host</code>, 833 GPU KV blocks and 7,629 CPU KV blocks per instance, PCIe 50 GB/s, 2,000 requests per trace, Poisson arrivals, slowdown TTFT SLO (§13.1). Primary metric is the capacity ratio (§13.2). Run at <code>e4f0232</code> (the simulator is unchanged at <code>2c4d3e2</code>). Data in <code>results/headroom/q3_gpu.json</code>; the exploratory arm is in <code>q3_gpu_prefix.json</code>.</p>
+<ul>
+<li><strong>Baseline:</strong> least-loaded routing, GPU LRU, CPU ARC.</li>
+<li><strong>Lamport (pre-registered):</strong> rendezvous hash of the first block with bounded load (2 candidates), a TPOT admission filter, GPU LRU, and CPU GDSF.</li>
+<li><strong>Lamport-prefix (exploratory, added after the quick runs):</strong> longest cached prefix among the instances within the load bound, then the same filter and GDSF.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Trace</th>
+<th>Baseline capacity</th>
+<th>Lamport ratio</th>
+<th>Lamport-prefix ratio (exploratory)</th>
+<th>Goodput at 0.9× baseline capacity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mooncake conversation</td>
+<td>1.03 req/s</td>
+<td><strong>0.06×</strong></td>
+<td>0.50×</td>
+<td>0.96× / 0.98×</td>
+</tr>
+<tr>
+<td>Mooncake tool-agent</td>
+<td>1.96 req/s</td>
+<td><strong>0.34×</strong></td>
+<td>1.24×</td>
+<td>0.97× / 0.99×</td>
+</tr>
+<tr>
+<td>Azure conversation</td>
+<td>47.4 req/s</td>
+<td><strong>1.00×</strong></td>
+<td>1.00×</td>
+<td>1.00× / 1.00×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>By the §8 rule (Q3-GPU ≥ 1.3× capacity, N9), Q3-GPU fails.</strong> The pre-registered arm loses capacity on both Mooncake traces and ties on Azure. The exploratory arm doesn't reach 1.3× either; its 1.24× on tool-agent is post hoc and would need a pre-registered rerun before it could be claimed.</p>
+<p><strong>Why the capacity ratios collapse while goodput barely moves.</strong> Capacity requires 99% of requests within the TTFT SLO. On Mooncake conversation, the Lamport arm sits exactly at that line (0.990) at 0.06 req/s and falls to 0.95–0.98 above it, so the bisection ends near its lower bracket. It rejects nothing: the admission filter never fired. The cliff makes the ratio sensitive, but the direction is consistent at every rate.</p>
+<h3 id="diagnosis-routing-vs-cpu-tier-policy-exploratory">Diagnosis: routing vs CPU-tier policy (exploratory)<a class="headerlink" href="#diagnosis-routing-vs-cpu-tier-policy-exploratory" title="Permanent link">&para;</a></h3>
+<p>The pre-registered arm changes two things at once, so a 3 × 2 factorial separates them (<code>experiments/headroom/q3_gpu_diag.py</code>, run at <code>2c4d3e2</code>+ the <code>cpu=</code> override; <code>results/headroom/q3_gpu_diag.json</code>). Shown: Mooncake conversation at 0.9 req/s (the other three trace and rate cells agree in direction).</p>
+<table>
+<thead>
+<tr>
+<th>Routing</th>
+<th>CPU policy</th>
+<th>Within TTFT SLO</th>
+<th>p99 TTFT</th>
+<th>CPU-tier hit rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>least-loaded</td>
+<td>ARC (baseline)</td>
+<td>0.994</td>
+<td>5.97 s</td>
+<td>0.077</td>
+</tr>
+<tr>
+<td>least-loaded</td>
+<td>GDSF</td>
+<td>0.992</td>
+<td>5.92 s</td>
+<td>0.059</td>
+</tr>
+<tr>
+<td>first-block hash</td>
+<td>ARC</td>
+<td>0.955</td>
+<td>7.26 s</td>
+<td>0.092</td>
+</tr>
+<tr>
+<td>first-block hash</td>
+<td>GDSF (pre-registered arm)</td>
+<td>0.951</td>
+<td>7.50 s</td>
+<td>0.049</td>
+</tr>
+<tr>
+<td>prefix-aware</td>
+<td>ARC</td>
+<td>0.979</td>
+<td>5.95 s</td>
+<td><strong>0.210</strong></td>
+</tr>
+<tr>
+<td>prefix-aware</td>
+<td>GDSF</td>
+<td>0.978</td>
+<td>6.00 s</td>
+<td>0.147</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Routing is what costs TTFT.</strong> First-block hashing loses 1–4 points of SLO attainment against least-loaded under either cache policy. One likely cause is that the load bound counts requests, not prefill tokens, so with Mooncake's long prompts an affinity instance can build a queue of long prefills while staying within <code>1.25 × average + 1</code> requests. This is a hypothesis and hasn't been tested. The simulator also prefers the affinity candidate strictly, which is stricter than the design's "predicted TPOT with a prefix-hit bonus" (<code>kv-policy.md</code> §4).</li>
+<li><strong>GDSF never beats ARC on the CPU tier here.</strong> It has fewer CPU hits in all 12 trace × rate × routing cells, 11–54% fewer, at roughly equal TTFT. Its position-weighted saving favours early prefix blocks, but on these traces most reuse is in conversation history. The design already said the gain from this policy would be "reported as measured, not promised" (§3), and the measurement is negative.</li>
+<li><strong>Prefix-aware routing with ARC</strong> gives the most CPU hits (2–3× the baseline's) and the lowest p99 TTFT, but its SLO attainment on the conversation trace is still below the baseline at 0.9 req/s. Affinity still concentrates load.</li>
+</ul>
+<p><strong>Design consequences (<code>kv-policy.md</code>):</strong></p>
+<ul>
+<li>§4: bound affinity load by predicted prefill work (tokens), not by request count, and score candidates by predicted TTFT and TPOT with a prefix-hit bonus. Don't prefer affinity strictly.</li>
+<li>§2: ARC is the CPU-tier default. GDSF stays behind a flag until a cost table, or a trace where reuse sits at prefix heads, shows a measured gain.</li>
+<li>Neither change is claimed as a gain until a pre-registered rerun shows one.</li>
+</ul>
+<h2 id="trust-checks-c-and-c-moe-gpu">Trust checks C and C-MoE (GPU)<a class="headerlink" href="#trust-checks-c-and-c-moe-gpu" title="Permanent link">&para;</a></h2>
+<p>Run at <code>experiments/headroom/checks_gpu.py</code>. Sources: NVIDIA NIM benchmarking docs (https://docs.nvidia.com/nim/benchmarking/llm/1.0.0/performance.html) for C-8B and C-70B, and Jarvis Labs' engine comparison (https://jarvislabs.ai/blog/vllm-sglang-trtllm-comparison, third party) for C-MoE. The vLLM performance dashboard was not readable (HTTP 403), so the batch-1 references come from NVIDIA NIM docs, whose engine isn't stated.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Configuration</th>
+<th>Predicted</th>
+<th>Published</th>
+<th>Error</th>
+<th>±20%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-8B</td>
+<td>Llama-3.1-8B BF16, 1× H100, batch 1, 1000/1000 tokens</td>
+<td>5.22 ms</td>
+<td>6.52 ms (NIM 1.8.0, primary)</td>
+<td>−20%</td>
+<td>pass (borderline)</td>
+</tr>
+<tr>
+<td>C-70B</td>
+<td>Llama-70B BF16, 8× H100, TP8, batch 1, 1000/1000 tokens</td>
+<td>6.52 ms</td>
+<td>10.25 ms (NIM, Llama-3.3-70B, primary)</td>
+<td>−36%</td>
+<td><strong>fail</strong></td>
+</tr>
+<tr>
+<td>C-MoE</td>
+<td>Qwen3-30B-A3B BF16, 2× H100, TP2, concurrency 60</td>
+<td>10.53 ms</td>
+<td>15.35 ms (Jarvis Labs blog, vLLM, third party)</td>
+<td>−31%</td>
+<td><strong>fail</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading.</strong></p>
+<ul>
+<li><strong>The uncalibrated model is systematically optimistic on GPUs.</strong> Two likely causes:</li>
+<li>Peak HBM bandwidth is assumed, where real decode kernels reach roughly 80–90%.</li>
+<li>Collective latency is far too low. The 70B gap (~3.7 ms per token over 160 all-reduces) implies roughly 20 µs per small all-reduce, against the 2 µs hop assumed.</li>
+<li>C-MoE also includes prefill interference under continuous batching, which the static step excludes. Its assumed 300-token ShareGPT prompt adds uncertainty.</li>
+<li><strong>By §3, GPU dense-TP and MoE results are marked "uncalibrated".</strong> Nothing was tuned to pass. These are exactly the parameters the calibration kit fits (<code>calibrate fit</code>: path bandwidth, α/β per level, overheads), and the GPU validation run (2027-01-31) is now required before any GPU claim.</li>
+<li><strong>This bears on Phase 1.</strong> If link latency is underestimated by this much, the model overvalues wide TP. Lamport's split gains over vendor rules on Corsair and SN40L often use wide TP. See the next section.</li>
+</ul>
+<h2 id="phase-2-gpu-fixed-cells-static-planning">Phase 2 (GPU), fixed cells: static planning<a class="headerlink" href="#phase-2-gpu-fixed-cells-static-planning" title="Permanent link">&para;</a></h2>
+<p>Run at <code>6d26896</code> (<code>experiments/headroom/phase2.py</code>). Data in <code>results/headroom/phase2_*</code>.</p>
+<ul>
+<li>Machines: M4 (1× H100 + host + NVMe), M5 (4× RTX 4090, PCIe), M6 (8× H100, NVLink).</li>
+<li>Models: Llama-3.1-8B/70B and Qwen3-30B-A3B. BF16 throughout.</li>
+<li>Every contender keeps active KV in GPU memory, because vLLM can't decode from host-resident KV. Only weights may be offloaded.</li>
+<li>B0 is common vLLM practice (TP over all GPUs) and plays B1's role. L-static runs in engine mode.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>n</th>
+<th>Median</th>
+<th>IQR</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1: L-static vs best of B0 and B2</td>
+<td>56</td>
+<td><strong>1.00×</strong></td>
+<td>1.00–1.00×</td>
+<td>2.16×</td>
+</tr>
+<tr>
+<td>L-static vs B0 (vLLM practice)</td>
+<td>56</td>
+<td>1.00×</td>
+<td>1.00–1.35×</td>
+<td>2.26×</td>
+</tr>
+<tr>
+<td>Q2: B3 vs B0</td>
+<td>56</td>
+<td>1.00×</td>
+<td>—</td>
+<td>1.46×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where it moves:</strong> only Qwen3-30B-A3B on 8× H100, at <strong>1.76× (skewed) to 2.06× (uniform) over TP=8</strong>. Lamport picks expert-parallel / data-parallel layouts that B2's split search also finds. Everything else is 1.00×: on GPUs the weights and KV fit HBM, or the KV must stay there.</p>
+<p><strong>Reading.</strong></p>
+<ul>
+<li><strong>Static placement adds nothing on GPUs,</strong> as expected under decision 0003 (PCIe physics, KV pinned to HBM).</li>
+<li><strong>The GPU value of static planning is choosing the split for MoE</strong> (EP/DP vs TP=all), ~2× on 8× H100.</li>
+<li>These are <strong>uncalibrated</strong> predictions (checks C and C-MoE fail). Collective latency in particular is underestimated, which changes the TP-vs-EP trade-off, so the 2× needs the GPU validation run.</li>
+<li>Q3-GPU (routing, admission and the KV policy on traces) is answered in its own section above: it fails N9.</li>
+</ul>
+<h2 id="is-the-split-gain-an-artefact-of-optimistic-link-latency">Is the split gain an artefact of optimistic link latency?<a class="headerlink" href="#is-the-split-gain-an-artefact-of-optimistic-link-latency" title="Permanent link">&para;</a></h2>
+<p>Trust check C-70B implies collective latency ~10× higher than the machine files assume. That could make the model overvalue wide TP, which is where many split gains come from. <code>experiments/headroom/latency_stress.py</code> reruns the core comparison with every topology level's hop latency multiplied (Corsair 2 and 4 cards, SN40L-16 × Llama-8B/70B, Qwen3-30B-A3B × 32k × concurrency 1/8/32; n = 14 cells).</p>
+<table>
+<thead>
+<tr>
+<th>Hop latency</th>
+<th>L-static vs B1 (vendor rules), median</th>
+<th>IQR</th>
+<th>Q1 (vs best of B1 and B2), median</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>×1 (as assumed)</td>
+<td>1.92×</td>
+<td>1.68–2.78×</td>
+<td>1.09×</td>
+</tr>
+<tr>
+<td>×5</td>
+<td>1.97×</td>
+<td>1.68–2.98×</td>
+<td>1.09×</td>
+</tr>
+<tr>
+<td>×10</td>
+<td><strong>2.33×</strong></td>
+<td>1.70–3.90×</td>
+<td>1.09×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The gain over vendor rules does not shrink. It grows with latency.</strong> The planner adapts the split (narrower TP, more pipelining, or groups in flight) while the vendor rules stay fixed and pay the latency. The central Phase 1 finding is robust to the error that check C-70B exposed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../headroom-test/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Headroom test (pre-registered)">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Headroom test (pre-registered)
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Architecture">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Architecture
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Lamport is Apache-2.0. Documentation built from the repository.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

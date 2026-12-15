@@ -28,6 +28,8 @@ PROJECTS = [
         "contact": ("lamport/hackathon/", "Join the hackathon"),
         "hint": "The model, your GPUs or the chip you are designing, and your latency target",
         "pages": [("lamport/", "Overview", "route"), ("lamport/hackathon/", "Hackathon", "trophy")],
+        # Built by lamport/docs-src/build.py (MkDocs), so its chrome is not rewritten here.
+        "links": [("lamport/docs/", "Docs", "book")],
     },
     {
         "id": "proprio", "name": "Proprio", "icon": "bot",
@@ -67,6 +69,7 @@ ICONS = {
     "bot": '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/>',
     "chart": '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17V9"/>',
     "route": '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/>',
+    "book": '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>',
     "trophy": '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     "play": '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
@@ -132,6 +135,7 @@ def side(rel, here):
     for p in PROJECTS:
         rows.append(f'    <p class="zx-nav__group">{p["name"]}</p>')
         rows += [link(path, label, icon, TITLE[path]) for path, label, icon in p["pages"]]
+        rows += [link(path, label, icon, f'{p["name"]} · {label}') for path, label, icon in p.get("links", [])]
     rows += ['    <p class="zx-nav__group">Company</p>', link("contact/", "Contact", "message", "Contact"),
              f'    <a class="zx-nav__link" href="mailto:{EMAIL}">{svg("mail")}<span>{EMAIL}</span>{svg("ext", "ext")}</a>']
     return (f'<aside class="zx-side" id="zx-side" aria-label="Site">\n'
@@ -159,7 +163,7 @@ def footnav(rel):
 def project_cards(rel):
     cards = []
     for p in PROJECTS:
-        links = "".join(f'<li><a href="{href(rel, path)}">{label}</a></li>' for path, label, _ in p["pages"])
+        links = "".join(f'<li><a href="{href(rel, path)}">{label}</a></li>' for path, label, _ in p["pages"] + p.get("links", []))
         cards.append(f'''  <article class="zx-card" id="{p["id"]}">
     <div class="zx-card__head">{svg(p["icon"])}<h2><a href="{href(rel, p["pages"][0][0])}">{p["name"]}</a></h2></div>
     <p class="zx-card__meta">{p["area"]} · {p["status"]}</p>

@@ -1,0 +1,2987 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source LLM deployment planner and pre-silicon sizer">
+      
+      
+      
+        <link rel="canonical" href="https://zenedgex.in/lamport/docs/design/sizing/">
+      
+      
+        <link rel="prev" href="../public-calibration/">
+      
+      
+        <link rel="next" href="../silicon-cost/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Sizing hardware - Lamport</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/lamport.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pre-silicon-sizing" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Lamport" class="md-header__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Lamport
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sizing hardware
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/install/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../public-calibration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../accuracy/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Accuracy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../community/hackathon/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Community
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Lamport" class="md-nav__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Lamport
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../qwen3-2xh100-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked guide: Qwen3-30B-A3B on 2× H100
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sizing hardware
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sizing hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sweep
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ttft-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TTFT target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calibrated-sizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibrated sizing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#price-files-prices-v1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Price files (prices-v1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#algorithm-and-exactness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithm and exactness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sizing-at-a-confidence-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sizing at a confidence level
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-frontier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact frontier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#necessary-floors-and-slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Necessary floors and slack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compared-with-one-parameter-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compared with one parameter at a time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../silicon-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silicon cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P99 targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention-FFN disaggregation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KV policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpu-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running on GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vendor-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For accelerator vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pilot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../machine-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cost-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HAL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-translation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine and vendor translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accuracy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy statement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom test (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001: Programming languages per module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0002-languages-revised/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002: Language choices revised after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0003-gain-claims-by-interconnect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003: Gain claims by interconnect class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0004-release-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004: Release scope after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0005-rebalance-to-memory-centric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005: Rebalance the releases toward memory-centric accelerators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0006-llmd-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006: llm-d integration and packaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0007-core-scaffold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007: Core scaffold — YAML parser, Python binding and schema generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0008-milp-solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008: MILP solver for placement — HiGHS through the highs crate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0009-narrow-to-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009: Narrow Lamport to a deployment planner and sizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0010-hal-wire-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010: HAL out-of-process wire protocol: length-prefixed JSON over a local socket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0012-dense-replicas-in-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012: Search independent replicas (DP) for dense models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0013-pp-stage-engine-overhead/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/hackathon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hackathon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hackathon/leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sweep" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sweep
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#inverse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inverse
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Inverse">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ttft-target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TTFT target
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#calibrated-sizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibrated sizing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#price-files-prices-v1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Price files (prices-v1)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#algorithm-and-exactness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Algorithm and exactness
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sizing-at-a-confidence-level" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sizing at a confidence level
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exact-frontier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exact frontier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#necessary-floors-and-slack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Necessary floors and slack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compared-with-one-parameter-at-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compared with one parameter at a time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/inferphysics/lamport/edit/main/docs/design/sizing.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="pre-silicon-sizing">Pre-silicon sizing<a class="headerlink" href="#pre-silicon-sizing" title="Permanent link">&para;</a></h1>
+<p><code>lamport size</code> answers two questions about hardware that may not exist yet. Both run the full planner (split search and exact placement) on what-if copies of a machine file.</p>
+<ul>
+<li><strong>Sweep:</strong> how do the best plan and its bottleneck change as one parameter varies?</li>
+<li><strong>Inverse:</strong> what is the cheapest machine whose best plan meets a TPOT target, and which resources bind?</li>
+</ul>
+<h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
+<p>Parameters are named by path. Their values follow the machine-file unit rules (<code>256MB</code>, <code>2TB/s</code>, or plain numbers). Every parameter is <strong>per device</strong>: per chiplet on Corsair, per socket on SN40L, per GPU otherwise.</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Meaning</th>
+<th>Sweep</th>
+<th>Inverse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tier.&lt;name&gt;.capacity_bytes</code></td>
+<td>Tier capacity</td>
+<td>yes</td>
+<td>yes, priced</td>
+</tr>
+<tr>
+<td><code>tier.&lt;name&gt;.read_bytes_per_s</code></td>
+<td>Bandwidth of the tier's path (shared by tiers on that path)</td>
+<td>yes</td>
+<td>yes, priced</td>
+</tr>
+<tr>
+<td><code>level.&lt;name&gt;.bytes_per_s</code></td>
+<td>Link bandwidth at a topology level</td>
+<td>yes</td>
+<td>yes, priced</td>
+</tr>
+<tr>
+<td><code>level.&lt;name&gt;.devices</code></td>
+<td>Units at a level, e.g. cards on a bridge; <code>device_count</code> follows</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>level.&lt;name&gt;.hop_ns</code></td>
+<td>Link latency</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>peak.&lt;format&gt;</code></td>
+<td>Peak FLOPS in a format</td>
+<td>yes</td>
+<td>yes, priced</td>
+</tr>
+<tr>
+<td><code>efficiency.&lt;kind&gt;</code></td>
+<td>Fraction of peak</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>A varied machine is hypothetical, so its <code>vendor_totals</code> are dropped. A machine whose shared nodes list device ids can't vary <code>level.*.devices</code>, because a different device count would make those ids invalid.</p>
+<h2 id="sweep">Sweep<a class="headerlink" href="#sweep" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>size<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-70b<span class="w"> </span>--machine<span class="w"> </span>machines/corsair-2card-bridged.yaml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--vary<span class="w"> </span>tier.sram.capacity_bytes<span class="o">=</span>1GB,2GB,4GB,8GB<span class="w"> </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span><span class="w"> </span>--weights<span class="w"> </span>mxint4<span class="w"> </span>--kv<span class="w"> </span>fp8
+</code></pre></div>
+<p>This prints the best plan's TPOT, throughput, split and bottleneck at each value.</p>
+<h2 id="inverse">Inverse<a class="headerlink" href="#inverse" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lamport<span class="w"> </span>size<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-70b<span class="w"> </span>--machine<span class="w"> </span>machines/corsair-2card-bridged.yaml<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--prices<span class="w"> </span>prices/illustrative-relative.yaml<span class="w"> </span>--tpot-target-ms<span class="w"> </span><span class="m">50</span>,20,5<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--vary<span class="w"> </span>tier.sram.capacity_bytes<span class="o">=</span>64MB,128MB,256MB,512MB,1GB,2GB,4GB<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--vary<span class="w"> </span>tier.lpddr.read_bytes_per_s<span class="o">=</span>25GB/s,50GB/s,100GB/s,200GB/s<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--vary<span class="w"> </span>level.bridge.devices<span class="o">=</span><span class="m">1</span>,2,4<span class="w"> </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span><span class="w"> </span>--weights<span class="w"> </span>mxint4<span class="w"> </span>--kv<span class="w"> </span>fp8
+</code></pre></div>
+<p>The command takes:</p>
+<ul>
+<li>a <strong>grid</strong>, the product of the <code>--vary</code> value lists;</li>
+<li>a <strong>price file</strong>;</li>
+<li>one or more <strong>TPOT targets</strong>;</li>
+<li>optionally, a <strong>TTFT target</strong> (<code>--ttft-target-ms</code>, with <code>--prompt</code> tokens, default the context) that every answer must also meet.</li>
+</ul>
+<h3 id="ttft-target">TTFT target<a class="headerlink" href="#ttft-target" title="Permanent link">&para;</a></h3>
+<p>With a TTFT target, a machine qualifies only if some plan meets both targets. The plan has to bring one <code>--prompt</code>-token request, alone on the deployment, to its first token within the TTFT target: the same unloaded TTFT that <code>lamport plan</code> reports.</p>
+<p>The Rust split search (<code>CostModel::search_within</code>) returns the lowest-TPOT plan among those meeting the TTFT target. Each split is judged on its TPOT-optimal placement. The search's bounds are TPOT bounds, so pruning stays exact (<code>crates/lamport-core/tests/search.rs</code> checks this against enumeration).</p>
+<p>The two targets can pull apart. On the 2-card Corsair with Llama-3.1-70B, the lowest-TPOT plan is tensor parallelism over all 16 chiplets: 73 ms TPOT, 824 ms TTFT for an 8,192-token prompt. A TTFT target 10% tighter selects TP=8 with two pipeline stages instead: 99 ms TPOT, 655 ms TTFT.</p>
+<p>For each target it reports:</p>
+<ul>
+<li>the cheapest machine on the grid whose best plan meets the target;</li>
+<li>that machine's plan and bottleneck;</li>
+<li>the <strong>binding</strong> parameters: stepping one of them down a grid value misses the target, and the report gives the TPOT it would reach and the cost saved;</li>
+<li>what one step <strong>up</strong> in each parameter would buy, as TPOT and added cost;</li>
+<li>the parameters left at the grid's smallest value. The grid may need to go lower for these, since a cheaper machine might exist below them.</li>
+</ul>
+<p>Several targets together trace points of the cost/TPOT frontier; <code>--frontier</code> gives all of it (<a href="#exact-frontier">below</a>).</p>
+<h3 id="calibrated-sizing">Calibrated sizing<a class="headerlink" href="#calibrated-sizing" title="Permanent link">&para;</a></h3>
+<p><code>--calibration &lt;name&gt;.calib.yaml</code> (from <code>lamport calibrate fit</code>, for this machine file) runs every sweep or search on the calibrated model:</p>
+<ul>
+<li><strong>Measured bandwidths</strong> become a fraction of the machine file's nominal figure, and that fraction carries over to each what-if machine. A memory system measured at 75% of its datasheet bandwidth is assumed to reach 75% of a faster one's. The same goes for measured link bandwidths.</li>
+<li><strong>Efficiencies, link latencies and overheads</strong> are applied as measured, as <code>lamport plan --calibration</code> does.</li>
+<li><strong>Prices</strong> apply to the nominal figures: what you would build or buy.</li>
+</ul>
+<p><strong><code>--bracket</code></strong> also runs the search with every fitted value at the end of its 95% interval that makes the machine slowest (lower bandwidths and efficiencies, higher latencies and overheads), and again at the fastest end. TPOT is monotone in each value, so the two runs bracket the answer: when the pessimistic, estimated and optimistic runs pick the same machine, the answer holds within the calibration's uncertainty. When they differ, more measurements are needed before choosing. A value fitted without an interval stays at its estimate in both runs.</p>
+<p><strong><code>--confidence P</code></strong> (with <code>--tpot-target-ms</code>) answers a different question: the cheapest machine whose plan meets each target with confidence at least <code>P</code> over the fitted values. It is described <a href="#sizing-at-a-confidence-level">below</a>.</p>
+<p>At the unvaried machine this matches <code>lamport plan --calibration</code> exactly (<code>tests/python/test_sizing.py</code>). Carrying a measured fraction over to a different design is an assumption, and the report says which calibration was used.</p>
+<h3 id="price-files-prices-v1">Price files (<code>prices-v1</code>)<a class="headerlink" href="#price-files-prices-v1" title="Permanent link">&para;</a></h3>
+<p>Lamport does not know what silicon, memory or links cost; the vendor does. A price file gives:</p>
+<ul>
+<li>an optional fixed price per device;</li>
+<li>a linear price per device for each priced parameter: <code>price</code> per <code>per</code>, e.g. 400 per <code>1GB</code> of SRAM.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>machine cost = device_count × (per_device + Σ price × value / per)
+</code></pre></div>
+<p>The sum runs over every priced parameter, varied or not. Each figure carries a <code>source</code> with a confidence level, as in machine files. The file is parsed strictly in the Rust core (<code>crates/lamport-core/src/prices.rs</code>), and its schema is <code>schemas/prices-v1.json</code>. <code>currency</code> names the unit: a currency, or <code>relative</code>.</p>
+<p>A <strong><code>silicon-v1</code></strong> file can stand in for a price file wherever <code>--prices</code> is taken. It replaces the linear prices with a silicon cost model: die area, yield, memory, packaging, power, and the reticle and power limits (<a href="../silicon-cost/">silicon cost model</a>).</p>
+<p><code>prices/illustrative-relative.yaml</code> is <strong>not sourced</strong>. Every figure in it is assumed, chosen only so that SRAM costs far more per byte than LPDDR and bandwidth isn't free. Replace it with your own costs. No public cost model covers memory IP, masks, packaging and yield.</p>
+<h3 id="algorithm-and-exactness">Algorithm and exactness<a class="headerlink" href="#algorithm-and-exactness" title="Permanent link">&para;</a></h3>
+<p>The search is exact on the grid. It relies on two properties:</p>
+<ol>
+<li><strong>The best plan's TPOT never gets worse as a capacity, bandwidth or peak grows.</strong></li>
+<li>More capacity only adds feasible placements.</li>
+<li>More bandwidth or compute never slows any plan.</li>
+<li>The split search and placement are exact.</li>
+<li><strong>Cost grows along every axis.</strong> Every varied parameter except a device count must have a positive price, and the cost scales with the device count.</li>
+</ol>
+<p>The search then runs as follows:</p>
+<ul>
+<li><strong>Largest machines first.</strong> For each combination of device counts, the largest machine on the grid is planned. If none of them meets the target, the answer is "no machine on the grid" with no further planning.</li>
+<li><strong>Cheapest first.</strong> Machines are popped from a heap in cost order. Before planning a machine, the search checks whether a machine at least as large on every monotone axis, with the same device counts, has already missed the target. If so, the machine is skipped without planning (property 1). Otherwise it is planned.</li>
+<li><strong>First hit is optimal.</strong> The first machine that meets the target is returned. Every cheaper machine was either planned and missed, or ruled out by a larger one that missed.</li>
+</ul>
+<p>More devices aren't assumed to help, so pruning never crosses device counts.</p>
+<p>Plans are memoised, so several targets share work. Property 1 is checked on every comparable pair of planned machines. A violation, for example from solver tolerance, is reported as a warning, and the answer is then not guaranteed exact.</p>
+<p><code>tests/python/test_sizing.py</code> compares the answer with brute force over every machine on a grid. On the 84-machine Corsair grid above, the targets 50, 20, 5 and 2 ms together plan 68 machines.</p>
+<h3 id="sizing-at-a-confidence-level">Sizing at a confidence level<a class="headerlink" href="#sizing-at-a-confidence-level" title="Permanent link">&para;</a></h3>
+<p><code>lamport size --calibration FILE --confidence 0.95 --tpot-target-ms T --prices P --vary ...</code> gives, per target:</p>
+<ul>
+<li>the cheapest machine on the calibration's estimates;</li>
+<li>the cheapest machine whose plan meets the target <strong>with confidence at least 0.95</strong>, its plan, and its TPOT at the bound;</li>
+<li>the premium the confidence costs (the second cost over the first, minus one);</li>
+<li>the first machine's TPOT at the bound, which shows whether it would already have been enough.</li>
+</ul>
+<p><strong>The bound.</strong></p>
+<ol>
+<li>The calibration has <code>k</code> fitted values with an interval (tier bandwidths, efficiencies, overheads, host time, link latency and bandwidth).</li>
+<li>Each value is set at its one-sided bound on the slow side at level <code>1 − (1 − P)/k</code>. By Bonferroni, all <code>k</code> true values are on the fast side of their bounds at once with confidence at least <code>P</code>, whether or not the fits are independent.</li>
+<li>TPOT never shrinks as a value moves to its slow side. So the plan chosen at the bound meets the target on the true values whenever all <code>k</code> are on the fast side, and the machine meets the target with confidence at least <code>P</code>.</li>
+</ol>
+<p><strong>How the bounds are computed.</strong></p>
+<ul>
+<li>The fit's intervals are Student t intervals: a mean has <code>n − 1</code> degrees of freedom, an OLS coefficient <code>n − 2</code>.</li>
+<li>The bound at another level is rescaled from the stored interval with the exact t quantile (<code>python/lamport/tdist.py</code>).</li>
+<li>For efficiencies and link bandwidths, which are reciprocals of a fitted slope, the rescale is done on the slope.</li>
+<li>At <code>P = 1 − 0.025k</code> every bound is the slow end of the 95% interval, so the run equals the pessimistic run of <code>--bracket</code>. It differs only by the core's rounding of the t table, and the bound here is slightly further out.</li>
+<li>A value with no interval (too few points) stays at its estimate. The output lists it as <strong>assumed exact</strong>, so the statement is conditional on it. A tier bandwidth whose bound reaches zero is refused: measure more.</li>
+</ul>
+<p><strong>Certificate: is it the cheapest?</strong> The same command also runs the exact search with every fitted value at its <strong>fast-side</strong> bound, at the same level. A machine that misses the target even there misses it on the true values with confidence at least <code>P</code>. So with that confidence, no machine on the grid cheaper than this search's answer meets the target. Per target, the output says one of three things:</p>
+<ul>
+<li><strong>Certified.</strong> The two answers cost the same, so with confidence at least <code>2P − 1</code> (Bonferroni over both sides), the robust machine is the cheapest on the grid that meets the target.</li>
+<li><strong>Not certified.</strong> It gives the cost interval: the cheapest machine meeting the target costs at least the fast-side answer, and the robust answer meets it. More measurements narrow the interval.</li>
+<li><strong>No machine meets it</strong>, even at the fast side. This certifies that the target is out of reach on the grid.</li>
+</ul>
+<p>A fast-side efficiency is capped at 1, since no unit beats its peak. A fast-side link bandwidth whose slope interval reaches zero is refused: measure more.</p>
+<p><strong>Which measurement to take next</strong> (<code>--which-to-measure [--extra-runs 8]</code>, <code>measure.which_to_measure</code>):</p>
+<ul>
+<li><strong>What it does.</strong> For each fitted value with an interval, it projects <code>N</code> more runs of that value alone, then sizes again at the same confidence. It ranks the values by what the runs would save, summed over targets, and by the certificates they would gain.</li>
+<li><strong>The projection</strong> is the standard power calculation:</li>
+<li>the new runs have the old ones' spread, so the standard error shrinks by <code>sqrt(n/(n+N))</code>;</li>
+<li>the interval uses Student t at the new degrees of freedom;</li>
+<li>efficiencies and link bandwidths are narrowed on the fitted slope.</li>
+<li><strong>It goes through the real path.</strong> Each projected calibration is written out and read back by the strict loader, then sized by the same exact search.</li>
+<li><strong>Guaranteed properties.</strong> A narrower interval can't make the answer dearer, the lower bound cheaper, or a certificate disappear. The tests check all three.</li>
+<li><strong>Values without an interval</strong> are listed apart: measuring them makes the statement unconditional, not cheaper.</li>
+<li><strong>The estimate itself will move</strong> with real runs. The projection says where measuring is worth it, not what it will find.</li>
+</ul>
+<p><strong>What it covers.</strong> Only uncertainty in the fitted values, under the fit's assumptions (independent, roughly Gaussian timing noise). It does not cover error in the model's form. Lamport's GPU predictions are not yet validated against measurements (<a href="../../accuracy/">accuracy statement</a>), so the confidence is about the calibration, not about the model.</p>
+<p><strong>Checks</strong> (<code>tests/python/test_sizing_guarantees.py</code>):</p>
+<ul>
+<li><strong>Known truth.</strong> 400 synthetic calibrations are drawn through the real Rust fit from a known bandwidth and efficiency with Gaussian noise.</li>
+<li>Both true values are on the fast side of the joint 90% bounds in at least 90% of trials.</li>
+<li>Each one-sided 95% bound covers its value 95% ± 3.5% of the time.</li>
+<li><strong>Brute force.</strong> Both answers equal brute force over every machine on the grid.</li>
+<li><strong>Monotonicity.</strong> Every machine planned on both the estimate and the bound is checked: TPOT must not shrink at the bound. A violation is reported as a warning.</li>
+</ul>
+<h3 id="exact-frontier">Exact frontier<a class="headerlink" href="#exact-frontier" title="Permanent link">&para;</a></h3>
+<p><code>lamport size --frontier --prices P --vary ...</code> lists every machine on the grid that no other machine matches or beats on both cost and TPOT, from the cheapest machine with any plan to the fastest. Pairs with equal cost and equal TPOT are reported once. Each point gives:</p>
+<ul>
+<li>the machine and its plan;</li>
+<li>the <strong>cost per millisecond of TPOT saved</strong> over the previous point. This is a finite difference along the frontier: the discrete counterpart of a shadow price.</li>
+</ul>
+<p><strong>Algorithm.</strong> The frontier is found by repeated exact searches, run as described <a href="#algorithm-and-exactness">above</a>.</p>
+<ol>
+<li>Search for the cheapest machine with any plan.</li>
+<li>Search again for the cheapest machine whose TPOT is strictly lower than the last answer's.</li>
+<li>Repeat until no machine is faster.</li>
+</ol>
+<p>A later answer at the same cost replaces the earlier one, because it is faster. The searches share their plans, so the whole frontier costs little more than its fastest point: 11 of 18 machines planned on the Corsair test grid. A TTFT target applies to every point.</p>
+<p><strong><code>--bracket</code></strong> (with <code>--calibration</code>) also finds the frontier at the slow and fast ends of every 95% interval, and gives each point:</p>
+<ul>
+<li>its TPOT range across the intervals;</li>
+<li>whether it is <strong>robust</strong> or <strong>fragile</strong>. A point is fragile at an end where another machine on the grid is as cheap and at least as fast. At that end a different choice would be at least as good, so the choice depends on measurement uncertainty.</li>
+</ul>
+<p>The ends move every fitted value together, so this checks two corners of the uncertainty, not every combination.</p>
+<p><strong>Checks</strong> (<code>tests/python/test_sizing_guarantees.py</code>):</p>
+<ul>
+<li>The frontier equals the Pareto set from brute force over every machine.</li>
+<li>Each point is the cheapest answer at its own TPOT.</li>
+<li>The costs per ms match the finite differences.</li>
+<li>The robust and fragile flags match brute-force dominance at each end.</li>
+</ul>
+<h3 id="necessary-floors-and-slack">Necessary floors and slack<a class="headerlink" href="#necessary-floors-and-slack" title="Permanent link">&para;</a></h3>
+<p><code>--floors</code> (with <code>--tpot-target-ms</code>) adds two things per target, both found <strong>off the grid</strong>:</p>
+<ul>
+<li><strong>Necessary floor of each varied capacity, bandwidth and peak.</strong></li>
+<li>Every other parameter is set to its largest grid value, with every combination of device counts tried. A search then finds the value below which the best plan misses the target.</li>
+<li>The best plan's TPOT only improves as a resource grows. So <em>any</em> machine whose other parameters are within the grid's ranges needs more than the floor, on the grid or between its values. Example: "any machine needs more than 3.245 TB/s of HBM".</li>
+<li>With <code>--confidence P</code>, the search runs with every fitted value at its fast-side bound, so each floor holds with confidence at least <code>P</code>.</li>
+<li><strong>Slack at the cheapest machine.</strong></li>
+<li>This is the same search with the rest of that machine held fixed: how far each of its resources could shrink and still meet the target.</li>
+<li>It is the continuous form of the binding report. It shows when the grid is too coarse. In the H100 example, the cheapest grid machine for 4 ms has 8 TB/s, but 5.44 TB/s would do.</li>
+</ul>
+<p><strong>Search.</strong></p>
+<ul>
+<li>The search is a parallel k-section in log space. Each round plans one point per worker, until the bracket is within <code>rel_tol</code> (0.1%).</li>
+<li>It reports the bracket as <strong>"needs more than A (B suffices)"</strong>: A is a value where the target is missed, B one where it is met.</li>
+<li>The search starts at 1e-4 × the largest value, or at the least value the machine file allows, whichever is higher. For example, a tier must stay faster than the next one, so HBM bandwidth can't go below the host tier's.</li>
+<li>A floor is not proved sufficient: with everything else at its maximum, the floor can be a weak condition ("no floor").</li>
+</ul>
+<p><strong>Checks</strong> (<code>tests/python/test_sizing_guarantees.py</code>):</p>
+<ul>
+<li>Every bracket is re-planned directly: the target is missed at A and met at B.</li>
+<li>Off-grid machines below the floor all miss the target.</li>
+<li>The slack is never below the floor.</li>
+<li>1 and 4 workers give overlapping brackets.</li>
+<li>The search stops at the machine file's limits instead of failing.</li>
+</ul>
+<p><strong>Why not hand-written roofline bounds.</strong> A lower bound written outside the cost model could overestimate the model's own TPOT. Examples:</p>
+<ul>
+<li>dataflow machines read SRAM-resident weights for free;</li>
+<li>MoE uses an expected maximum over devices;</li>
+<li>node sharing, LoRA and the pipeline cycle all add terms.</li>
+</ul>
+<p>One unsound bound would silently void a certificate. So every bound here is the planner itself on a relaxed machine (larger resources, or fast-side calibration). That is sound wherever the monotonicity the search already checks holds.</p>
+<h3 id="compared-with-one-parameter-at-a-time">Compared with one parameter at a time<a class="headerlink" href="#compared-with-one-parameter-at-a-time" title="Permanent link">&para;</a></h3>
+<p><code>experiments/sizing/one_at_a_time.py</code> compares the exact search with sizing by hand, made as strong as possible. The baseline:</p>
+<ul>
+<li>starts from the largest machine on the grid;</li>
+<li>lowers one parameter at a time to the smallest value that still meets the target;</li>
+<li>repeats until nothing changes;</li>
+<li>runs in every parameter order.</li>
+</ul>
+<p>The setup:</p>
+<ul>
+<li><strong>Models:</strong> Llama-3.1-8B, Llama-3.1-70B and Qwen3-30B-A3B.</li>
+<li><strong>Machines:</strong></li>
+<li>Corsair, 2 cards: a grid of 84 machines over SRAM size, LPDDR bandwidth and card count.</li>
+<li>SN40L: a grid of 144 machines over SRAM size, HBM size, HBM bandwidth and socket count.</li>
+<li><strong>Targets:</strong> five TPOT targets each, from 1.05× to 4× the largest machine's TPOT.</li>
+<li><strong>Shared:</strong> both methods use the same planner, grid and illustrative prices.</li>
+</ul>
+<p>The full table is in <code>results/sizing/one-at-a-time.md</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cases where one-at-a-time costs more</th>
+<th>Worst ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Best parameter order</td>
+<td><strong>0 of 30</strong></td>
+<td>1.00×</td>
+</tr>
+<tr>
+<td>Worst parameter order</td>
+<td>26 of 30</td>
+<td>3.27×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reading.</strong></p>
+<ul>
+<li><strong>No cost gain over the best order.</strong> On these grids, one parameter at a time finds the cheapest machine if the parameters are taken in the right order. So the exact search does not beat it on cost.</li>
+<li><strong>The order matters, and isn't known in advance.</strong> A wrong order costs up to 3.27× more. Finding the right one means trying every order (6 for three parameters, 24 for four), and each order plans 8–13 machines.</li>
+<li><strong>What the exact search adds.</strong> One run, which planned 9–57 machines here, gives:</li>
+<li>the cheapest machine with a proof that it is the cheapest on the grid;</li>
+<li>the binding resources;</li>
+<li>the other targets of the frontier from the same plans.</li>
+<li><strong>Its value is the guarantee and the explanation, not a lower cost than a careful engineer's best order.</strong> Grids with more parameters or interacting resources may change this; these grids don't show it.</li>
+</ul>
+<h3 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>TTFT is unloaded.</strong> It is one request alone, not TTFT under queueing; <code>lamport pd</code> and the trace simulator cover TTFT under load.</li>
+<li><strong>TTFT uses each split's TPOT-optimal placement.</strong> More resources can, in principle, move that placement to one with a slower prefill. The exactness argument then rests on the monotonicity check, which warns if this happens.</li>
+<li><strong>The answer is the cheapest machine on the grid,</strong> not in a continuous space. Vendors choose from discrete options (SRAM macros, memory stacks, link counts), and capacity matters in steps (weights fit or not), so a grid matches the decision.</li>
+<li><strong>Price files are linear per device.</strong> For die area, yield, reticle and power limits, use a <code>silicon-v1</code> file instead (<a href="../silicon-cost/">silicon cost model</a>). Volume discounts still need a file per scenario.</li>
+<li><strong>The binding report and the frontier's cost per ms are finite differences on the grid,</strong> not dual prices.</li>
+<li><strong>Confidence and fragility cover the calibration's fitted values only,</strong> not error in the model's form.</li>
+<li><strong>Predictions are uncalibrated,</strong> as everywhere else in Lamport. Use the answers to compare designs. Use <code>lamport calibrate</code> with measurements from the silicon to tighten them.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../public-calibration/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Public calibration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Public calibration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../silicon-cost/" class="md-footer__link md-footer__link--next" aria-label="Next: Silicon cost model">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Silicon cost model
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Lamport is Apache-2.0. Documentation built from the repository.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

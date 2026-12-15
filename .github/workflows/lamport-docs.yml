@@ -1,0 +1,58 @@
+# Rebuild the Lamport documentation (zenedgex.in/lamport/docs/) from github.com/inferphysics/lamport.
+# Site source: lamport/docs-src/ (MkDocs config, hooks, pages). Lamport's own docs/, machines/ and
+# CLI come from a checkout of the public Lamport repository, so no token is needed.
+# The build is --strict: a broken link fails the run and the published site stays as it was.
+name: lamport-docs
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Lamport ref to build (branch or tag)"
+        default: "main"
+  schedule:
+    - cron: "30 1 * * *" # daily
+  push:
+    branches: [main]
+    paths: ["lamport/docs-src/**", ".github/workflows/lamport-docs.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lamport-docs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: inferphysics/lamport
+          ref: ${{ inputs.ref || 'main' }}
+          path: _lamport
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: _lamport
+      - uses: astral-sh/setup-uv@v6
+      - name: Build Lamport from source
+        working-directory: _lamport
+        run: |
+          uv sync --locked
+          uv run --no-sync maturin develop --uv --release
+          uv pip install -r ../lamport/docs-src/requirements.txt
+      - name: Build the site
+        run: _lamport/.venv/bin/python lamport/docs-src/build.py --lamport _lamport --ref "${{ inputs.ref || 'main' }}"
+      - name: Publish if changed
+        run: |
+          git add lamport/docs
+          if git diff --cached --quiet; then
+            echo "no change"; exit 0
+          fi
+          git -c user.name="lamport-docs-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Lamport docs: rebuild from inferphysics/lamport@$(git -C _lamport rev-parse --short HEAD)"
+          git push
