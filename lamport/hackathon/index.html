@@ -191,18 +191,6 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
   .ch summary { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 16px }
   .ch .need { display: none }
   .clock__digits { gap: 6px }
-  /* leaderboard rows become cards: challenge | PR, contributor | score, then the entry */
-  #leaderboard .tbl { padding: 6px 18px }
-  #leaderboard table { min-width: 0 }
-  #leaderboard thead { display: none }
-  #leaderboard tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 16px 0; border-top: 1px solid var(--line) }
-  #leaderboard tr:first-child { border-top: 0 }
-  #leaderboard td { border: 0; padding: 0; white-space: normal }
-  #leaderboard td:nth-child(1) { grid-area: 1 / 1; font-weight: 600 }
-  #leaderboard td:nth-child(5) { grid-area: 1 / 2; text-align: right }
-  #leaderboard td:nth-child(2) { grid-area: 2 / 1 }
-  #leaderboard td:nth-child(3) { grid-area: 2 / 2 }
-  #leaderboard td:nth-child(4) { grid-area: 3 / 1 / 4 / 3; font-size: 14.5px }
 }
 </style>
 <link rel="stylesheet" href="../../assets/zx.css">
@@ -275,7 +263,7 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
 
 <div class="wrap" id="top">
 
-  <nav class="jump" aria-label="On this page"><a href="#timeline">Timeline</a><a href="#leaderboard">Leaderboard</a><a href="#prizes">Prizes</a><a href="#challenges">Challenges</a><a href="#first">Good first issues</a><a href="#how">How to enter</a><a href="#judging">Judging</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#timeline">Timeline</a><a href="/lamport/docs/hackathon/leaderboard/">Leaderboard</a><a href="#prizes">Prizes</a><a href="#challenges">Challenges</a><a href="#first">Good first issues</a><a href="#how">How to enter</a><a href="#judging">Judging</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></nav>
 
   <section id="why">
     <div class="split">
@@ -295,33 +283,8 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
       <li class="on"><time>13 Dec 2026</time><h3>Opens</h3><p>Comment on a challenge issue and start work. Pull requests are accepted from today.</p></li>
       <li><time>10 Jan 2027 · 23:59 IST</time><h3>Closes</h3><p>Submissions close. Open your pull request before then.</p></li>
       <li><time>After 10 Jan</time><h3>Final scoring</h3><p>Challenges 3 and 4 are re-scored on runs published after 13 December, which nobody could have fitted to.</p></li>
-      <li><time>By 24 Jan 2027</time><h3>Results</h3><p>Winners announced in Discussions and on the leaderboard. Every merged entry is credited.</p></li>
+      <li><time>By 24 Jan 2027</time><h3>Results</h3><p>Winners announced in Discussions and on the <a href="/lamport/docs/hackathon/leaderboard/">leaderboard</a>. Every merged entry is credited.</p></li>
     </ol>
-  </section>
-
-  <section id="leaderboard">
-    <div class="split">
-      <div><p class="label">Leaderboard · updated 15 Dec 2026</p><h2>Merged entries, <em>re-scored on main.</em></h2></div>
-      <div class="prose"><p>Every merged entry is re-scored by a maintainer on <code>main</code>. A place isn't a prize: winners are decided after the close on 10 January, and anyone can still beat an entry before then. Challenges 3 and 4 are re-scored on held-out runs after the close.</p></div>
-    </div>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>Challenge</th><th>Contributor</th><th class="n">Score</th><th>Entry</th><th>PR</th></tr></thead>
-        <tbody>
-          <tr><td>3 · TTFT under load</td><td><a href="https://github.com/ntbaoheyhey">@ntbaoheyhey</a></td><td class="n">22.0%<br><small>baseline 29.0%</small></td><td>The replay starts measured requests on an idle queue, as the benchmark waits for warm-up to finish. Throughput 12.3%, 186 runs. Changes the replay harness for every Challenge 3 entry. Provisional until held-out scoring.</td><td><a href="https://github.com/inferphysics/lamport/pull/103">#103</a></td></tr>
-          <tr><td>3 · TTFT under load</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">22.4%<br><small>baseline 29.0%</small></td><td>Block-scaled formats use their native compute peak; attention runs at the activation format's peak. Throughput 12.0%, 186 runs, re-scored after the calibration refit and on fixed replay seeds. Provisional until held-out scoring.</td><td><a href="https://github.com/inferphysics/lamport/pull/64">#64</a></td></tr>
-          <tr><td>5 · New hardware</td><td><a href="https://github.com/lyjlcbhtq">@lyjlcbhtq</a></td><td class="n">75%<br><small>sourced</small></td><td>Google TPU v6e (Trillium) 2×4 slice, plus a single-chip file. #146 added the host PCIe path and host-memory tier (67% → 75%). Trust checks against published TPU decode times, reported honestly.</td><td><a href="https://github.com/inferphysics/lamport/pull/71">#71</a>, <a href="https://github.com/inferphysics/lamport/pull/146">#146</a></td></tr>
-          <tr><td>5 · New hardware</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">67%<br><small>sourced</small></td><td>Intel Gaudi 3, 8 cards on a RoCE mesh, with Intel FP8 throughput trust checks.</td><td><a href="https://github.com/inferphysics/lamport/pull/57">#57</a></td></tr>
-          <tr><td>6 · New models</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">pass</td><td>Qwen3.5, dense and MoE, parameter counts exact against the published checkpoints.</td><td><a href="https://github.com/inferphysics/lamport/pull/58">#58</a></td></tr>
-          <tr><td>7 · Grow the corpus</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">28% / 32%<br><small>held-out run / model</small></td><td>106 sourced SGLang points; ships the first SGLang calibration, on 8× MI300X (uncalibrated 70%).</td><td><a href="https://github.com/inferphysics/lamport/pull/60">#60</a></td></tr>
-          <tr><td>8 · Cheapest chip</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">$2,258<br><small>7 assumed figures</small></td><td>Sourced 3 nm silicon model, Llama-3.1-70B at 9.99 ms/token. Re-scored under the midpoint rule for published ranges.</td><td><a href="https://github.com/inferphysics/lamport/pull/59">#59</a></td></tr>
-          <tr><td>Good first issue #43</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">first</td><td>Worked guide: plan Qwen3-30B-A3B on 2× H100 with public calibration.</td><td><a href="https://github.com/inferphysics/lamport/pull/56">#56</a></td></tr>
-          <tr><td>Good first issue #41</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">first</td><td>Machine files for 8× L40S and 8× H100 PCIe hosts.</td><td><a href="https://github.com/inferphysics/lamport/pull/54">#54</a></td></tr>
-          <tr><td>Good first issue #42</td><td><a href="https://github.com/muziyongshixin">@muziyongshixin</a></td><td class="n">first</td><td><code>lamport calibrate public --list</code>: shipped calibrations with their measured accuracy.</td><td><a href="https://github.com/inferphysics/lamport/pull/53">#53</a></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="prose" style="margin-top:14px"><a href="https://github.com/inferphysics/lamport/blob/main/docs/hackathon/leaderboard.md">Full leaderboard and baselines on GitHub →</a></p>
   </section>
 
   <section id="prizes">
@@ -481,7 +444,7 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
       <div><span class="k">2</span><h3>Set up</h3><p>Fork and clone <a href="https://github.com/inferphysics/lamport">inferphysics/lamport</a>, then <code>uv sync &amp;&amp; uv run maturin develop --uv --release</code>. Read CONTRIBUTING.md.</p></div>
       <div><span class="k">3</span><h3>Score it</h3><p><code>python experiments/hackathon/score.py &lt;challenge&gt; …</code> prints your score and a leaderboard row.</p></div>
       <div><span class="k">4</span><h3>Open a pull request</h3><p>Title it <code>[hackathon N] &lt;what you did&gt;</code>. Include the scorer output, the exact commands and your environment: hardware, engine version, driver.</p></div>
-      <div><span class="k">5</span><h3>Review and merge</h3><p>A maintainer re-runs the scorer. Merged entries go on the <a href="https://github.com/inferphysics/lamport/blob/main/docs/hackathon/leaderboard.md">leaderboard</a>.</p></div>
+      <div><span class="k">5</span><h3>Review and merge</h3><p>A maintainer re-runs the scorer. Merged entries go on the <a href="/lamport/docs/hackathon/leaderboard/">leaderboard</a>.</p></div>
     </div>
   </section>
 
