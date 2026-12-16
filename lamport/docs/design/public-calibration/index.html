@@ -881,6 +881,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importing-tt-inference-server-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importing tt-inference-server results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2519,6 +2530,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importing-tt-inference-server-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importing tt-inference-server results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2567,6 +2589,7 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>--machine<span class="w"> </span>h200x8-nvlink<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span>--held-out
 </code></pre></div>
 <p><code>--calibration public</code> (on <code>plan</code>, <code>size</code>, <code>pd</code>, <code>afd</code> and <code>report</code>) picks <code>calibrations/public/&lt;machine&gt;.&lt;engine&gt;.calib.yaml</code> from the machine file's name. The engine is the plan's first <code>--engine</code>, else vLLM; <code>public:&lt;engine&gt;</code> names it. Lamport prints that calibration's measured accuracy from <code>calibrations/public/index.json</code>, which <code>evaluate.py</code> writes alongside the files. A machine without a public calibration is refused, with the list of those that exist.</p>
+<p><code>--json</code> prints the fit as JSON on stdout instead of text: each estimate with its 95% interval, the fitted and uncalibrated errors, and, when asked for, the held-out and prefill results (schema <code>calib-public-v1</code>). The calibration file is written either way.</p>
 <p>A public calibration describes <strong>vLLM or SGLang as published</strong>, on that GPU, over the corpus's models and versions. It isn't a calibration of your deployment: your own kit run (<code>lamport calibrate kit</code>/<code>fit</code>) always takes precedence.</p>
 <h2 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h2>
 <p>Uncalibrated, Lamport's absolute predictions are optimistic by 39–60% on the GPUs below. The three spot checks in the <a href="../../accuracy/">accuracy statement</a> showed 20–36%; the larger corpus shows the gap is wider and systematic. It comes from three things the datasheet doesn't give:</p>
@@ -3201,6 +3224,27 @@
 <li><strong>Layouts.</strong> Pipeline stages are kept: corpus points take <code>pp</code>.</li>
 <li><strong>Memory tier.</strong> Public calibration reads weights from a machine's largest fast tier. On RNGD that is HBM, not the 256 MB of SRAM.</li>
 </ul>
+<h2 id="importing-tt-inference-server-results">Importing tt-inference-server results<a class="headerlink" href="#importing-tt-inference-server-results" title="Permanent link">&para;</a></h2>
+<p>Tenstorrent's <a href="https://github.com/tenstorrent/tt-inference-server">tt-inference-server</a> publishes its benchmark results in <code>reference_config/benchmarking/benchmark_targets/model_performance_reference.json</code>. For each model and hardware key, the file lists sweep points (ISL, OSL, concurrency, prompt count) with targets. Some targets are <code>theoretical</code>, an analytical ceiling. Others are <code>measured</code>: what an implementation reached, which gates regressions. <code>lamport calibrate import --from tt-inference-server</code> turns the measured ones into a corpus (#125):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>import<span class="w"> </span>--from<span class="w"> </span>tt-inference-server<span class="w"> </span>model_performance_reference.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--spec<span class="w"> </span>release_model_spec.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--source-url<span class="w"> </span>https://github.com/tenstorrent/tt-inference-server/blob/&lt;commit&gt;/reference_config/benchmarking/benchmark_targets/model_performance_reference.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-o<span class="w"> </span>tt-p300x2.yaml
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>public<span class="w"> </span>tt-p300x2.yaml<span class="w"> </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--engine<span class="w"> </span>vllm
+</code></pre></div>
+<ul>
+<li><strong>Only measured entries.</strong> <code>theoretical</code> targets are not measurements and are never read. Non-text tasks are skipped.</li>
+<li><strong>Rows per point:</strong></li>
+<li>mean TPOT, as <code>1000 / tput_user</code> (the file's definition for vLLM), fitted;</li>
+<li>mean TTFT (<code>ttft_ms</code>), read only by <code>--prefill</code>;</li>
+<li>total throughput (<code>tput</code>), for validation.</li>
+<li><strong>Hardware.</strong> <code>--device</code> names the file's hardware key. Without it, the key is the one whose Lamport machine is <code>--machine</code> (<code>p300x2</code> → <code>tenstorrent-p300x2</code>, <code>p150x4</code> → <code>tenstorrent-p150x4</code>). Keys without a machine file, such as <code>blackhole_galaxy</code>, are not imported yet.</li>
+<li><strong>Layout.</strong> A run spans the whole device, so <code>tp = device_count / dp</code>. <code>dp</code> comes from <code>release_model_spec.json</code> (<code>--spec</code>): the matching <code>perf_reference</code> entry's <code>data_parallel</code>, else the spec's <code>vllm_args.data_parallel_size</code>. Without <code>--spec</code>, <code>dp</code> is 1.</li>
+<li><strong>Single batches.</strong> A point that sends at most as many prompts as its concurrency, or one request at a time, has no prompt arriving during decode. It is marked <code>single_batch</code>, and predicted that way (<a href="#serving-under-load">Serving under load</a>).</li>
+<li><strong>Formats.</strong> The weight format isn't in the file: <code>--weights</code> sets it, and the default is BF16, marked assumed in each row's notes. The KV-cache format defaults to BF16 (<code>--kv</code>).</li>
+<li><strong>Models.</strong> As for furiosa-perf, a Hugging Face ID maps to <code>models/</code> by name, or by <code>--model-map</code>. Models Lamport doesn't support are skipped with the reason.</li>
+</ul>
+<p><strong>What it gives today.</strong> At tt-inference-server <code>fb0c4be</code> (15 December 2026), 4 measured points are usable: Llama-3.1-8B-Instruct on p300x2. The other 29 measured p300x2 entries are models Lamport doesn't support yet, mostly Gemma 4 (16 points). A fit on the 4 points runs, but they come from one source. That leaves no held-out runs, and the hop latency and per-step overhead stay at their priors. It is a check, not a calibration to ship.</p>
 <h2 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Engine-specific.</strong> Each calibration is for one engine, over the versions in the corpus (listed in its <code>environment</code> field). vLLM's host time and kernels change between releases.</li>

@@ -2739,9 +2739,9 @@
 </code></pre></div>
 <h2 id="calibrate"><code>calibrate</code><a class="headerlink" href="#calibrate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>usage: lamport calibrate [-h] [-o OUTPUT] [--list] [--machine MACHINE] [--engine ENGINE]
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                         [--params PARAMS] [--prefill] [--held-out] [--root ROOT] [--from SOURCE]
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                         [--model-map HF_ID=DIR] [--weights WEIGHTS] [--kv KV]
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>                         [--source-url SOURCE_URL]
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                         [--params PARAMS] [--prefill] [--held-out] [--json] [--root ROOT]
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                         [--from SOURCE] [--device DEVICE] [--spec SPEC] [--model-map HF_ID=DIR]
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>                         [--weights WEIGHTS] [--kv KV] [--source-url SOURCE_URL]
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                         {kit,fit,public,import} [path ...]
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>positional arguments:
@@ -2760,14 +2760,19 @@
 <a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  --prefill             public: also fit prefill efficiency from TTFT (decode held); it beat the
 <a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>                        default on held-out data for B200 and MI300X/MI355X, not on H100/H200
 <a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  --held-out            public: also report leave-one-source-out error
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  --root ROOT           public: repository root (machines/, models/)
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  --from SOURCE         import: results format (furiosa-perf)
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  --model-map HF_ID=DIR
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>                        import: models/ directory for a Hugging Face model ID
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  --weights WEIGHTS     import: weight format (default from the model name)
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>  --kv KV               import: KV-cache format (not in the records)
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>  --source-url SOURCE_URL
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>                        import: where the results are published
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  --json                public: print fit estimates, 95% intervals and errors as JSON on stdout
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  --root ROOT           public: repository root (machines/, models/)
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  --from SOURCE         import: results format (furiosa-perf, tt-inference-server)
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>  --device DEVICE       import, tt-inference-server: hardware key, e.g. p300x2
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  --spec SPEC           import, tt-inference-server: release_model_spec.json, for each run's data-
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>                        parallel layout
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>  --model-map HF_ID=DIR
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>                        import: models/ directory for a Hugging Face model ID
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>  --weights WEIGHTS     import: weight format (default: from the model name for furiosa-perf, BF16
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>                        for tt-inference-server)
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>  --kv KV               import: KV-cache format (not in the records)
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>  --source-url SOURCE_URL
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>                        import: where the results are published
 </code></pre></div>
 <h2 id="check"><code>check</code><a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>usage: lamport check [-h] files [files ...]

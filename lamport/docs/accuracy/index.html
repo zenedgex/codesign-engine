@@ -1510,6 +1510,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tenstorrent-blackhole-against-measured-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tenstorrent Blackhole: against measured results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tenstorrent Blackhole: against measured results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-measured-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every measured model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-we-do-and-dont-claim" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2463,6 +2491,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#tenstorrent-blackhole-against-measured-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tenstorrent Blackhole: against measured results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tenstorrent Blackhole: against measured results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-measured-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every measured model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-we-do-and-dont-claim" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2836,6 +2892,126 @@
 </table>
 <p>Lamport is optimistic on RNGD, by about 1.1–2.4× against the current SDK. The range is wide because the posts don't give prompt and output lengths. The predictions span 1,024/1,024, 2,048/512 and 4,096/1,024 tokens, and at batch 32–64 the prompt work mixed into the steps decides most of the spread. Published ms/token is batch over output throughput, from rounded figures. The same hardware got 25–47% faster in one month of SDK releases, so RNGD's speed depends on the software as much as the chip, and a calibration holds only for the SDK version it was fitted on.</p>
 <p>These figures are not fitted: their conditions are incomplete. A calibration needs runs with known lengths. <code>lamport calibrate import --from furiosa-perf</code> turns furiosa-perf results into a corpus that <code>lamport calibrate public</code> fits (<a href="../design/public-calibration/#importing-furiosa-perf-results">design</a>).</p>
+<h2 id="tenstorrent-blackhole-against-measured-results">Tenstorrent Blackhole: against measured results<a class="headerlink" href="#tenstorrent-blackhole-against-measured-results" title="Permanent link">&para;</a></h2>
+<p>Blackhole has no calibration yet. <code>machines/tenstorrent-p150x4.yaml</code> and <code>machines/tenstorrent-p300x2.yaml</code> are built from Tenstorrent's documentation. Their link figures are corrected from Tenstorrent's answers in <a href="https://github.com/tenstorrent/vllm-tt-plugin/discussions/424">vllm-tt-plugin discussion #424</a>. Collectives use tt-metal's measured all-reduce fit (<a href="https://github.com/tenstorrent/tt-metal/blob/40428ff7be5b6a5aab83beba137c849561f7584d/tech_reports/CCLs/CCL_bandwidth.md">CCL_bandwidth.md</a>).</p>
+<p>tt-inference-server publishes measured results beside its theoretical targets (<a href="https://github.com/tenstorrent/tt-inference-server/blob/9fd622e18121123282233bdf9f1c075787515097/reference_config/benchmarking/benchmark_targets/model_performance_reference.json">model_performance_reference.json</a>). <code>python experiments/tenstorrent/published_check.py</code> predicts the ones for a model Lamport ships, uncalibrated: Llama-3.1-8B-Instruct on p300x2 (TT-QuietBox 2, 4 chips, TP4). Each run sends all its prompts at once, so the prediction is a single batch, with no prompts arriving during decode. The weight format isn't stated, so both are shown. TPOT is 1000 / <code>tput_user</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ISL/OSL, concurrency</th>
+<th>TPOT measured (ms)</th>
+<th>Lamport, BF16 weights</th>
+<th>Lamport, BLOCKFP8</th>
+<th>TTFT measured (ms)</th>
+<th>Lamport, BF16 weights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>128/128, 1</td>
+<td>7.6</td>
+<td>8.2 (+8%)</td>
+<td>4.7 (−39%)</td>
+<td>29</td>
+<td>11 (−62%)</td>
+</tr>
+<tr>
+<td>2048/128, 1</td>
+<td>8.0</td>
+<td>8.3 (+4%)</td>
+<td>4.8 (−40%)</td>
+<td>118</td>
+<td>46 (−61%)</td>
+</tr>
+<tr>
+<td>8192/128, 1</td>
+<td>8.6</td>
+<td>8.7 (+1%)</td>
+<td>5.2 (−40%)</td>
+<td>573</td>
+<td>186 (−68%)</td>
+</tr>
+<tr>
+<td>2048/128, 32</td>
+<td>11.6</td>
+<td>13.5 (+16%)</td>
+<td>10.0 (−14%)</td>
+<td>3434</td>
+<td>753 (−78%)</td>
+</tr>
+</tbody>
+</table>
+<p>If the weights are BF16, decode is within 1–16%. If they are BLOCKFP8, Lamport is about 1.6× optimistic at one user. Prefill is 2.6–4.6× optimistic either way. Tenstorrent publishes only a BLOCKFP8 compute peak, so Lamport prices BF16 matmuls at that peak, and its serving overhead (<code>t0</code>) is zero until calibrated. One model on one machine is not an accuracy figure. <code>lamport calibrate import --from tt-inference-server</code> turns these results into a corpus to fit (<a href="../design/public-calibration/#importing-tt-inference-server-results">design</a>). With only these 4 points, from one source, a fit has no held-out runs, so none ships yet.</p>
+<h3 id="every-measured-model">Every measured model<a class="headerlink" href="#every-measured-model" title="Permanent link">&para;</a></h3>
+<p>The same file, at a later commit, has measured p300x2 results for five more models Lamport ships: Gemma 4 and Qwen3.6, 22 points in all. <code>python experiments/tenstorrent/per_model.py model_performance_reference.json</code> predicts them all, uncalibrated, from the pinned file (<a href="https://github.com/tenstorrent/tt-inference-server/blob/fb0c4bef3c2a36a5c59a30797973ba02c20c4e56/reference_config/benchmarking/benchmark_targets/model_performance_reference.json">fb0c4be</a>). Each cell is the median of predicted ÷ measured, so 1.00 is exact and below 1 is optimistic.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Type</th>
+<th>Points</th>
+<th>TPOT, BF16 weights</th>
+<th>TPOT, BLOCKFP8</th>
+<th>TTFT, BF16 weights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama-3.1-8B-Instruct</td>
+<td>dense</td>
+<td>4</td>
+<td>1.06</td>
+<td>0.61</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>gemma-4-31B-it</td>
+<td>dense</td>
+<td>5</td>
+<td>1.08</td>
+<td>0.59</td>
+<td>0.23</td>
+</tr>
+<tr>
+<td>Qwen3.6-27B</td>
+<td>dense</td>
+<td>1</td>
+<td>1.34</td>
+<td>0.73</td>
+<td>0.18</td>
+</tr>
+<tr>
+<td>gemma-4-12B-it</td>
+<td>dense</td>
+<td>6</td>
+<td>0.77</td>
+<td>0.44</td>
+<td>0.26</td>
+</tr>
+<tr>
+<td>gemma-4-26B-A4B-it</td>
+<td>MoE</td>
+<td>5</td>
+<td>0.35</td>
+<td>0.22</td>
+<td>0.10</td>
+</tr>
+<tr>
+<td>Qwen3.6-35B-A3B</td>
+<td>MoE</td>
+<td>1</td>
+<td>0.17</td>
+<td>0.11</td>
+<td>0.17</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Dense decode fits BF16 weights.</strong> Three of the four dense models are within 8% at BF16; with BLOCKFP8 they would be 1.4–2.3× faster than measured. Lamport assumes BF16 for these runs until Tenstorrent says otherwise.</li>
+<li><strong>MoE decode is 3–6× slower than Lamport predicts.</strong> Lamport reads only the routed experts' weights each step. At batch 1, Qwen3.6-35B-A3B measures 23 ms per token, against about 3 ms for the routed experts and about 35 ms for every expert. Why isn't known yet: we've asked Tenstorrent in <a href="https://github.com/tenstorrent/vllm-tt-plugin/discussions/424#discussioncomment-20440136">discussion #424</a>.</li>
+<li><strong>TTFT is 3–10× optimistic</strong> for every model, for the reasons above: BF16 prefill priced at the BLOCKFP8 peak, and no serving overhead.</li>
+</ul>
+<p>Until the MoE path is understood, MoE points are kept out of any Tenstorrent calibration: a fit would absorb the gap into the bandwidth and overhead it shares with dense models. Fitting bandwidth, hop latency and overhead to the TPOT points at BF16 doesn't help yet, even in-sample. All 22 points give a median error of 27.6%, against 22.5% uncalibrated. The 16 dense points give 15.5%, against 14.7%. So no Tenstorrent calibration ships yet.</p>
 <h2 id="what-we-do-and-dont-claim">What we do and don't claim<a class="headerlink" href="#what-we-do-and-dont-claim" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

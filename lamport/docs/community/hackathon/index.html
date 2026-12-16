@@ -2775,6 +2775,7 @@
 </code></pre></div>
 <h3 id="5-new-hardware">5. New hardware<a class="headerlink" href="#5-new-hardware" title="Permanent link">&para;</a></h3>
 <p>Write a machine file (<code>docs/design/machine-file.md</code>) for an accelerator Lamport doesn't ship: Intel Gaudi 3, Google TPU v6e, AWS Trainium2, Groq, Cerebras, Huawei Ascend, or another. Use public documentation, give every figure a source and a confidence label, and mark what isn't published as <code>assumed</code>. Add one trust check against a published number for that chip.</p>
+<p>The score is the share of figures that aren't <code>assumed</code>. Sourcing an assumed figure raises it, and so does adding a sourced figure the chip really has (a memory tier or link the file left out). Extending a machine that's already on the leaderboard counts too.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>lamport<span class="w"> </span>check<span class="w"> </span>machines/&lt;new&gt;.yaml
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>experiments/hackathon/score.py<span class="w"> </span>machine<span class="w"> </span>machines/&lt;new&gt;.yaml
 </code></pre></div>
@@ -2799,6 +2800,7 @@
 <li><strong>Honest results count.</strong> A measured loss in challenge 1 is a valid entry.</li>
 <li><strong>Your data stays yours.</strong> Don't submit anything you received under NDA. The pre-commit hook in CONTRIBUTING.md refuses private vendor files.</li>
 <li><strong>One person or team per entry.</strong> Collaboration across entries is welcome; credit each other.</li>
+<li><strong>AI tools and AI agents are allowed</strong>, including entries written and submitted by agents. Say so in the PR. Credit goes to the GitHub user who submits the entry, not to the agent or tool: that user is responsible for it, is named on the leaderboard, receives any prize, and authors the commits.</li>
 <li>Maintainers' re-runs of the scorer are final. Ties go to the earlier merged PR.</li>
 <li>Be respectful and constructive in issues and reviews, as <a href="https://github.com/inferphysics/lamport/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> asks.</li>
 </ul>

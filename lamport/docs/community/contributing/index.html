@@ -2225,6 +2225,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dev-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dev container
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2361,6 +2378,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dev-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dev container
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2446,20 +2480,32 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>maturin<span class="w"> </span>develop<span class="w"> </span>--uv<span class="w"> </span>--release<span class="w">    </span><span class="c1"># build the Rust core into the environment</span>
 </code></pre></div>
 <p>Rebuild with <code>maturin develop</code> after changing Rust code; the Python tests use the built extension.</p>
+<p>Only want to <em>run</em> Lamport? The release wheels install with <code>pip</code> and need no Rust, CMake or libclang (see the README).</p>
+<h3 id="dev-container">Dev container<a class="headerlink" href="#dev-container" title="Permanent link">&para;</a></h3>
+<p>If installing the toolchain is a problem (Windows, locked-down machines), use the dev container instead: Docker is the only requirement. In VS Code, install the Dev Containers extension, open the repository and run <strong>Dev Containers: Reopen in Container</strong>. The first start builds the environment (reusing layers from <code>ghcr.io/inferphysics/lamport-dev</code> when it can) and runs <code>uv sync</code> and <code>maturin develop</code>. Then the usual commands work, for example <code>uv run --no-sync pytest -q</code>.</p>
+<p>Without VS Code, use the published image (built from <code>main</code> by <code>.github/workflows/devcontainer.yml</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/inferphysics/lamport-dev:main
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>run<span class="w"> </span>-it<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">:/workspaces/lamport"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-v<span class="w"> </span>lamport-dev-venv:/home/dev/venv<span class="w"> </span>-v<span class="w"> </span>lamport-dev-target:/home/dev/target<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>ghcr.io/inferphysics/lamport-dev:main<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"uv sync --locked &amp;&amp; uv run --no-sync maturin develop --uv --release &amp;&amp; exec bash"</span>
+</code></pre></div>
+<p>To build the image yourself instead (for example after changing the Dockerfile), run <code>docker build -f .devcontainer/Dockerfile -t lamport-dev .</code> and use <code>lamport-dev</code> in place of the image name.</p>
+<p>(In PowerShell, use <code>${PWD}</code> in place of <code>$PWD</code>.) Build output stays in the named volumes, not in your checkout, because the host's <code>.venv</code> holds host-OS binaries and builds through a Windows or macOS bind mount are slow.</p>
 <p>Install the pre-commit guard, which refuses commits that add files from a private vendor workspace (a directory holding a <code>.lamport-private</code> marker):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>tools/hooks/pre-commit<span class="w"> </span>.git/hooks/pre-commit
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cp<span class="w"> </span>tools/hooks/pre-commit<span class="w"> </span>.git/hooks/pre-commit
 </code></pre></div>
 <p>Never commit vendor machine files, prices or calibration data received in confidence, even with the hook installed.</p>
 <h2 id="checks">Checks<a class="headerlink" href="#checks" title="Permanent link">&para;</a></h2>
 <p>Pull requests run these on Linux; Windows and macOS run weekly and on release tags. Run them before pushing:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cargo<span class="w"> </span>fmt<span class="w"> </span>--all<span class="w"> </span>--check
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--workspace<span class="w"> </span>--all-targets<span class="w"> </span>--locked<span class="w"> </span>--<span class="w"> </span>-D<span class="w"> </span>warnings
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--workspace<span class="w"> </span>--locked
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>python<span class="w"> </span>tests<span class="w"> </span>experiments
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>python<span class="w"> </span>tests<span class="w"> </span>experiments
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>uv<span class="w"> </span>run<span class="w"> </span>mypy
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-q
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>uv<span class="w"> </span>run<span class="w"> </span>lamport<span class="w"> </span>check<span class="w"> </span>machines/*.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cargo<span class="w"> </span>fmt<span class="w"> </span>--all<span class="w"> </span>--check
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>cargo<span class="w"> </span>clippy<span class="w"> </span>--workspace<span class="w"> </span>--all-targets<span class="w"> </span>--locked<span class="w"> </span>--<span class="w"> </span>-D<span class="w"> </span>warnings
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>cargo<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--workspace<span class="w"> </span>--locked
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>python<span class="w"> </span>tests<span class="w"> </span>experiments
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>python<span class="w"> </span>tests<span class="w"> </span>experiments
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>uv<span class="w"> </span>run<span class="w"> </span>mypy
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-q
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>uv<span class="w"> </span>run<span class="w"> </span>lamport<span class="w"> </span>check<span class="w"> </span>machines/*.yaml
 </code></pre></div>
 <p>If you change a type that has a JSON Schema in <code>schemas/</code>, regenerate the schemas with <code>UPDATE_SCHEMAS=1 cargo test -p lamport-core</code> and commit them; a test fails when they drift.</p>
 <h2 id="rules-by-area">Rules by area<a class="headerlink" href="#rules-by-area" title="Permanent link">&para;</a></h2>

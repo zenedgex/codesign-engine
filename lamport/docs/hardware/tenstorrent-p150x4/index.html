@@ -2257,10 +2257,10 @@
 
 
 <h1 id="tenstorrent-p150x4">tenstorrent-p150x4<a class="headerlink" href="#tenstorrent-p150x4" title="Permanent link">&para;</a></h1>
-<p>4x Tenstorrent Blackhole p150 (1 chip per card), QSFP-DD Ethernet ring / 2x2 mesh</p>
+<p>4x Tenstorrent Blackhole p150 (1 chip per card), QSFP-DD Ethernet, run as a (1, 4) line</p>
 <ul>
 <li><strong>Devices:</strong> 4 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> assumed: 1, vendor_claim: 1, vendor_doc: 4</li>
+<li><strong>Figures by confidence:</strong> measured: 1, vendor_claim: 1, vendor_doc: 4</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
 <p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/tenstorrent-p150x4.yaml"><code>machines/tenstorrent-p150x4.yaml</code></a></p>
@@ -2289,8 +2289,8 @@
 </tr>
 <tr>
 <td>Tier <code>sram</code> (sram) capacity</td>
-<td>180 MB</td>
-<td>120 Tensix cores x 1.5 MB = 180 MB per chip (docs.tenstorrent.com/aibs/blackhole/) · <em>vendor_doc</em></td>
+<td>210 MB</td>
+<td>p150a: 210 MB available SRAM per device (tt-metal ttnn/tutorials/ttnn_intro.ipynb; Tenstorrent, vllm-tt-plugin discussion #424). The card spec page (docs.tenstorrent.com/aibs/blackhole/) lists 180 MB, as for p100a · <em>vendor_doc</em></td>
 </tr>
 <tr>
 <td>Tier <code>gddr</code> (gddr) capacity</td>
@@ -2304,8 +2304,8 @@
 </tr>
 <tr>
 <td>Link at <code>card</code> (4 units)</td>
-<td>400 GB/s, 1 µs per hop</td>
-<td>Derived: 4x QSFP-DD 800G per p150 = 3.2 Tb/s = 400 GB/s per direction (docs.tenstorrent.com/aibs/blackhole/multi-card-topologies.html); hop latency not published, assumed · <em>assumed</em></td>
+<td>58 GB/s, 2.6 µs per hop</td>
+<td>Measured line all_reduce fit on Blackhole LoudBox, 3.1 us + 4.1 us x (N-1) + 2(N-1)/N x bytes / 58 GB/s (tt-metal tech_reports/CCLs/CCL_bandwidth.md and results/SUMMARY_blackhole_loudbox_bfloat16_8192.md at 40428ff). Lamport's ring model 2(N-1) x hop + 2(N-1)/N x bytes / bw matches it with bw 58 GB/s and hop 2.6 us at N=4. Line rate is 50 GB/s per link per direction · <em>measured</em></td>
 </tr>
 </tbody>
 </table>

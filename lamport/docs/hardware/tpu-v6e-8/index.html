@@ -2249,7 +2249,7 @@
 <p>Google Cloud TPU v6e-8 (Trillium), single-host 2x4 slice, approximate ICI mesh</p>
 <ul>
 <li><strong>Devices:</strong> 8 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> assumed: 2, vendor_doc: 4</li>
+<li><strong>Figures by confidence:</strong> assumed: 2, vendor_doc: 6</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
 <p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/tpu-v6e-8.yaml"><code>machines/tpu-v6e-8.yaml</code></a></p>
@@ -2272,9 +2272,19 @@
 <td>Google Cloud TPU v6e, chip specifications, HBM bandwidth per chip (decimal GB/s). Streaming roofline only. · <em>vendor_doc</em></td>
 </tr>
 <tr>
+<td>Path <code>pcie</code> read</td>
+<td>31.51 GB/s</td>
+<td>Cloud TPU v6e, Host interface (PCIe Gen5 x8 per chip). Intel 863931 Fig. 12 for encoding and line rate. One-way streaming ceiling only. · <em>vendor_doc</em></td>
+</tr>
+<tr>
 <td>Tier <code>hbm</code> (hbm) capacity</td>
 <td>33.55 GB</td>
 <td>Google Cloud TPU v6e, note after the specifications table. User-allocatable HBM per chip after system and libtpu reservations. · <em>vendor_doc</em></td>
+</tr>
+<tr>
+<td>Tier <code>host</code> (host) capacity</td>
+<td>193.3 GB</td>
+<td>Compute Engine ct6e-standard-8t, 1440 GiB instance memory / 8 TPUs. Equal-share upper bound for staging across the full VM, before reserves. · <em>vendor_doc</em></td>
 </tr>
 <tr>
 <td>Peak compute per device</td>
