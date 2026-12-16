@@ -93,6 +93,10 @@
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>
+         <loc>https://zenedgex.in/lamport/docs/decisions/0014-model-side-analysis/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
          <loc>https://zenedgex.in/lamport/docs/design/afd/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
@@ -186,6 +190,10 @@
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/gaudi3x8-roce/</loc>
+         <lastmod>2026-12-16</lastmod>
+    </url>
+    <url>
+         <loc>https://zenedgex.in/lamport/docs/hardware/groqrack-64/</loc>
          <lastmod>2026-12-16</lastmod>
     </url>
     <url>

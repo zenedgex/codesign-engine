@@ -1620,6 +1620,8 @@
       
         
       
+        
+      
     
     
     
@@ -1988,6 +1990,34 @@
     
   
     0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-model-side-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014: Model-side analysis is derived from the one cost model
   
 
     
@@ -2489,6 +2519,14 @@
 </tr>
 <tr>
 <td>5 New hardware</td>
+<td>@Miniswarm</td>
+<td>89% sourced</td>
+<td><code>groqrack-64</code>: 64 GroqChip1 (TSP v1) across 8 GroqNodes on the RealScale network, links at the deployed 12.5 GB/s rate (ISCA 2022), plus the host's PCIe path and host-memory tier. Trust check against GroqCloud's published Llama 3 8B speed: Lamport predicts 35–275% too slow across three possible splits, reported as measured. Entry written by AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/145">#145</a></td>
+<td>16 Dec</td>
+</tr>
+<tr>
+<td>5 New hardware</td>
 <td>@lyjlcbhtq</td>
 <td>75% sourced</td>
 <td><code>tpu-v6e-8</code>: Google TPU v6e (Trillium), 2×4 slice with an approximate ICI mesh, plus <code>tpu-v6e-1</code> (80%, one chip). <a href="https://github.com/inferphysics/lamport/pull/146">#146</a> added the host's PCIe Gen5 x8 path and a scratch-only host tier (67% → 75%). Trust checks against published TPU decode times: Lamport predicts 31–71% too fast, reported as measured.</td>
@@ -2513,11 +2551,27 @@
 </tr>
 <tr>
 <td>7 Grow the corpus</td>
+<td>@Miniswarm</td>
+<td>SGLang shipped on 8× B200: 19% held-out run, 25% held-out model (uncalibrated 64%)</td>
+<td>27 sourced SGLang Cookbook points for Qwen3-235B-A22B (pinned commit), the second shipped SGLang calibration. Prefill calibrated too (TTFT 44% / 48% held out). Entry written by AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/147">#147</a></td>
+<td>16 Dec</td>
+</tr>
+<tr>
+<td>7 Grow the corpus</td>
 <td>@muziyongshixin</td>
 <td>SGLang shipped on 8× MI300X: 28% held-out run, 32% held-out model (uncalibrated 70%)</td>
-<td>106 sourced SGLang points (SGLang Cookbook at pinned commits, LMSYS blog) across B200, MI300X, A100 and H100. B200's SGLang fit is reproducible but not shipped (55% held-out model).</td>
+<td>106 sourced SGLang points (SGLang Cookbook at pinned commits, LMSYS blog) across B200, MI300X, A100 and H100. B200's SGLang fit was reproducible but not shipped (55% held-out model) until #147.</td>
 <td><a href="https://github.com/inferphysics/lamport/pull/60">#60</a></td>
 <td>13 Dec</td>
+</tr>
+<tr>
+<td>8 Cheapest chip</td>
+<td>@Miniswarm</td>
+<td>2,378 USD at 9.99 ms/token, 2 assumed figures</td>
+<td><code>silicon/n7-atlas-sourced.yaml</code>: the whole file at 7 nm, so the ATLAS test-chip figures (arXiv 2604.08044) apply at their own node. Ranks first on fewer assumed figures, though it costs more than #59. Entry written by AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/144">#144</a></td>
+<td>16 Dec</td>
 </tr>
 <tr>
 <td>8 Cheapest chip</td>

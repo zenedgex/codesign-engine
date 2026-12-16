@@ -120,6 +120,7 @@ nav:
           - decisions/0010-hal-wire-protocol.md
           - decisions/0012-dense-replicas-in-search.md
           - decisions/0013-pp-stage-engine-overhead.md
+          - decisions/0014-model-side-analysis.md
   - Community:
       - Hackathon: community/hackathon.md
       - Leaderboard: hackathon/leaderboard.md

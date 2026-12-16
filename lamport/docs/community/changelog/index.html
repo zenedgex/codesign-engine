@@ -1618,6 +1618,8 @@
       
         
       
+        
+      
     
     
     
@@ -1986,6 +1988,34 @@
     
   
     0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-model-side-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014: Model-side analysis is derived from the one cost model
   
 
     
@@ -2717,6 +2747,7 @@
 <ul>
 <li><strong>Gemma 4</strong> (<code>gemma-4-12b</code>, <code>gemma-4-26b-a4b</code>, <code>gemma-4-31b</code>; #136): <code>gemma4</code> and <code>gemma4_unified</code> configs, with wider full-attention layers on their own KV heads and, on 26B-A4B, a dense MLP beside 128 routed experts. Full layers that reuse the key as the value are costed as vLLM runs them (both projections, both cache halves). The language model matches each checkpoint to the element; vision and audio encoders are not modelled.</li>
 <li><strong>Qwen3.6</strong> (<code>qwen3.6-27b</code>, <code>qwen3.6-35b-a3b</code>): pinned configs; Qwen3.5's architecture with new weights, matching both checkpoints to the byte (#139).</li>
+<li><strong>SGLang public calibration on 8× B200</strong> (hackathon challenge 7): 27 sourced SGLang Cookbook points for Qwen3-235B-A22B (nine runs, plain <code>--tp 8</code>, pinned commit) take the B200 SGLang corpus to four models and its held-out-model error from 55% to 25%, so <code>b200x8-nvlink.sglang.calib.yaml</code> ships. <code>models/qwen3-235b-a22b</code> added (exact parameter count).</li>
 <li><strong>Dev container</strong> (#121): <code>.devcontainer/</code> with Python 3.12, uv, Rust and the CMake/libclang toolchain HiGHS needs, so building from source needs only Docker. CI builds the image and runs the test suite inside it, and publishes <code>ghcr.io/inferphysics/lamport-dev</code> from <code>main</code> and releases (<a href="https://github.com/inferphysics/lamport/blob/main/CONTRIBUTING.md#dev-container">CONTRIBUTING</a>).</li>
 <li><strong>Tenstorrent p300x2</strong> (TT-QuietBox 2, 4 Blackhole chips) machine file, and a check against tt-inference-server's measured results (<a href="../../accuracy/#tenstorrent-blackhole-against-measured-results">accuracy</a>; #124).</li>
 <li><strong><code>lamport calibrate import --from tt-inference-server</code></strong> (#125): the <code>measured</code> entries in Tenstorrent's tt-inference-server <code>model_performance_reference.json</code> become a public-calibration corpus. Each run's layout comes from <code>release_model_spec.json</code> (<code>--spec</code>), and theoretical targets are never read (<a href="../../design/public-calibration/#importing-tt-inference-server-results">design</a>).</li>

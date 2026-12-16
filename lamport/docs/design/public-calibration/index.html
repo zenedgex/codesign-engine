@@ -856,6 +856,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Serving under load">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replay-with-a-separate-prefill-calibration-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replay with a separate prefill calibration sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1810,6 +1827,8 @@
       
         
       
+        
+      
     
     
     
@@ -2191,6 +2210,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-model-side-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014: Model-side analysis is derived from the one cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2505,6 +2552,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Serving under load">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replay-with-a-separate-prefill-calibration-sample" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Replay with a separate prefill calibration sample
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2625,9 +2689,9 @@
 </tr>
 <tr>
 <td><code>sglang.yaml</code></td>
-<td>SGLang Cookbook (<code>sgl-project/sglang</code>, Apache-2.0) &amp; LMSYS blog, 7 pages</td>
+<td>SGLang Cookbook (<code>sgl-project/sglang</code>, Apache-2.0) &amp; LMSYS blog, 8 pages</td>
 <td><strong>fit</strong> (SGLang)</td>
-<td>106 (B200, MI300X, A100, H100; 6 models)</td>
+<td>133 (B200, MI300X, A100, H100; 7 models)</td>
 </tr>
 <tr>
 <td><code>nim.yaml</code></td>
@@ -2644,7 +2708,7 @@
 </tbody>
 </table>
 <p><strong>Selection.</strong> The InferenceMAX points are single-node, aggregated serving on one engine instance (TP ≤ 8, GPUs used = TP), with no speculative decoding or MTP. They cover Llama-3.3-70B (Llama-3.1-70B's architecture) in FP8 and FP4, gpt-oss-120b (MXFP4 experts) and DeepSeek-R1 (FP8). InferenceMAX draws input and output lengths uniformly in [0.8L, L] with <code>--ignore-eos</code>, so the corpus records the mean, 0.9L. <code>fetch_inferencemax.py</code> applies this selection to the API's records. The API keeps the benchmark's history and grows, so a later download can differ from the one behind the shipped calibrations, which was taken on 2026-12-12. <code>evaluate.py</code> refits and reports on whatever was downloaded. <code>convert.py</code> builds the NIM and AMD files from the collected tables.</p>
-<p><code>sglang.yaml</code> applies the same single-node, aggregated, non-speculative, no-DP-attention selection to the official SGLang Cookbook (<code>sglang.benchmark.server_traffic</code> / <code>sglang serve</code>) and LMSYS <code>gpt-oss</code> blog (<code>bench_one_batch_server</code> at batch size 1). Cookbook <code>random</code> and ShareGPT runs print exact total input tokens, generated tokens and successful requests, so the corpus records each run's exact mean ISL and OSL alongside verbatim mean TPOT, median TTFT and output throughput. It spans DeepSeek-R1-0528, gpt-oss-120b and Qwen3-Next-80B-A3B on 8× B200; DeepSeek-V3.1, Llama-4-Scout and Llama-4-Maverick on 8× MI300X; Llama-3.1-70B on 8× A100; and gpt-oss-120b batch-1 throughput on B200 and H100.</p>
+<p><code>sglang.yaml</code> applies the same single-node, aggregated, non-speculative, no-DP-attention selection to the official SGLang Cookbook (<code>sglang.benchmark.server_traffic</code> / <code>sglang serve</code>) and LMSYS <code>gpt-oss</code> blog (<code>bench_one_batch_server</code> at batch size 1). Cookbook <code>random</code> and ShareGPT runs print exact total input tokens, generated tokens and successful requests, so the corpus records each run's exact mean ISL and OSL alongside verbatim mean TPOT, median TTFT and output throughput. It spans DeepSeek-R1-0528, gpt-oss-120b, Qwen3-Next-80B-A3B and Qwen3-235B-A22B on 8× B200; DeepSeek-V3.1, Llama-4-Scout and Llama-4-Maverick on 8× MI300X; Llama-3.1-70B on 8× A100; and gpt-oss-120b batch-1 throughput on B200 and H100.</p>
 <p>Points the uncalibrated model can't fit in memory are left out of every fit and every score, and counted (at most 3 per machine). For these, Lamport's capacity reserve says no, where the engine queues requests instead.</p>
 <h2 id="predicting-a-published-number">Predicting a published number<a class="headerlink" href="#predicting-a-published-number" title="Permanent link">&para;</a></h2>
 <p>Each point is predicted through the same Rust cost model <code>lamport plan</code> uses, with the published split (TP, formats), weights and KV in HBM:</p>
@@ -2865,7 +2929,7 @@
 </ul>
 <p>Elsewhere, a wide interval means the corpus barely constrains that value, as with hop latency on MI300X and MI325X.</p>
 <h3 id="sglang">SGLang<a class="headerlink" href="#sglang" title="Permanent link">&para;</a></h3>
-<p>Combining <code>inferencemax.yaml</code> (DeepSeek-R1) with <code>sglang.yaml</code> (SGLang Cookbook) provides multi-model SGLang fits on 8× MI300X and 8× B200 (<code>results/public_calibration/summary_sglang.json</code>). Only <code>mi300x8-xgmi.sglang.calib.yaml</code> is shipped; B200 stays reproducible from the corpus via <code>evaluate.py</code> and <code>lamport calibrate public</code>, but is not shipped as a public calibration because its 55% held-out-model error (against 64% uncalibrated) is too weak with only four non-DeepSeek points. Median absolute error of mean TPOT:</p>
+<p>Combining <code>inferencemax.yaml</code> (DeepSeek-R1) with <code>sglang.yaml</code> (SGLang Cookbook) provides multi-model SGLang fits on 8× MI300X and 8× B200 (<code>results/public_calibration/summary_sglang.json</code>). Both <code>mi300x8-xgmi.sglang.calib.yaml</code> and <code>b200x8-nvlink.sglang.calib.yaml</code> are shipped. B200 was held back at 55% held-out-model error while it had only four non-DeepSeek points; nine Qwen3-235B-A22B runs (SGLang Cookbook, plain <code>--tp 8</code>) bring that to 25% (against 64% uncalibrated). Median absolute error of mean TPOT:</p>
 <table>
 <thead>
 <tr>
@@ -2892,13 +2956,13 @@
 </tr>
 <tr>
 <td>8× B200</td>
-<td>31 (5)</td>
-<td>DeepSeek-R1, gpt-oss-120b, Qwen3-Next-80B-A3B</td>
+<td>40 (6)</td>
+<td>DeepSeek-R1, gpt-oss-120b, Qwen3-Next-80B-A3B, Qwen3-235B-A22B</td>
 <td>64% (−64%)</td>
-<td>13%</td>
-<td>19%</td>
-<td>55% (77%)</td>
-<td>no</td>
+<td>15%</td>
+<td><strong>19%</strong></td>
+<td><strong>25%</strong> (75%)</td>
+<td>yes</td>
 </tr>
 </tbody>
 </table>
@@ -2920,17 +2984,17 @@
 <td>9.1 ms [2.2, 38]</td>
 </tr>
 <tr>
-<td>B200 <em>(reproducible, not shipped)</em></td>
-<td>51% [30, 89]</td>
-<td>2.5 µs [0.1, 54] <em>(unidentified)</em></td>
-<td>5.1 ms [3.2, 8.3]</td>
+<td>B200 <em>(shipped)</em></td>
+<td>52% [35, 78]</td>
+<td>3.9 µs [0.2, 64] <em>(unidentified)</em></td>
+<td>5.4 ms [3.5, 8.4]</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>On both machines, fitting to <code>sglang.yaml</code> alone (never seeing InferenceMAX) already cuts error on the held-out InferenceMAX SGLang runs from 66% to 25% on MI300X (<code>n=15</code>) and from 64% to 23% on B200 (<code>n=18</code>).</li>
-<li>B200 is not shipped because 27 of 31 points are DeepSeek-R1 (61 layers, driving <code>c0 ≈ 5.1 ms</code>), while gpt-oss-120b (2.3 ms at batch 1) and Qwen3-Next-80B-A3B (hybrid Gated DeltaNet SSM + MoE, 50.9 ms at concurrency 100) have only two ShareGPT points each; holding out DeepSeek-R1 leaves only those four points across two disparate architectures, giving 55% held-out-model error.</li>
-<li>On stage-2 TTFT (concurrency ≤ 16), prefill efficiency did not beat the overhead-only baseline on both held-out tests for either MI300X (<code>n=19</code>, held-out run 40% vs 37%, held-out model 54% vs 57%) or B200 (<code>n=23</code>, held-out run 41% vs 48%, held-out model 76% vs 76%), so prefill stays at the model default.</li>
+<li>B200 was not shipped while 27 of its 31 points were DeepSeek-R1 (61 layers, driving <code>c0 ≈ 5.1 ms</code>) and gpt-oss-120b and Qwen3-Next-80B-A3B had only two ShareGPT points each: holding out DeepSeek-R1 left four points across two disparate architectures, giving 55% held-out-model error. Qwen3-235B-A22B (94 layers, 128 experts; nine runs: standard 1k/1k at concurrency 1, 16 and 100, reasoning 1k/8k and summarization 8k/1k at 1, 16 and 64) adds a third non-DeepSeek model, so 13 of 40 points are now non-DeepSeek and held-out-model error is 25%. The 90th percentile stays high (75%), so a model unlike any in the corpus can still be far off.</li>
+<li>On stage-2 TTFT (concurrency ≤ 16), prefill efficiency did not beat the overhead-only baseline on both held-out tests for MI300X (<code>n=19</code>, held-out run 40% vs 37%, held-out model 54% vs 57%), so prefill stays at the model default there. On B200 (<code>n=29</code> with the Qwen3-235B-A22B points; was <code>n=23</code>, 41% vs 48% and 76% vs 76%) it now does on both (held-out run 44% vs 48%, held-out model 48% vs 59%), so the B200 SGLang calibration ships prefill efficiency 0.14 [0.07, 0.28] with a 104 ms serving overhead. TTFT error stays large either way.</li>
 </ul>
 <h2 id="prefill-from-ttft">Prefill, from TTFT<a class="headerlink" href="#prefill-from-ttft" title="Permanent link">&para;</a></h2>
 <p>Mean TPOT pins down decode, not prefill. A second stage fits <strong>prefill compute efficiency</strong> to published median TTFT, with the decode parameters held at their TPOT fit. Only points at concurrency ≤ 16 are used: there, TTFT is prefill compute plus serving overhead. Higher concurrency adds queueing, which <code>lamport pd</code> simulates itself.</p>
@@ -3110,6 +3174,29 @@
 <li>closed-loop arrivals (<code>simulate(..., concurrency=C)</code>);</li>
 <li>batching of requests that arrive at the same instant, as an engine's scheduler does. Before, they started one step apart.</li>
 </ul>
+<h3 id="replay-with-a-separate-prefill-calibration-sample">Replay with a separate prefill calibration sample<a class="headerlink" href="#replay-with-a-separate-prefill-calibration-sample" title="Permanent link">&para;</a></h3>
+<p>To measure how much prefill efficiency transfers between runs of the same model, keep
+a snapshot of the InferenceX corpus and pass its path to the replay. For example, to
+separate the source runs within one snapshot, run these commands from the checkout.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>experiments/public_calibration/serving.py<span class="w"> </span>--prefill-from<span class="w"> </span>calibrations/public/corpus/inferencemax.yaml
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python<span class="w"> </span>experiments/hackathon/score.py<span class="w"> </span>ttft
+</code></pre></div>
+<p>The optional fit uses median TTFT at concurrency ≤16. It removes <strong>every</strong> GitHub Actions
+run used in the high-concurrency replay, including other attempts of that run, before
+applying <code>--limit</code>. For a future evaluation use a saved, earlier snapshot as the argument.
+The ordinary replay remains the default. Neither mode changes the scorer or the shipped files.</p>
+<p>Only the existing prefill efficiency varies. The fit pools tensor-parallel sizes within
+a machine, model, vLLM image, numeric formats, expert-parallel setting and DP/PP counts.
+An empty image tag matches another empty tag, so historical rows can still mix versions.
+The scorer keeps the same serving overhead. The existing public calibration supplies
+decode parameters and can already include runs in the replay. The source separation
+applies only to the additional prefill fit.</p>
+<p>Fewer than two usable samples, an unidentified fit or a missing match keeps the
+shipped settings. A fitted profile can have just one independent run behind it.
+Compare the per-machine errors with the default before drawing conclusions. This
+experiment does not qualify a profile for distribution under the held-out tests above.</p>
+<p>See the <a href="https://github.com/inferphysics/lamport/blob/main/experiments/public_calibration/README.md">transfer check and MI355X kernel trace</a>
+for the held-out results and the limits of applying a profile to another workload.</p>
 <h2 id="ranking-and-choices">Ranking and choices<a class="headerlink" href="#ranking-and-choices" title="Permanent link">&para;</a></h2>
 <p><code>python experiments/public_calibration/ranking.py</code> asks whether the calibrated model orders configurations correctly, and what its choice is worth. InferenceMAX measures one model at several tensor-parallel sizes on one GPU, engine image, workload and concurrency. Over vLLM and TensorRT-LLM that gives 271 groups and 1,255 pairs. Every prediction is <strong>held out</strong>: each benchmark run is predicted by a calibration fitted to the machine's other runs.</p>
 <p><strong>Ordering two configurations (TPOT), by Lamport's predicted gap:</strong></p>
@@ -3213,8 +3300,8 @@
 <p>What this shows is a choice among configurations someone actually ran, on GPUs, for decode at fixed concurrency. It doesn't show a measured speedup of a Lamport plan over an engine's default. That is what <code>lamport bench ab</code> measures on your hardware.</p>
 <h2 id="importing-furiosa-perf-results">Importing furiosa-perf results<a class="headerlink" href="#importing-furiosa-perf-results" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/furiosa-ai/furiosa-perf">furiosa-perf</a> is FuriosaAI's serving benchmark for RNGD (and vLLM on GPUs). Every point it measures is a self-describing <code>record.json</code>. It holds the model, the device count, the TP/PP/DP layout in cards, the backend version, the fixed input and output lengths, the concurrency, and the client's TPOT and TTFT statistics. <code>lamport calibrate import</code> turns such results into a corpus:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>import<span class="w"> </span>results/<span class="w"> </span>--machine<span class="w"> </span>furiosa-rngd8<span class="w"> </span>-o<span class="w"> </span>rngd.yaml
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>public<span class="w"> </span>rngd.yaml<span class="w"> </span>--machine<span class="w"> </span>furiosa-rngd8<span class="w"> </span>--engine<span class="w"> </span>furiosa-llm<span class="w"> </span>--held-out
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>import<span class="w"> </span>results/<span class="w"> </span>--machine<span class="w"> </span>furiosa-rngd8<span class="w"> </span>-o<span class="w"> </span>rngd.yaml
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>public<span class="w"> </span>rngd.yaml<span class="w"> </span>--machine<span class="w"> </span>furiosa-rngd8<span class="w"> </span>--engine<span class="w"> </span>furiosa-llm<span class="w"> </span>--held-out
 </code></pre></div>
 <ul>
 <li><strong>What is read.</strong> Only fixed-length baseline points (<code>vllm bench serve</code>) that furiosa-perf judged valid. Scenario points (AIPerf multi-turn traffic with think time) are skipped and listed, because the corpus predicts a fixed-length closed loop.</li>
@@ -3226,11 +3313,11 @@
 </ul>
 <h2 id="importing-tt-inference-server-results">Importing tt-inference-server results<a class="headerlink" href="#importing-tt-inference-server-results" title="Permanent link">&para;</a></h2>
 <p>Tenstorrent's <a href="https://github.com/tenstorrent/tt-inference-server">tt-inference-server</a> publishes its benchmark results in <code>reference_config/benchmarking/benchmark_targets/model_performance_reference.json</code>. For each model and hardware key, the file lists sweep points (ISL, OSL, concurrency, prompt count) with targets. Some targets are <code>theoretical</code>, an analytical ceiling. Others are <code>measured</code>: what an implementation reached, which gates regressions. <code>lamport calibrate import --from tt-inference-server</code> turns the measured ones into a corpus (#125):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>import<span class="w"> </span>--from<span class="w"> </span>tt-inference-server<span class="w"> </span>model_performance_reference.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--spec<span class="w"> </span>release_model_spec.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--source-url<span class="w"> </span>https://github.com/tenstorrent/tt-inference-server/blob/&lt;commit&gt;/reference_config/benchmarking/benchmark_targets/model_performance_reference.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-o<span class="w"> </span>tt-p300x2.yaml
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>public<span class="w"> </span>tt-p300x2.yaml<span class="w"> </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--engine<span class="w"> </span>vllm
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>import<span class="w"> </span>--from<span class="w"> </span>tt-inference-server<span class="w"> </span>model_performance_reference.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--spec<span class="w"> </span>release_model_spec.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--source-url<span class="w"> </span>https://github.com/tenstorrent/tt-inference-server/blob/&lt;commit&gt;/reference_config/benchmarking/benchmark_targets/model_performance_reference.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-o<span class="w"> </span>tt-p300x2.yaml
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>lamport<span class="w"> </span>calibrate<span class="w"> </span>public<span class="w"> </span>tt-p300x2.yaml<span class="w"> </span>--machine<span class="w"> </span>tenstorrent-p300x2<span class="w"> </span>--engine<span class="w"> </span>vllm
 </code></pre></div>
 <ul>
 <li><strong>Only measured entries.</strong> <code>theoretical</code> targets are not measurements and are never read. Non-text tasks are skipped.</li>
@@ -3251,7 +3338,7 @@
 <li><strong>AMD and B200 transfer poorly across models.</strong> gpt-oss's MXFP4 experts reach a lower share of bandwidth than FP8 dense layers, and 4-bit Llama at TP1 runs about 30% slower than one shared bandwidth parameter implies. One calibration across formats is therefore off by about ±15–35% on a model it hasn't seen. If your model and format are in the corpus, the in-sample and held-out-run rows apply. If not, the held-out-model row does.</li>
 <li><strong>One node.</strong> No disaggregated, multi-node, speculative or MTP points.</li>
 <li><strong>Prefill is calibrated on B200 and MI300X only.</strong> Elsewhere it stays at the model's default, which beat a fitted value on held-out data. TTFT predictions leave out the 29–39 ms per-request serving overhead that published TTFTs include.</li>
-<li><strong>SGLang and TensorRT-LLM.</strong> SGLang is shipped for 8× MI300X only (via <code>--engine sglang --calibration public</code> or <code>--calibration public:sglang</code>). 8× B200 has multi-model SGLang points in the corpus (reproducible via <code>lamport calibrate public</code> and <code>evaluate.py</code>), but isn't shipped because its 55% held-out-model error (with only four non-DeepSeek points) is too weak. H200, MI325X and MI355X still have only DeepSeek-R1 for SGLang, and A100 has only Llama-3.1-70B, so those machines lack a held-out-model test and aren't shipped yet. TensorRT-LLM calibrations aren't shipped yet either; fit any of them with <code>--engine</code>.</li>
+<li><strong>SGLang and TensorRT-LLM.</strong> SGLang is shipped for 8× MI300X and 8× B200 only (via <code>--engine sglang --calibration public</code> or <code>--calibration public:sglang</code>). B200's 25% held-out-model error rests on four models, 27 of its 40 points are still DeepSeek-R1, and its 90th percentile is 75%. H200, MI325X and MI355X still have only DeepSeek-R1 for SGLang, and A100 has only Llama-3.1-70B, so those machines lack a held-out-model test and aren't shipped yet. TensorRT-LLM calibrations aren't shipped yet either; fit any of them with <code>--engine</code>.</li>
 <li><strong>The NIM page's statistic is unlabelled.</strong> It's read as a mean; at concurrency 1 mean and median agree.</li>
 <li><strong>InferenceMAX licence.</strong> The code repository is Apache-2.0, and no licence is stated for its result data. So the data is downloaded, not redistributed. The shipped calibration files hold only fitted parameters, and each fitted point keeps its run's URL.</li>
 </ul>
