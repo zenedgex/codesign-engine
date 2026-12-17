@@ -1,0 +1,3150 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source LLM deployment planner and pre-silicon sizer">
+      
+      
+      
+        <link rel="canonical" href="https://zenedgex.in/lamport/docs/design/engine-profiles/">
+      
+      
+        <link rel="prev" href="../export-translation-notes/">
+      
+      
+        <link rel="next" href="../security/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Engine profiles and split legality - Lamport</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/lamport.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#engine-profiles-and-split-legality" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Lamport" class="md-header__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Lamport
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Engine profiles and split legality
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/install/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../public-calibration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../accuracy/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Accuracy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../community/hackathon/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Community
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Lamport" class="md-nav__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Lamport
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../qwen3-2xh100-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked guide: Qwen3-30B-A3B on 2× H100
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sizing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sizing hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../silicon-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silicon cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P99 targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention-FFN disaggregation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KV policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpu-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running on GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vendor-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For accelerator vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pilot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../machine-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cost-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HAL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-translation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine and vendor translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine profiles and split legality
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine profiles and split legality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-problem-and-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Problem and status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-engine-configuration-the-evaluation-domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Engine configuration: the evaluation domain
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-model-side-sharding-descriptors-and-checkpoint-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Model side: sharding descriptors and checkpoint facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-profile-file-engine-profile-v1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Profile file (engine-profile-v1)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-evaluation-and-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Evaluation and search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-explanations-counterfactuals-co-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Explanations, counterfactuals, co-design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-plan-ir-and-launch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Plan IR and launch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-verification-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Verification and maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-rollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Rollout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-known-unknowns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Known unknowns
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accuracy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy statement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom test (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001: Programming languages per module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0002-languages-revised/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002: Language choices revised after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0003-gain-claims-by-interconnect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003: Gain claims by interconnect class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0004-release-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004: Release scope after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0005-rebalance-to-memory-centric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005: Rebalance the releases toward memory-centric accelerators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0006-llmd-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006: llm-d integration and packaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0007-core-scaffold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007: Core scaffold — YAML parser, Python binding and schema generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0008-milp-solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008: MILP solver for placement — HiGHS through the highs crate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0009-narrow-to-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009: Narrow Lamport to a deployment planner and sizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0010-hal-wire-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010: HAL out-of-process wire protocol: length-prefixed JSON over a local socket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0012-dense-replicas-in-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012: Search independent replicas (DP) for dense models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0013-pp-stage-engine-overhead/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-model-side-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014: Model-side analysis is derived from the one cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/hackathon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hackathon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hackathon/leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-problem-and-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Problem and status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Goals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-engine-configuration-the-evaluation-domain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Engine configuration: the evaluation domain
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-model-side-sharding-descriptors-and-checkpoint-facts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Model side: sharding descriptors and checkpoint facts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-profile-file-engine-profile-v1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Profile file (engine-profile-v1)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-evaluation-and-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Evaluation and search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-explanations-counterfactuals-co-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Explanations, counterfactuals, co-design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-plan-ir-and-launch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Plan IR and launch
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-verification-and-maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Verification and maintenance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-rollout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Rollout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-known-unknowns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. Known unknowns
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/inferphysics/lamport/edit/main/docs/design/engine-profiles.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="engine-profiles-and-split-legality">Engine profiles and split legality<a class="headerlink" href="#engine-profiles-and-split-legality" title="Permanent link">&para;</a></h1>
+<p>Version 2 (draft for review), 2026-12-17. Implements phase 0 of <a href="../../decisions/0014-model-side-analysis/">decision 0014</a>.</p>
+<p>Two design reviews read the vLLM v0.34.0 (<code>62d4bc3c</code>) and SGLang v1.0.0 (<code>168f85b3</code>) source; neither engine was run. This version fixes the second review's findings (<code>reports/Engine profiles design review 2.md</code>, F1–F16).</p>
+<h2 id="1-problem-and-status">1. Problem and status<a class="headerlink" href="#1-problem-and-status" title="Permanent link">&para;</a></h2>
+<p>Lamport plans splits that engines refuse, and it can't say which rule a split breaks.</p>
+<p><strong>Done (rollout step R0, §12):</strong></p>
+<ul>
+<li><a href="https://github.com/inferphysics/lamport/pull/165">#165</a>: TP must split heads and intermediates on every layer group. Before this, <code>candidates()</code> checked only layer 0's KV heads. Across 1–64 devices, 25 of 29 shipped models were admitted at TP values vLLM refuses, and Qwen3.5-27B on 3 devices was planned at TP3 and marked realisable.</li>
+<li><a href="https://github.com/inferphysics/lamport/issues/167">#167</a>: <code>engine::refusals</code> holds rules that differ by engine:</li>
+<li>vLLM's 64-padded vocabulary;</li>
+<li>vLLM's gpt-oss world size, <code>intermediate % (tp·pp·dp)</code>;</li>
+<li>SGLang's expert slots dividing over EP.</li>
+</ul>
+<p><code>plan --engine</code> searches only splits every listed engine accepts, so gpt-oss-120b on 7 devices no longer plans a DP-7 engine vLLM refuses.</p>
+<p><strong>Still open after R0.</strong> Each of these is admitted today and refused by vLLM 0.34:</p>
+<ul>
+<li>DeepSeek-V3, DeepSeek-V3.2 and Kimi-K2 at TP32 and TP64: the FP8 block check on the dense and shared <code>down_proj</code> (<code>fp8_utils.py:1319-1344</code>). It needs the checkpoint's quantization block (§4).</li>
+<li>Gemma-3-27B at TP32: SigLIP's 16 heads (<code>siglip.py:378</code>). Gemma 3 has no data-parallel encoder mode. It needs the vision heads in <code>CheckpointFacts</code> (§4).</li>
+<li><strong>Unknown, not swept:</strong> rules for vision towers Lamport doesn't model (Qwen3.5, Llama 4), SGLang's FP8 and GDN rules, and LoRA and speculative decoding under attention DP.</li>
+</ul>
+<p><strong>Why a design and not more hard-coded rules:</strong></p>
+<ul>
+<li><strong>Engine rules depend on more than the model:</strong> the engine version, the checkpoint's quantization, launch flags and the platform.</li>
+<li><strong>The same Lamport split forms different groups on each engine.</strong> SGLang shards dense MLPs over the full <code>tp·dp</code> group and picks the embedding and LM-head groups per model file. Without EP inside one engine, vLLM flattens MoE TP across that engine's DP.</li>
+<li><strong>Engines move fast.</strong> vLLM shipped about 20 minor releases in 2026, roughly every two weeks.</li>
+</ul>
+<h2 id="2-goals">2. Goals<a class="headerlink" href="#2-goals" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Exact legality per target.</strong> A plan for an engine never uses a split that the engine refuses at its pinned version, given the plan's formats, checkpoint and launch flags.</li>
+<li><strong>Sourced refusals with a way out.</strong> Every refusal names its rule, the source and the failing quantity, plus the nearest legal alternative: a split, a launch flag, or a model change above or below the current value.</li>
+<li><strong>Rules on primitives, not models.</strong> A model built from known layer types needs no new rules; per-architecture overrides are sourced exceptions.</li>
+<li><strong>Search stays exact.</strong> The result equals full enumeration over the legal set (trust check D).</li>
+<li><strong>One product evaluator.</strong> Rust's, exposed to Python through <code>lamport._core</code>. The Python reference is a test oracle over a stated domain: no redundant experts, no stage modes.</li>
+<li><strong>Maintenance proportional to upstream change.</strong> A bump reviews only the code that changed. An unchanged profile is carried forward automatically.</li>
+</ol>
+<p><strong>Non-goals for this phase:</strong></p>
+<ul>
+<li>costing padding, beyond carrying #154's MXFP4 alignment as an effect;</li>
+<li>context parallelism;</li>
+<li>speculative decoding, which also excludes MTP layers from engine targets (§4);</li>
+<li>user-supplied profiles (§11).</li>
+</ul>
+<h2 id="3-engine-configuration-the-evaluation-domain">3. Engine configuration: the evaluation domain<a class="headerlink" href="#3-engine-configuration-the-evaluation-domain" title="Permanent link">&para;</a></h2>
+<p>Legality is evaluated on what one engine instance is launched with, not on Lamport's split.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="sd">/// One engine instance's parallel arguments, as written to argv.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">EngineConfig</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">tp</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w">        </span><span class="c1">// --tensor-parallel-size / --tp-size</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">dp</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w">        </span><span class="c1">// DP ranks inside this instance (vLLM --data-parallel-size)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">pp</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">ep</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">attn_dp</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w">   </span><span class="c1">// SGLang --attn-dp-size</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">nnodes</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">platform</span><span class="p">:</span><span class="w"> </span><span class="nc">Platform</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="nc">Knobs</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">/// The same function `EngineLaunch::build` uses for argv: instances, then one instance's config.</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">launch_config</span><span class="p">(</span><span class="n">plan</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Plan</span><span class="p">,</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Machine</span><span class="p">,</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Knobs</span><span class="p">)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">u32</span><span class="w"> </span><span class="cm">/* replicas */</span><span class="p">,</span><span class="w"> </span><span class="n">EngineConfig</span><span class="p">);</span>
+</code></pre></div>
+<p>Mapping from a Lamport split <code>(tp, dp, pp, ep)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Replicas</th>
+<th>Per-instance <code>EngineConfig</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No EP (any engine)</td>
+<td><code>dp</code></td>
+<td><code>tp, dp = 1, pp, ep = false, attn_dp = 1</code></td>
+</tr>
+<tr>
+<td>EP, vLLM</td>
+<td>1</td>
+<td><code>tp, dp, pp, ep = true</code></td>
+</tr>
+<tr>
+<td>EP, SGLang</td>
+<td>1</td>
+<td><code>tp = tp·dp, attn_dp = dp, pp, ep = true</code> (EP size <code>tp·dp</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Independent replicas are separate engines.</strong> Without EP, <code>dp</code> copies are each launched with DP = 1, so formulas over <code>EngineConfig.dp</code> never over-refuse them. This was the second review's F3.</li>
+<li><strong><code>nnodes</code> comes from the machine's topology.</strong> SGLang's <code>(tp·pp) % nnodes</code> rule needs it.</li>
+<li><strong>One function.</strong> <code>EngineLaunch::build</code> is refactored to call <code>launch_config</code>, so legality and argv can't disagree.</li>
+</ul>
+<h2 id="4-model-side-sharding-descriptors-and-checkpoint-facts">4. Model side: sharding descriptors and checkpoint facts<a class="headerlink" href="#4-model-side-sharding-descriptors-and-checkpoint-facts" title="Permanent link">&para;</a></h2>
+<p>Descriptors are a <strong>derived view</strong> computed from <code>ModelSpec</code> and <code>CheckpointFacts</code>, as #165's <code>tp_units</code> already is. They are not new fields on <code>Tensor</code>, so byte counts and golden vectors can't change.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Descriptor</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">group</span><span class="p">:</span><span class="w"> </span><span class="nc">LayerGroupId</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">module</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="o">'</span><span class="nb">static</span><span class="w"> </span><span class="kt">str</span><span class="p">,</span><span class="w">          </span><span class="c1">// HF module path pattern, for per-module quantization</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">primitive</span><span class="p">:</span><span class="w"> </span><span class="nc">Primitive</span><span class="p">,</span><span class="w">          </span><span class="c1">// Column | Row | Qkv | Vocab | FusedMoe | Gdn | VisionAttn | VisionMlp | Replicated</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">parts</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u64</span><span class="o">&gt;</span><span class="p">,</span><span class="w">               </span><span class="c1">// column: output widths of each merged part (gate, up); one for unmerged</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">in_dim</span><span class="p">:</span><span class="w"> </span><span class="kt">u64</span><span class="p">,</span><span class="w">                   </span><span class="c1">// row: input width (FP8 block_k checks)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">heads</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Heads</span><span class="o">&gt;</span><span class="p">,</span><span class="w">          </span><span class="c1">// q, kv (qkv); k, v (gdn); vision heads</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">quant</span><span class="p">:</span><span class="w"> </span><span class="nc">Quant</span><span class="p">,</span><span class="w">                  </span><span class="c1">// per module: None | Fp8Block{n,k} | Mxfp4{block} | …</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">role</span><span class="p">:</span><span class="w"> </span><span class="nc">Role</span><span class="p">,</span><span class="w">                    </span><span class="c1">// Decoder | Mtp | Vision</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong>Merged parts.</strong> vLLM skips the FP8 block check for a merged column layer whose parts are misaligned (<code>linear.py:565-584</code>). A single width would get the verdict wrong.</li>
+<li><strong>Row input.</strong> Row layers carry their input width, which the FP8 <code>block_k</code> check reads.</li>
+<li><strong>Per-module quantization</strong> comes from the checkpoint's <code>quantization_config</code>, including <code>modules_to_not_convert</code> and ignore lists. gpt-oss, for example, keeps attention, the router, the embedding and the LM head unquantized.</li>
+<li><strong><code>CheckpointFacts</code></strong> sit beside the inventory, computed in <code>hf.rs</code> and hashed into provenance:</li>
+<li>architecture;</li>
+<li>quantization method and block;</li>
+<li>the vision tower's heads and widths, taken from the config even for towers <code>ModelSpec</code> doesn't model (Qwen3.5, Llama 4);</li>
+<li>tied embeddings;</li>
+<li>vocabulary;</li>
+<li><code>supports_pp</code>, resolved at bump time by the MRO-aware AST sweep (§10).</li>
+<li><strong>MTP layers are excluded from engine targets</strong> until speculative decoding is in scope. vLLM builds them only for speculative decoding. They stay in <code>whole-units</code> (§5); their sizes equal the main layers' for every shipped model.</li>
+</ul>
+<h2 id="5-targets">5. Targets<a class="headerlink" href="#5-targets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Target ids:</strong></li>
+<li><code>vllm@&lt;version&gt;[:cuda|rocm|cpu]</code>;</li>
+<li><code>sglang@&lt;version&gt;[:…]</code>;</li>
+<li><code>hal:&lt;vendor&gt;@&lt;version&gt;</code>;</li>
+<li><code>whole-units</code>.</li>
+<li><strong>Defaults:</strong></li>
+<li><code>--engine X</code> selects the newest supported profile for X.</li>
+<li>Several <code>--engine</code> flags mean the split must be legal on all of them, as #167 already does.</li>
+<li>A HAL machine selects its HAL profile.</li>
+<li><strong>Platform.</strong> Machine files carry no vendor or platform field: H100, MI300X and Gaudi files differ only in their text. So:</li>
+<li><code>--engine vllm</code> on a machine without a recorded platform assumes <code>:cuda</code> and says so;</li>
+<li>non-NVIDIA GPUs need <code>--target …:rocm</code>, or a platform field recorded by <code>lamport detect</code> in machine-v2;</li>
+<li>Gaudi and TPU use separate vLLM plugins, so they are separate targets.</li>
+<li><strong><code>whole-units</code></strong> (was "ideal", then "physics") is exactly #165's rule set: heads and intermediates split into whole units, with KV heads replicated vLLM-style. Its plans are labelled "not engine-checked". It is the rule set for pre-silicon sizing and machines without a profile. It is not engine-neutral physics, and the name says so.</li>
+<li><strong>HAL targets</strong> need their own unit multiplier (R6). Furiosa counts TP in processing elements, 8 per card, so Gemma-3-27B at 8 cards is TP64 against 32 query heads. Lamport admits that split today.</li>
+</ul>
+<h2 id="6-profile-file-engine-profile-v1">6. Profile file (<code>engine-profile-v1</code>)<a class="headerlink" href="#6-profile-file-engine-profile-v1" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>One file per supported profile line</strong> in <code>engines/&lt;engine&gt;/&lt;version&gt;.yaml</code>, embedded with <code>include_str!</code>.</li>
+<li><code>applies_to</code> gives the version range it covers.</li>
+<li>The newest release and one older are supported; others are added on demand.</li>
+<li><strong>Format:</strong> machine-file strictness (strict fields, no anchors or tags, 1 MiB cap), with a generated JSON Schema.</li>
+<li><strong>Load-time validation:</strong> unknown names, type errors and expression-limit violations are rejected when a profile loads, never at evaluation. A build test loads every embedded profile.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">engine-profile-v1</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">engine</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">"0.35.0"</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="nt">applies_to</span><span class="p">:</span><span class="w"> </span><span class="s">"&gt;=0.35.0,&lt;0.37.0"</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">commit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;sha&gt;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">platforms</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cuda</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">rocm</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">cpu</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="nt">groups</span><span class="p">:</span><span class="w">                       </span><span class="c1"># per-instance EngineConfig (§3) → group size per primitive class</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="nt">attn</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tp</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">dense</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tp</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nt">moe_tp</span><span class="p">:</span><span class="w"> </span><span class="s">"ep</span><span class="nv"> </span><span class="s">?</span><span class="nv"> </span><span class="s">1</span><span class="nv"> </span><span class="s">:</span><span class="nv"> </span><span class="s">tp</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">dp"</span><span class="w">  </span><span class="c1"># fused_moe/config.py; dp is this instance's DP (1 for replicas)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nt">moe_ep</span><span class="p">:</span><span class="w"> </span><span class="s">"ep</span><span class="nv"> </span><span class="s">?</span><span class="nv"> </span><span class="s">tp</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">dp</span><span class="nv"> </span><span class="s">:</span><span class="nv"> </span><span class="s">1"</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">  </span><span class="nt">vocab</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tp</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span><span class="nt">vision</span><span class="p">:</span><span class="w"> </span><span class="s">"knob.mm_encoder_tp_mode</span><span class="nv"> </span><span class="s">==</span><span class="nv"> </span><span class="s">'data'</span><span class="nv"> </span><span class="s">?</span><span class="nv"> </span><span class="s">1</span><span class="nv"> </span><span class="s">:</span><span class="nv"> </span><span class="s">tp"</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="nt">world</span><span class="p">:</span><span class="w"> </span><span class="s">"tp</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">pp</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">dp"</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nt">primitives</span><span class="p">:</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">column.out</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">column</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">all_parts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">part</span><span class="p p-Indicator">]}}</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="nv">vllm/model_executor/layers/linear.py</span><span class="p p-Indicator">,</span><span class="nt"> symbol</span><span class="p">:</span><span class="w"> </span><span class="nv">ColumnParallelLinear.__init__</span><span class="p p-Indicator">,</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="nt">             cond</span><span class="p">:</span><span class="w"> </span><span class="s">"divide(output_size,</span><span class="nv"> </span><span class="s">self.tp_size)"</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qkv.kv</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">qkv</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides_or_multiple</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">heads.kv</span><span class="p p-Indicator">]}</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vocab.shard</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">vocab</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"round_up(dim,</span><span class="nv"> </span><span class="s">64)"</span><span class="p p-Indicator">]}</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fp8.row</span><span class="w">                       </span><span class="c1"># refuses DeepSeek-V3 / Kimi-K2 down_proj at TP32</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">row</span><span class="p p-Indicator">,</span><span class="nt"> quant</span><span class="p">:</span><span class="w"> </span><span class="nv">fp8_block</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quant.k</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"in_dim</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">group"</span><span class="p p-Indicator">]}</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">file</span><span class="p">:</span><span class="w"> </span><span class="nv">vllm/model_executor/layers/quantization/utils/fp8_utils.py</span><span class="p p-Indicator">,</span><span class="nt"> symbol</span><span class="p">:</span><span class="w"> </span><span class="nv">validate_fp8_block_shape</span><span class="p p-Indicator">,</span><span class="nt"> cond</span><span class="p">:</span><span class="w"> </span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fp8.column</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">column</span><span class="p p-Indicator">,</span><span class="nt"> quant</span><span class="p">:</span><span class="w"> </span><span class="nv">fp8_block</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a><span class="w">    </span><span class="nt">unless</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">merged_misaligned</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">}</span><span class="w">  </span><span class="c1"># linear.py: merged layers with a misaligned part skip the check</span>
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">all_parts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quant.n</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"part</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">group"</span><span class="p p-Indicator">]}}</span>
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fp8.moe</span>
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">fused_moe</span><span class="p p-Indicator">,</span><span class="nt"> quant</span><span class="p">:</span><span class="w"> </span><span class="nv">fp8_block</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a><span class="w">    </span><span class="nt">cases</span><span class="p">:</span>
+<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">all</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quant.n</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"inter</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">group"</span><span class="p p-Indicator">]},</span>
+<a id="__codelineno-2-44" name="__codelineno-2-44" href="#__codelineno-2-44"></a><span class="w">                     </span><span class="p p-Indicator">{</span><span class="nt">any</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">eq</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">]},</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">quant.k</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"inter</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">group"</span><span class="p p-Indicator">]}]}]}</span>
+<a id="__codelineno-2-45" name="__codelineno-2-45" href="#__codelineno-2-45"></a><span class="w">        </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">exact</span>
+<a id="__codelineno-2-46" name="__codelineno-2-46" href="#__codelineno-2-46"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">all</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">ge</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"gcd(quant.n,</span><span class="nv"> </span><span class="s">quant.k,</span><span class="nv"> </span><span class="s">inter</span><span class="nv"> </span><span class="s">/</span><span class="nv"> </span><span class="s">group,</span><span class="nv"> </span><span class="s">hidden)"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">32</span><span class="p p-Indicator">]},</span>
+<a id="__codelineno-2-47" name="__codelineno-2-47" href="#__codelineno-2-47"></a><span class="w">                     </span><span class="p p-Indicator">{</span><span class="nt">in</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">fact.moe_backend</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">triton</span><span class="p p-Indicator">]]}]}</span>
+<a id="__codelineno-2-48" name="__codelineno-2-48" href="#__codelineno-2-48"></a><span class="w">        </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">approximation</span>
+<a id="__codelineno-2-49" name="__codelineno-2-49" href="#__codelineno-2-49"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">when</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">eq</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">fact.moe_backend</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">unknown</span><span class="p p-Indicator">]}</span>
+<a id="__codelineno-2-50" name="__codelineno-2-50" href="#__codelineno-2-50"></a><span class="w">        </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">approximation_unverified</span>
+<a id="__codelineno-2-51" name="__codelineno-2-51" href="#__codelineno-2-51"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">refuse</span>
+<a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gdn.k_heads</span>
+<a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a><span class="w">    </span><span class="nt">on</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">primitive</span><span class="p">:</span><span class="w"> </span><span class="nv">gdn</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a><span class="w">    </span><span class="nt">atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">group</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">heads.k</span><span class="p p-Indicator">]}</span>
+<a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a><span class="w">    </span><span class="nt">effect</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">refuse_unchecked</span>
+<a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a><span class="w">    </span><span class="nt">reason</span><span class="p">:</span><span class="w"> </span><span class="s">"qwen_gdn_linear_attn.py</span><span class="nv"> </span><span class="s">floor-divides</span><span class="nv"> </span><span class="s">num_k_heads</span><span class="nv"> </span><span class="s">by</span><span class="nv"> </span><span class="s">tp</span><span class="nv"> </span><span class="s">without</span><span class="nv"> </span><span class="s">a</span><span class="nv"> </span><span class="s">check"</span>
+<a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a><span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>
+<a id="__codelineno-2-60" name="__codelineno-2-60" href="#__codelineno-2-60"></a><span class="nt">architectures</span><span class="p">:</span><span class="w">                       </span><span class="c1"># sourced overrides: extra rules and group placement</span>
+<a id="__codelineno-2-61" name="__codelineno-2-61" href="#__codelineno-2-61"></a><span class="w">  </span><span class="nt">GptOssForCausalLM</span><span class="p">:</span>
+<a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a><span class="w">    </span><span class="nt">extra</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">gpt_oss.world</span><span class="p p-Indicator">,</span><span class="nt"> atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">world</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">inter</span><span class="p p-Indicator">]},</span><span class="nt"> source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}}]</span>
+<a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a><span class="w">  </span><span class="nt">Qwen3MoeForCausalLM</span><span class="p">:</span>
+<a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a><span class="w">    </span><span class="nt">extra</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">qwen3_moe.tp_le_experts</span><span class="p p-Indicator">,</span><span class="nt"> atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">le</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">attn</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">experts</span><span class="p p-Indicator">]},</span><span class="nt"> source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}}]</span>
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="c1"># SGLang example of a group override (R4):</span>
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="c1">#   LlamaForCausalLM: {groups: {vocab: "tp * attn_dp"}}</span>
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a><span class="nt">knobs</span><span class="p">:</span>
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="w">  </span><span class="nt">mm_encoder_tp_mode</span><span class="p">:</span><span class="w">                </span><span class="c1"># transparent: same service</span>
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--mm-encoder-tp-mode</span>
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">weights</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">data</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a><span class="w">    </span><span class="nt">supported</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Qwen3VLForConditionalGeneration</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Llama4ForConditionalGeneration</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transparent</span>
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a><span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replicated_encoder</span><span class="w">         </span><span class="c1"># searchable only when the encoder is costed; else knob_required</span>
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a><span class="w">  </span><span class="nt">mm_tower_off</span><span class="p">:</span><span class="w">                      </span><span class="c1"># service-changing: image requests are refused</span>
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="s">"--limit-mm-per-prompt</span><span class="nv"> </span><span class="s">'{\"image\":</span><span class="nv"> </span><span class="s">0}'"</span>
+<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_changing</span><span class="w">           </span><span class="c1"># only with --text-only and images_per_request = 0</span>
+</code></pre></div>
+<p><strong>Grammar:</strong></p>
+<ul>
+<li>Integers use checked <code>u64</code> arithmetic: <code>+ - * /</code> (exact division), <code>round_up(x, m)</code>, <code>gcd</code>, <code>lcm</code> and <code>?:</code>.</li>
+<li>Booleans use <code>== != &lt; &lt;= &gt; &gt;=</code>, <code>&amp;&amp;</code>, <code>||</code> and <code>!</code>.</li>
+<li>Enums are typed values: knob and fact values, compared with <code>==</code> and <code>in</code>.</li>
+<li>Limits: at most 256 nodes and depth 16.</li>
+</ul>
+<p><strong>Atoms:</strong></p>
+<ul>
+<li><code>divides</code>, <code>divides_or_multiple</code>, <code>eq</code>, <code>le</code>, <code>ge</code>, <code>in</code>;</li>
+<li><code>all</code>, <code>any</code>;</li>
+<li><code>all_parts</code>, which applies to every part of a merged column;</li>
+<li><code>cases</code>.</li>
+</ul>
+<p><strong>Evaluation errors</strong> (overflow or inexact division at evaluation):</p>
+<ul>
+<li>inside a <code>cases.when</code>, the case is false;</li>
+<li>elsewhere, the split is refused with the reason.</li>
+</ul>
+<p><strong>Effects:</strong></p>
+<ul>
+<li><code>exact</code>;</li>
+<li><code>refuse</code>;</li>
+<li><code>refuse_unchecked</code>, which needs a <code>reason</code>;</li>
+<li><code>approximation</code>, with an optional cost hook. #154's MXFP4 expert alignment moves here as a <code>pad</code> hook;</li>
+<li><code>approximation_unverified</code>;</li>
+<li><code>knob_required</code>.</li>
+</ul>
+<p><strong>Backend facts.</strong> The MoE backend is chosen at run time from hardware and flags. It is resolved per platform into <code>fact.moe_backend</code>. When it can't be resolved, the value is <code>unknown</code> and the verdict is <code>approximation_unverified</code>, never <code>exact</code>.</p>
+<p><strong>Unknown primitives fail closed:</strong> "no rule coverage for <code>&lt;primitive&gt;</code> on <code>&lt;target&gt;</code>".</p>
+<p><strong>Sources are structural:</strong> <code>file</code>, the enclosing <code>symbol</code> and the normalised <code>cond</code>. The lockfile is described in §10.</p>
+<h2 id="7-evaluation-and-search">7. Evaluation and search<a class="headerlink" href="#7-evaluation-and-search" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Compute descriptors and facts once per model.</li>
+<li>For each split and each allowed knob setting, compute <code>launch_config</code>, then the group sizes.</li>
+<li>The verdict is the conjunction of the primitive atoms over the descriptors, plus any architecture extras. It is memoised on the full input vector: groups, knobs, formats, quantization, <code>nnodes</code>, redundant experts and role.</li>
+<li>The result is a <code>LegalTable</code>: for each split, its verdict, the failing atoms and the knob settings that make it legal.</li>
+<li>The search runs on <code>candidates ∩ legal</code>, as #167 does today with <code>engine::refusals</code>.</li>
+<li>Trust check D holds because the full-enumeration reference uses the same table.</li>
+<li>Bounds are per candidate, so pruning stays exact.</li>
+<li>The TTFT limit and the tie band apply unchanged.</li>
+<li>Stage modes are unaffected by the rules swept so far. This is unverified for hybrid and MTP models under PP.</li>
+<li><strong>Knobs:</strong></li>
+<li>A <em>transparent</em> knob is searchable only when its cost is modelled. Otherwise the split is reported as <code>knob_required</code>, with "uncosted".</li>
+<li>A <em>service-changing</em> knob is never chosen by the search. It needs <code>--text-only</code>, and a workload with <code>images_per_request = 0</code>.</li>
+<li>Two knobs to start.</li>
+<li><strong>Cost:</strong> a few thousand splits at 1024 devices, times tens of atoms over a handful of distinct groups: microseconds. No SMT solver.</li>
+</ol>
+<h2 id="8-explanations-counterfactuals-co-design">8. Explanations, counterfactuals, co-design<a class="headerlink" href="#8-explanations-counterfactuals-co-design" title="Permanent link">&para;</a></h2>
+<p>The same evaluator answers four questions:</p>
+<ul>
+<li><strong>Why refused:</strong> the failing atoms, with sources. Example: <code>TP16 refused on vllm@0.35.0: 24 query heads not divisible by 16 (config/model.py, verify_with_parallel_config)</code>.</li>
+<li><strong>Nearest legal split:</strong> first at the same device count, then at ± devices. Ranked by L1 distance over <code>(tp, dp, pp)</code>, then by the cost bound.</li>
+<li><strong>Knob fix:</strong> the knob values under which the split is legal, with each knob's kind.</li>
+<li><strong>Model counterfactual:</strong> for a fact <code>x</code>, enumerate <code>[1, 4x]</code> and report the nearest legal value below and above. Example: "40 query heads: TP16 is legal at 32 or 48".</li>
+<li><strong>Co-design</strong> (<code>--codesign 6,12,24</code>): enumerate each fact over a bounded range and compress the result to residue classes.</li>
+<li>Example: query heads must be a multiple of 24.</li>
+<li>KV heads must be in {1, 2, 3, 6, 12} or a multiple of 24. 4 and 8 fail at TP6.</li>
+<li><strong>Examples are generated, not hand-written:</strong> the examples in this document and in <code>lamport legal --help</code> come from a test that runs the evaluator.</li>
+</ul>
+<p><strong>CLI:</strong> <code>lamport legal --model M --devices N [--engine …] [--explain] [--nearest] [--codesign …]</code>, with JSON output under <code>legality-v1</code>.</p>
+<h2 id="9-plan-ir-and-launch">9. Plan IR and launch<a class="headerlink" href="#9-plan-ir-and-launch" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>realisable</code> stays.</strong> It keeps being populated, marked deprecated. HAL consumers read it.</li>
+<li><strong>A new <code>targets</code> map is added beside it:</strong> <code>{target_id: {verdict, rules, profile_id, profile_sha256, verification_level}}</code>. That is additive, a minor IR version.</li>
+<li><strong><code>plan-v2</code></strong> is deferred until <code>realisable</code> can be removed.</li>
+<li><strong><code>EngineLaunch</code></strong> reads <code>verified_against</code>, approximations and knob flags from the profile.</li>
+<li><strong>vLLM pipeline micro-batches.</strong> A plan with <code>G ≠ pp</code> under vLLM becomes a costed approximation, not a silent difference.</li>
+<li><strong>Legality matrix.</strong> A generated matrix (models × TP × engines, with rule ids) is published with each profile line.</li>
+</ul>
+<h2 id="10-verification-and-maintenance">10. Verification and maintenance<a class="headerlink" href="#10-verification-and-maintenance" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Regression table</strong> (R0.5, committed). <code>tests/fixtures/legality/&lt;target&gt;.json</code> lists, for every shipped model and every split of 1–64 devices, the verdict and the failing rule ids.</li>
+<li>It is seeded from the reviews' independent re-implementation, then corrected by the oracle.</li>
+<li>Rust and Python are both tested against it.</li>
+<li>A parity test checks Rust's <code>tp_units</code> against Python's. The Python shared intermediate is <code>shared_params // (3·hidden)</code>, which floors silently if a bias term is ever added.</li>
+<li><strong>Structural anchors</strong> (default CI, offline). <code>engines/&lt;engine&gt;/&lt;version&gt;.lock.json</code> records, per rule:</li>
+<li>the file's sha256;</li>
+<li>the qualname;</li>
+<li>the normalised condition's AST hash;</li>
+<li>an informational line number.</li>
+</ol>
+<p>No upstream source is stored in the repository.
+3. <strong>Bump tool</strong> (<code>tools/profile_bump.py</code>; parses with <code>ast</code> and never imports engine code).
+   - Walk the call graph from each shipped architecture's constructors and the <code>verify_*</code> functions.
+   - Collect parallel-size checks: <code>divide</code>, <code>assert</code>, <code>%</code>, comparisons and <code>//</code>.
+   - Diff that site set against the previous profile line.
+   - <strong>An empty delta carries the profile forward:</strong> widen <code>applies_to</code>, refresh the hashes, and need no review.
+   - A non-empty delta must be reviewed site by site, each site either covered by a rule or waived with a reason.
+4. <strong>CPU oracle</strong> (nightly, and on non-empty bumps; ubuntu-24.04; the pinned CPU wheel, hash-locked).
+   - For every model, every split of 1–64 devices and every knob value, it runs:
+     - <code>verify_with_parallel_config</code> and the <code>ParallelConfig</code> checks;
+     - a build on the meta device with stub coordinators and a fake process group.
+   - No network access and never <code>-O</code>.
+   - Two known costs:
+     - the fake process group lives in <code>torch.testing._internal</code>, so the oracle pins torch with the wheel;
+     - multimodal configs need their preprocessor files committed beside <code>models/</code>.
+5. <strong>GPU oracle.</strong> The same harness on one CUDA GPU covers platform-dispatched NVIDIA code (Qwen3.5, DeepSeek-V3.2) and the CUDA FP8 backends.
+   - It runs once per profile line, not per release, because it costs cloud money (no local GPU).
+   - "One GPU is enough" is unverified until the first run.
+6. <strong>Verification levels.</strong> Each rule records <code>oracle-gpu</code>, <code>oracle-cpu</code> or <code>anchor</code>. Plans state the weakest level they used. A profile line reaches v1.0 only after a GPU-oracle run.</p>
+<h2 id="11-security">11. Security<a class="headerlink" href="#11-security" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>User-supplied profiles</strong> (<code>--engine-profile</code>) and their <code>lamport serve</code> gate are deferred until after R5. Nobody has asked for them, and they add attack surface. When added, they follow machine-file parsing, the expression limits, a <code>user:</code> namespace and a recorded sha256.</li>
+<li><strong>Profile text</strong> that reaches <code>approximations</code> never enters argv; control characters are stripped.</li>
+<li><strong>The oracle</strong> executes engine code, so it runs in an isolated CI job with hash-pinned wheels and no secrets.</li>
+</ul>
+<h2 id="12-rollout">12. Rollout<a class="headerlink" href="#12-rollout" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Work</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R0</td>
+<td>#165 (heads and intermediates, every group) and #167 (<code>engine::refusals</code>; <code>plan --engine</code> searches legal splits)</td>
+<td>Done. Remaining known refusals are listed in §1</td>
+</tr>
+<tr>
+<td>R0.5</td>
+<td>Regression table and Rust/Python <code>tp_units</code> parity test (§10.1)</td>
+<td>Table committed; both languages pass</td>
+</tr>
+<tr>
+<td>R1</td>
+<td><code>launch_config</code> and <code>EngineConfig</code> (§3); descriptors and <code>CheckpointFacts</code> as a derived view (§4)</td>
+<td>Argv byte-identical for every golden plan; byte counts and golden vectors unchanged</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Evaluator (Rust, through <code>_core</code>), the vLLM profile line, <code>LegalTable</code>, search integration; FP8 and vision rules close §1's open refusals</td>
+<td>Regression table exact, and the CPU oracle agrees where it runs; trust check D; exhaustive tests for 1–128 devices and composites to 1024</td>
+</tr>
+<tr>
+<td>R3</td>
+<td><code>lamport legal</code>, explanations, two transparent knobs, the <code>targets</code> IR map</td>
+<td>Every refusal has a source and a nearest alternative; examples generated by a test</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>SGLang profile line with per-architecture group overrides</td>
+<td>Anchor delta reviewed; CPU oracle where it runs</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>CPU oracle in CI; one GPU-oracle run per profile line</td>
+<td>Zero unexplained disagreements</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>HAL profiles with unit multipliers, replacing free-text <code>vendor_rules</code>; co-design; published matrix</td>
+<td>Vendor review of each profile</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-known-unknowns">13. Known unknowns<a class="headerlink" href="#13-known-unknowns" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Not run against the engines:</strong> every rule comes from reading source. R5 closes that.</li>
+<li><strong>Oracle reach:</strong></li>
+<li>Meta-device construction with stub coordinators may not work for every architecture on the CPU wheel.</li>
+<li>The CPU oracle may not reach the FP8 checks at all.</li>
+<li>Whether one GPU suffices for the GPU oracle is untested.</li>
+<li><strong>Qwen3.5's key-head floor division:</strong> whether it crashes at start-up or produces wrong output is unknown.</li>
+<li><strong>Not yet swept:</strong></li>
+<li>SGLang: FP8 blocks, GDN beyond value heads, LoRA and speculative decoding under attention DP;</li>
+<li>vLLM: gpt-oss's MXFP4 intermediate padding and the ROCm aiter paths;</li>
+<li>stage-dependent rules for hybrid models under PP.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../export-translation-notes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Engine and vendor translation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Engine and vendor translation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../security/" class="md-footer__link md-footer__link--next" aria-label="Next: Security">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Security
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Lamport is Apache-2.0. Documentation built from the repository.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

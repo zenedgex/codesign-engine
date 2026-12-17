@@ -1070,6 +1070,8 @@
       
         
       
+        
+      
     
     
     
@@ -1242,6 +1244,34 @@
     
   
     Engine and vendor translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/engine-profiles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine profiles and split legality
   
 
     
@@ -2518,6 +2548,22 @@
 <td>13 Dec</td>
 </tr>
 <tr>
+<td>4 Model transfer</td>
+<td>@lyjlcbhtq</td>
+<td>28.6% (baseline 29.4%)</td>
+<td>Held-out run 16.3% (guard ≤ 16.4%). vLLM's ROCm build pads each MXFP4 expert shard after splitting it across TP (128 on v0.17–0.18, 256 on v0.19–0.23, from vLLM's allocation code), so the cost model charges the padded matrices on MI300X and MI325X. No fitted parameters; B200, MI355X, H100, H200 and the NIM controls are unchanged. Assumes the kernel works on the whole padded matrix (not measured). Re-run on the 12 Dec InferenceMAX snapshot. Entry written with OpenAI Codex, disclosed. Provisional until final held-out scoring.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/154">#154</a></td>
+<td>16 Dec</td>
+</tr>
+<tr>
+<td>5 New hardware</td>
+<td>@zoupeng-ai</td>
+<td>92% sourced</td>
+<td><code>gb200-nvl72</code>: DGX GB200 NVL72, 72 Blackwell GPUs in one NVLink 5 domain, Grace LPDDR5X as a weights/KV tier over NVLink-C2C (as in <code>gh200</code>). Compute block assumed (uncalibrated efficiencies). Trust check against 10 InferenceMAX GB200 decode runs, fetched at run time: 11–72% off uncalibrated. Entry written with AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/166">#166</a></td>
+<td>17 Dec</td>
+</tr>
+<tr>
 <td>5 New hardware</td>
 <td>@Miniswarm</td>
 <td>89% sourced</td>
@@ -2550,6 +2596,22 @@
 <td>13 Dec</td>
 </tr>
 <tr>
+<td>6 New models</td>
+<td>@Miniswarm</td>
+<td>pass</td>
+<td>Nemotron-H (<code>nemotron_h</code>): a Mamba-2 layer type and the Nemotron-Nano-9B/12B-v2 adapter, parameter counts exact against both checkpoints; state memory scales with batch, not context. Entry written with AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/164">#164</a></td>
+<td>17 Dec</td>
+</tr>
+<tr>
+<td>7 Grow the corpus</td>
+<td>@zoupeng-ai</td>
+<td>SGLang shipped on 8× H200: 9% held-out run, 18% held-out model (uncalibrated 38%)</td>
+<td>30 SGLang Cookbook points for Gemma 4 (12B, 26B-A4B, 31B) on H200 and MI300X, all checked against the pinned page. Entry written with AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/168">#168</a></td>
+<td>17 Dec</td>
+</tr>
+<tr>
 <td>7 Grow the corpus</td>
 <td>@Miniswarm</td>
 <td>SGLang shipped on 8× B200: 19% held-out run, 25% held-out model (uncalibrated 64%)</td>
@@ -2564,6 +2626,14 @@
 <td>106 sourced SGLang points (SGLang Cookbook at pinned commits, LMSYS blog) across B200, MI300X, A100 and H100. B200's SGLang fit was reproducible but not shipped (55% held-out model) until #147.</td>
 <td><a href="https://github.com/inferphysics/lamport/pull/60">#60</a></td>
 <td>13 Dec</td>
+</tr>
+<tr>
+<td>8 Cheapest chip</td>
+<td>@zoupeng-ai</td>
+<td>2,257 USD at 9.99 ms/token, 2 assumed figures</td>
+<td><code>silicon/n7-3ddram-sourced.yaml</code>: builds on #144's 7 nm basis; stacked-DRAM price derived from AccelStack (ICCAD 2025) but kept <code>assumed</code>, as is static power. Same assumed count as #144, lower cost. Entry written with AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/162">#162</a></td>
+<td>17 Dec</td>
 </tr>
 <tr>
 <td>8 Cheapest chip</td>

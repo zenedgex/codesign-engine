@@ -98,6 +98,7 @@ nav:
       - Cost model: design/cost-model.md
       - HAL: hal.md
       - Engine and vendor translation: design/export-translation-notes.md
+      - Engine profiles and split legality: design/engine-profiles.md
       - Security: design/security.md
   - Accuracy:
       - Accuracy statement: accuracy.md
