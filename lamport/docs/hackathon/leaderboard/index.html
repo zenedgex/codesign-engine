@@ -2651,8 +2651,17 @@
 <td><a href="https://github.com/inferphysics/lamport/pull/59">#59</a></td>
 <td>13 Dec</td>
 </tr>
+<tr>
+<td>9 Planner speed</td>
+<td>@Miniswarm</td>
+<td>4.9× faster on <code>search/moe-1t-h100x1024</code> (2.92 s → 0.59 s), results unchanged</td>
+<td><code>expected_max_normal</code> evaluates Φ once per distinct (μ, σ) instead of once per device; bit-identical to the old function (property tests against it). Maintainer re-run: <code>cargo bench -p lamport-core --bench search</code>, two interleaved rounds, base 959ae5f vs e5d5633 (the PR measured 6.5× on its machine). The dense search cases aren't sped up. Entry written by AI agents, disclosed.</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/159">#159</a></td>
+<td>16 Dec</td>
+</tr>
 </tbody>
 </table>
+<p>Challenge 3 on <code>main</code> today: 21.6% TTFT (throughput 12.2%) with the committed calibration files; #154's MI300X and MI325X shapes moved it from 22.0%. Those files are out of date: regenerating them with <code>experiments/public_calibration/evaluate.py</code>, with no other change, gives 17.3% (throughput 11.1%). An entry that regenerates the calibrations is compared with 17.3%.</p>
 <h2 id="good-first-issues">Good first issues<a class="headerlink" href="#good-first-issues" title="Permanent link">&para;</a></h2>
 <p>Smaller tasks for a first pull request, each labelled <code>good first issue</code>. The first merged pull request on each one wins it.</p>
 <table>
@@ -2687,7 +2696,7 @@
 <tr>
 <td><a href="https://github.com/inferphysics/lamport/issues/45">#45</a></td>
 <td>NVIDIA's NIM page has A100 rows. Add them as an external check for an <code>a100x8-nvlink</code> calibration, once one exists.</td>
-<td>open</td>
+<td><a href="https://github.com/inferphysics/lamport/pull/158">#158</a> by @Miniswarm, 16 Dec: a reproducible-only SGLang fit for <code>a100x8-nvlink</code>, 11.0% median error on 32 NIM A100 rows it never saw (uncalibrated 40.5%). Not shipped: one model from one source.</td>
 </tr>
 </tbody>
 </table>
@@ -2699,7 +2708,7 @@
 <li>posts the update in <a href="https://github.com/inferphysics/lamport/discussions/50">Discussions</a>, tagging the contributor.</li>
 </ol>
 <p>This page is the only leaderboard. The <a href="https://zenedgex.in/lamport/docs/hackathon/leaderboard/">docs site</a> publishes it, and the <a href="https://zenedgex.in/lamport/hackathon/">hackathon page</a> links here.</p>
-<p>Ties go to the earlier merged pull request.</p>
+<p>Entries with exactly the same score share the place, and any prize for it is split equally (<a href="https://github.com/inferphysics/lamport/pull/181">#181</a>, from 17 December 2026; before that the earlier merged pull request won).</p>
 
 
 

@@ -2660,11 +2660,17 @@
 <li>SGLang's expert slots dividing over EP.</li>
 </ul>
 <p><code>plan --engine</code> searches only splits every listed engine accepts, so gpt-oss-120b on 7 devices no longer plans a DP-7 engine vLLM refuses.</p>
-<p><strong>Still open after R0.</strong> Each of these is admitted today and refused by vLLM 0.34:</p>
+<p><strong>Open after R0, closed by R2 (#190).</strong> Each of these was admitted after R0 and refused by vLLM 0.34; the vLLM profile now refuses them:</p>
 <ul>
 <li>DeepSeek-V3, DeepSeek-V3.2 and Kimi-K2 at TP32 and TP64: the FP8 block check on the dense and shared <code>down_proj</code> (<code>fp8_utils.py:1319-1344</code>). It needs the checkpoint's quantization block (§4).</li>
 <li>Gemma-3-27B at TP32: SigLIP's 16 heads (<code>siglip.py:378</code>). Gemma 3 has no data-parallel encoder mode. It needs the vision heads in <code>CheckpointFacts</code> (§4).</li>
 <li><strong>Unknown, not swept:</strong> rules for vision towers Lamport doesn't model (Qwen3.5, Llama 4), SGLang's FP8 and GDN rules, and LoRA and speculative decoding under attention DP.</li>
+</ul>
+<p><strong>Closed by R4 (#202).</strong> SGLang was judged by whole-unit sharding plus one hand-coded rule (expert slots over EP). Across 1–64 devices, that admitted 159 splits of 6 shipped models that SGLang 1.0.0 refuses, and refused none it accepts. The SGLang profile now refuses them:</p>
+<ul>
+<li>Kimi-K2 (92 splits), DeepSeek-V3 and V3.2 (23 each): with EP, SGLang shards dense and shared-expert MLPs over its whole TP group (<code>tp·dp</code>), not attention TP. Kimi-K2's 2048-wide shared expert doesn't split over 3, and DeepSeek's FP8 <code>down_proj</code> breaks its 128 blocks over 32.</li>
+<li>Gemma-4-26B-A4B (15) and Gemma-4-31B (3): SGLang shards Gemma 4's vision tower (16 heads) where vLLM replicates it, and Gemma 4's attention uses the full TP group.</li>
+<li>Gemma-3-27B (3): SigLIP's 16 heads at TP32, as on vLLM.</li>
 </ul>
 <p><strong>Why a design and not more hard-coded rules:</strong></p>
 <ul>
@@ -2699,13 +2705,14 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">ep</span><span class="p">:</span><span class="w"> </span><span class="kt">bool</span><span class="p">,</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">attn_dp</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w">   </span><span class="c1">// SGLang --attn-dp-size</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">nnodes</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">platform</span><span class="p">:</span><span class="w"> </span><span class="nc">Platform</span><span class="p">,</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="nc">Knobs</span><span class="p">,</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">}</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">/// The same function `EngineLaunch::build` uses for argv: instances, then one instance's config.</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">launch_config</span><span class="p">(</span><span class="n">plan</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Plan</span><span class="p">,</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Machine</span><span class="p">,</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Knobs</span><span class="p">)</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">u32</span><span class="w"> </span><span class="cm">/* replicas */</span><span class="p">,</span><span class="w"> </span><span class="n">EngineConfig</span><span class="p">);</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">redundant</span><span class="p">:</span><span class="w"> </span><span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="c1">// redundant expert replicas (R4: SGLang's experts % EP counts them)</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">platform</span><span class="p">:</span><span class="w"> </span><span class="nc">Platform</span><span class="p">,</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="nc">Knobs</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">/// The same function `EngineLaunch::build` uses for argv: instances, then one instance's config.</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">launch_config</span><span class="p">(</span><span class="n">plan</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Plan</span><span class="p">,</span><span class="w"> </span><span class="n">engine</span><span class="p">:</span><span class="w"> </span><span class="nc">Engine</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Machine</span><span class="p">,</span><span class="w"> </span><span class="n">knobs</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Knobs</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">-&gt;</span><span class="w"> </span><span class="p">(</span><span class="kt">u32</span><span class="w"> </span><span class="cm">/* replicas */</span><span class="p">,</span><span class="w"> </span><span class="n">EngineConfig</span><span class="p">);</span>
 </code></pre></div>
 <p>Mapping from a Lamport split <code>(tp, dp, pp, ep)</code>:</p>
 <table>
@@ -2750,7 +2757,8 @@
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">heads</span><span class="p">:</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">Heads</span><span class="o">&gt;</span><span class="p">,</span><span class="w">          </span><span class="c1">// q, kv (qkv); k, v (gdn); vision heads</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">quant</span><span class="p">:</span><span class="w"> </span><span class="nc">Quant</span><span class="p">,</span><span class="w">                  </span><span class="c1">// per module: None | Fp8Block{n,k} | Mxfp4{block} | …</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">role</span><span class="p">:</span><span class="w"> </span><span class="nc">Role</span><span class="p">,</span><span class="w">                    </span><span class="c1">// Decoder | Mtp | Vision</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">block</span><span class="p">:</span><span class="w"> </span><span class="nc">Block</span><span class="p">,</span><span class="w">                  </span><span class="c1">// Attention | Ffn | Other (R4: SGLang groups them apart)</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="p">}</span>
 </code></pre></div>
 <ul>
 <li><strong>Merged parts.</strong> vLLM skips the FP8 block check for a merged column layer whose parts are misaligned (<code>linear.py:565-584</code>). A single width would get the verdict wrong.</li>
@@ -2855,19 +2863,20 @@
 <a id="__codelineno-2-62" name="__codelineno-2-62" href="#__codelineno-2-62"></a><span class="w">    </span><span class="nt">extra</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">gpt_oss.world</span><span class="p p-Indicator">,</span><span class="nt"> atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">divides</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">world</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">inter</span><span class="p p-Indicator">]},</span><span class="nt"> source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}}]</span>
 <a id="__codelineno-2-63" name="__codelineno-2-63" href="#__codelineno-2-63"></a><span class="w">  </span><span class="nt">Qwen3MoeForCausalLM</span><span class="p">:</span>
 <a id="__codelineno-2-64" name="__codelineno-2-64" href="#__codelineno-2-64"></a><span class="w">    </span><span class="nt">extra</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">qwen3_moe.tp_le_experts</span><span class="p p-Indicator">,</span><span class="nt"> atom</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">le</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">attn</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">experts</span><span class="p p-Indicator">]},</span><span class="nt"> source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">…</span><span class="p p-Indicator">}}]</span>
-<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="c1"># SGLang example of a group override (R4):</span>
-<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="c1">#   LlamaForCausalLM: {groups: {vocab: "tp * attn_dp"}}</span>
-<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a>
-<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a><span class="nt">knobs</span><span class="p">:</span>
-<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="w">  </span><span class="nt">mm_encoder_tp_mode</span><span class="p">:</span><span class="w">                </span><span class="c1"># transparent: same service</span>
-<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--mm-encoder-tp-mode</span>
-<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">weights</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">data</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a><span class="w">    </span><span class="nt">supported</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Qwen3VLForConditionalGeneration</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Llama4ForConditionalGeneration</span><span class="p p-Indicator">]</span>
-<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transparent</span>
-<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a><span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replicated_encoder</span><span class="w">         </span><span class="c1"># searchable only when the encoder is costed; else knob_required</span>
-<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a><span class="w">  </span><span class="nt">mm_tower_off</span><span class="p">:</span><span class="w">                      </span><span class="c1"># service-changing: image requests are refused</span>
-<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="s">"--limit-mm-per-prompt</span><span class="nv"> </span><span class="s">'{\"image\":</span><span class="nv"> </span><span class="s">0}'"</span>
-<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_changing</span><span class="w">           </span><span class="c1"># only with --text-only and images_per_request = 0</span>
+<a id="__codelineno-2-65" name="__codelineno-2-65" href="#__codelineno-2-65"></a><span class="c1"># SGLang group override and launch flag (R4, engines/sglang/1.0.0.yaml):</span>
+<a id="__codelineno-2-66" name="__codelineno-2-66" href="#__codelineno-2-66"></a><span class="c1">#   Gemma4ForConditionalGeneration: {groups: {attn: "tp"}}      # attention on the full TP group</span>
+<a id="__codelineno-2-67" name="__codelineno-2-67" href="#__codelineno-2-67"></a><span class="c1">#   Gemma3ForConditionalGeneration: {launch: [{flag: ["--enable-multimodal"], source: {…}}]}</span>
+<a id="__codelineno-2-68" name="__codelineno-2-68" href="#__codelineno-2-68"></a>
+<a id="__codelineno-2-69" name="__codelineno-2-69" href="#__codelineno-2-69"></a><span class="nt">knobs</span><span class="p">:</span>
+<a id="__codelineno-2-70" name="__codelineno-2-70" href="#__codelineno-2-70"></a><span class="w">  </span><span class="nt">mm_encoder_tp_mode</span><span class="p">:</span><span class="w">                </span><span class="c1"># transparent: same service</span>
+<a id="__codelineno-2-71" name="__codelineno-2-71" href="#__codelineno-2-71"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--mm-encoder-tp-mode</span>
+<a id="__codelineno-2-72" name="__codelineno-2-72" href="#__codelineno-2-72"></a><span class="w">    </span><span class="nt">values</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">weights</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">data</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-73" name="__codelineno-2-73" href="#__codelineno-2-73"></a><span class="w">    </span><span class="nt">supported</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">Qwen3VLForConditionalGeneration</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">Llama4ForConditionalGeneration</span><span class="p p-Indicator">]</span>
+<a id="__codelineno-2-74" name="__codelineno-2-74" href="#__codelineno-2-74"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transparent</span>
+<a id="__codelineno-2-75" name="__codelineno-2-75" href="#__codelineno-2-75"></a><span class="w">    </span><span class="nt">cost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">replicated_encoder</span><span class="w">         </span><span class="c1"># searchable only when the encoder is costed; else knob_required</span>
+<a id="__codelineno-2-76" name="__codelineno-2-76" href="#__codelineno-2-76"></a><span class="w">  </span><span class="nt">mm_tower_off</span><span class="p">:</span><span class="w">                      </span><span class="c1"># service-changing: image requests are refused</span>
+<a id="__codelineno-2-77" name="__codelineno-2-77" href="#__codelineno-2-77"></a><span class="w">    </span><span class="nt">flag</span><span class="p">:</span><span class="w"> </span><span class="s">"--limit-mm-per-prompt</span><span class="nv"> </span><span class="s">'{\"image\":</span><span class="nv"> </span><span class="s">0}'"</span>
+<a id="__codelineno-2-78" name="__codelineno-2-78" href="#__codelineno-2-78"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">service_changing</span><span class="w">           </span><span class="c1"># only with --text-only and images_per_request = 0</span>
 </code></pre></div>
 <p><strong>Grammar:</strong></p>
 <ul>
@@ -2906,7 +2915,7 @@
 <li>For each split and each allowed knob setting, compute <code>launch_config</code>, then the group sizes.</li>
 <li>The verdict is the conjunction of the primitive atoms over the descriptors, plus any architecture extras. It is memoised on the full input vector: groups, knobs, formats, quantization, <code>nnodes</code>, redundant experts and role.</li>
 <li>The result is a <code>LegalTable</code>: for each split, its verdict, the failing atoms and the knob settings that make it legal.</li>
-<li>The search runs on <code>candidates ∩ legal</code>, as #167 does today with <code>engine::refusals</code>.</li>
+<li>The search runs on <code>candidates ∩ legal</code> (<code>SplitSpace::targets</code>, <code>EngineTarget</code>).</li>
 <li>Trust check D holds because the full-enumeration reference uses the same table.</li>
 <li>Bounds are per candidate, so pruning stays exact.</li>
 <li>The TTFT limit and the tie band apply unchanged.</li>
@@ -2929,7 +2938,34 @@
 <li>KV heads must be in {1, 2, 3, 6, 12} or a multiple of 24. 4 and 8 fail at TP6.</li>
 <li><strong>Examples are generated, not hand-written:</strong> the examples in this document and in <code>lamport legal --help</code> come from a test that runs the evaluator.</li>
 </ul>
-<p><strong>CLI:</strong> <code>lamport legal --model M --devices N [--engine …] [--explain] [--nearest] [--codesign …]</code>, with JSON output under <code>legality-v1</code>.</p>
+<p><strong>CLI:</strong> <code>lamport legal --model M --devices N [--engine …] [--explain] [--json]</code> (R3a #194, R3b #196), with JSON output under <code>legality-v1</code>. This example is generated by the evaluator and checked by <code>tests/python/test_legal_cli.py</code>:</p>
+<!-- legal-example: lamport legal --model models/llama-3.1-8b --devices 6 -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>llama-3.1-8b on 6 devices (vllm: vllm@0.34.0)
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>split        vllm
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>tp1 dp1 pp6  legal
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>tp1 dp2 pp3  legal
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>tp1 dp3 pp2  legal
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>tp1 dp6 pp1  legal
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>tp2 dp1 pp3  legal
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>tp2 dp3 pp1  legal
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>tp3 dp1 pp2  refused: q_heads, kv_heads, column_out
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>tp3 dp2 pp1  refused: q_heads, kv_heads, column_out
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>tp6 dp1 pp1  refused: q_heads, kv_heads, column_out
+</code></pre></div>
+<!-- /legal-example -->
+
+<p>The co-design query, generated the same way:</p>
+<!-- legal-example: lamport legal --model models/llama-3.1-8b --codesign 6,12,24 -->
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Co-design for TP 6, 12, 24 on vllm@0.34.0:
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  heads.q of model.layers.*.self_attn.qkv_proj: a multiple of 24 (model has 32: fails; nearest passing 24 or 48)
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  heads.kv of model.layers.*.self_attn.qkv_proj: 1, 2, 3, 6, 12 or a multiple of 24 (model has 8: fails; nearest passing 6 or 12)
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  part of model.layers.*.mlp.gate_up_proj: a multiple of 24 (model has 14336: fails; nearest passing 14328 or 14352)
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  part of model.embed_tokens: no simple pattern (model has 128256: ok)
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  part of lm_head: no simple pattern (model has 128256: ok)
+</code></pre></div>
+<!-- /legal-example -->
+
 <h2 id="9-plan-ir-and-launch">9. Plan IR and launch<a class="headerlink" href="#9-plan-ir-and-launch" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>realisable</code> stays.</strong> It keeps being populated, marked deprecated. HAL consumers read it.</li>
@@ -2945,6 +2981,7 @@
 <li>It is seeded from the reviews' independent re-implementation, then corrected by the oracle.</li>
 <li>Rust and Python are both tested against it.</li>
 <li>A parity test checks Rust's <code>tp_units</code> against Python's. The Python shared intermediate is <code>shared_params // (3·hidden)</code>, which floors silently if a bias term is ever added.</li>
+<li>Implemented in #182: <code>tools/legality_oracle.py</code> writes <code>tests/fixtures/legality/vllm-0.34.0.json</code> from each model's config, without using Lamport's inventory; <code>crates/lamport-core/tests/legality_table.rs</code> and <code>tests/python/test_legality_table.py</code> test against it. Splits refused only by <code>known_open</code> rules (FP8 blocks, vision towers) are exactly the ones §1 lists as open.</li>
 <li><strong>Structural anchors</strong> (default CI, offline). <code>engines/&lt;engine&gt;/&lt;version&gt;.lock.json</code> records, per rule:</li>
 <li>the file's sha256;</li>
 <li>the qualname;</li>
@@ -2989,32 +3026,32 @@
 <tr>
 <td>R0</td>
 <td>#165 (heads and intermediates, every group) and #167 (<code>engine::refusals</code>; <code>plan --engine</code> searches legal splits)</td>
-<td>Done. Remaining known refusals are listed in §1</td>
+<td>Done</td>
 </tr>
 <tr>
 <td>R0.5</td>
 <td>Regression table and Rust/Python <code>tp_units</code> parity test (§10.1)</td>
-<td>Table committed; both languages pass</td>
+<td>Done (#183)</td>
 </tr>
 <tr>
 <td>R1</td>
 <td><code>launch_config</code> and <code>EngineConfig</code> (§3); descriptors and <code>CheckpointFacts</code> as a derived view (§4)</td>
-<td>Argv byte-identical for every golden plan; byte counts and golden vectors unchanged</td>
+<td>Done (#187, #186)</td>
 </tr>
 <tr>
 <td>R2</td>
-<td>Evaluator (Rust, through <code>_core</code>), the vLLM profile line, <code>LegalTable</code>, search integration; FP8 and vision rules close §1's open refusals</td>
-<td>Regression table exact, and the CPU oracle agrees where it runs; trust check D; exhaustive tests for 1–128 devices and composites to 1024</td>
+<td>Evaluator (Rust, exposed through <code>_core</code>), the vLLM profile line, search integration; FP8 and vision rules close §1's open refusals</td>
+<td>Done (#189, #191, #192): exact against the independent oracle on every split of 1–128 devices and composite counts to 1024 for every shipped model; trust check D unchanged. The CPU oracle is still to do</td>
 </tr>
 <tr>
 <td>R3</td>
-<td><code>lamport legal</code>, explanations, two transparent knobs, the <code>targets</code> IR map</td>
-<td>Every refusal has a source and a nearest alternative; examples generated by a test</td>
+<td><code>lamport legal</code>, explanations, two launch knobs, the <code>targets</code> IR map, the co-design query</td>
+<td>Done (#195, #196): every refusal has a source, a nearest legal split and model counterfactuals; knob fixes are reported (transparent knobs aren't searched until their cost is modelled; <code>--knob</code> opts in); examples generated by a test</td>
 </tr>
 <tr>
 <td>R4</td>
 <td>SGLang profile line with per-architecture group overrides</td>
-<td>Anchor delta reviewed; CPU oracle where it runs</td>
+<td>Done (#202): every shipped architecture's source read at <code>168f85b3</code> (a full sweep, not a delta: the lockfile of §10.2 doesn't exist yet and lands with R5); exact against the independent oracle on every split of 1–128 devices and composite counts to 1024; the overrides the table can't distinguish are tested by rule id. The CPU oracle moves to R5</td>
 </tr>
 <tr>
 <td>R5</td>
@@ -3036,8 +3073,13 @@
 <li>The CPU oracle may not reach the FP8 checks at all.</li>
 <li>Whether one GPU suffices for the GPU oracle is untested.</li>
 <li><strong>Qwen3.5's key-head floor division:</strong> whether it crashes at start-up or produces wrong output is unknown.</li>
+<li><strong>SGLang (R4):</strong></li>
+<li>Gemma 4 shards attention over the full TP group and has no attention-DP path of its own. SGLang doesn't refuse <code>--attn-dp-size</code> for it, and whether its output is right under attention DP is unverified. Lamport only uses attention DP with EP, so this affects Gemma-4-26B-A4B with EP.</li>
+<li>Block-FP8 MoE alignment depends on SGLang's MoE runner backend and platform (a blockwise tail on CUDA Triton, a finer scale grid otherwise), so it isn't a rule. The oracle checks that no verdict on a shipped model depends on it.</li>
+<li><code>(tp·pp) % nnodes</code> isn't checked: legality is evaluated without a machine.</li>
+<li>Qwen3-Next's shared expert is fused into the MoE on CUDA and ROCm only; the profile covers those platforms.</li>
 <li><strong>Not yet swept:</strong></li>
-<li>SGLang: FP8 blocks, GDN beyond value heads, LoRA and speculative decoding under attention DP;</li>
+<li>SGLang: LoRA and speculative decoding under attention DP; block-FP8 QKV (no shipped checkpoint has one);</li>
 <li>vLLM: gpt-oss's MXFP4 intermediate padding and the ROCm aiter paths;</li>
 <li>stage-dependent rules for hybrid models under PP.</li>
 </ul>
