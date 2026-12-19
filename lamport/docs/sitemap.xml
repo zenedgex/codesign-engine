@@ -2,294 +2,302 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://zenedgex.in/lamport/docs/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/accuracy/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/architecture/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/engineering-principles/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hal/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/headroom-report/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/headroom-test/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/pilot/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/qwen3-2xh100-guide/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/requirements/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/vendor-guide/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0001-languages/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0002-languages-revised/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0003-gain-claims-by-interconnect/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0004-release-scope/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0005-rebalance-to-memory-centric/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0006-llmd-integration/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0007-core-scaffold/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0008-milp-solver/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0009-narrow-to-planner/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0010-hal-wire-protocol/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0012-dense-replicas-in-search/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0013-pp-stage-engine-overhead/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/decisions/0014-model-side-analysis/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
+    </url>
+    <url>
+         <loc>https://zenedgex.in/lamport/docs/decisions/0015-heterogeneous-deployments/</loc>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/afd/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/cost-model/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/engine-profiles/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/export-translation-notes/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/gpu-backend/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/kv-policy/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/machine-file/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/public-calibration/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/runtime-deployment/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/security/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/silicon-cost/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/sizing/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/design/tail/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/get-started/install/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/get-started/quickstart/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hackathon/leaderboard/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/reference/cli/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/a100x8-nvlink/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/b200x8-nvlink/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/corsair-1card/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/corsair-2card-bridged/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/corsair-4card/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/fractile-like/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/furiosa-rngd8/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/gaudi3x8-roce/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/gb200-nvl72/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/gh200/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/gh200x8-nvlink/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/groqrack-64/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/h100-host/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/h100x8-nvlink/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/h100x8-pcie/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/h200x8-nvlink/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/l40sx8-pcie/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/mi300x8-xgmi/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/mi325x8-xgmi/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/mi355x8-xgmi/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/rebel100x8/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
+    </url>
+    <url>
+         <loc>https://zenedgex.in/lamport/docs/hardware/rtx4060-1/</loc>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/rtx4090x4/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/sn40l-16/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/sn40l-8/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/tenstorrent-p150x4/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/tenstorrent-p300x2/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/tpu-v6e-1/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/tpu-v6e-8/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/hardware/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/community/hackathon/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/community/contributing/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
     <url>
          <loc>https://zenedgex.in/lamport/docs/community/changelog/</loc>
-         <lastmod>2026-12-18</lastmod>
+         <lastmod>2026-12-19</lastmod>
     </url>
 </urlset>

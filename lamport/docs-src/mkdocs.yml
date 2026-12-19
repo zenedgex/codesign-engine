@@ -122,6 +122,7 @@ nav:
           - decisions/0012-dense-replicas-in-search.md
           - decisions/0013-pp-stage-engine-overhead.md
           - decisions/0014-model-side-analysis.md
+          - decisions/0015-heterogeneous-deployments.md
   - Community:
       - Hackathon: community/hackathon.md
       - Leaderboard: hackathon/leaderboard.md

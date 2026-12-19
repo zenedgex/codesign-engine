@@ -1650,6 +1650,8 @@
       
         
       
+        
+      
     
     
     
@@ -2046,6 +2048,34 @@
     
   
     0014: Model-side analysis is derived from the one cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0015-heterogeneous-deployments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015: A deployment can span machines from different vendors
   
 
     
@@ -2775,6 +2805,7 @@
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
+<li><strong><code>lamport pd --decode-machine</code></strong> (#221): prefill instances on one machine file, decode instances on another (for example GPU prefill and another vendor's decode), the KV crossing a link you give (<code>--link-bytes-per-s</code>, <code>--link-latency-us</code>), each machine with its own calibration (<code>--decode-calibration</code>). It reports the paired layout, which pool binds, each machine's best layout on its own, and whether to pair the machines or run each separately (<a href="../../design/cost-model/">cost model</a>, <a href="../../decisions/0015-heterogeneous-deployments/">decision 0015</a>).</li>
 <li><strong>Gemma 4</strong> (<code>gemma-4-12b</code>, <code>gemma-4-26b-a4b</code>, <code>gemma-4-31b</code>; #136): <code>gemma4</code> and <code>gemma4_unified</code> configs, with wider full-attention layers on their own KV heads and, on 26B-A4B, a dense MLP beside 128 routed experts. Full layers that reuse the key as the value are costed as vLLM runs them (both projections, both cache halves). The language model matches each checkpoint to the element; vision and audio encoders are not modelled.</li>
 <li><strong>Qwen3.6</strong> (<code>qwen3.6-27b</code>, <code>qwen3.6-35b-a3b</code>): pinned configs; Qwen3.5's architecture with new weights, matching both checkpoints to the byte (#139).</li>
 <li><strong>SGLang public calibration on 8× B200</strong> (hackathon challenge 7): 27 sourced SGLang Cookbook points for Qwen3-235B-A22B (nine runs, plain <code>--tp 8</code>, pinned commit) take the B200 SGLang corpus to four models and its held-out-model error from 55% to 25%, so <code>b200x8-nvlink.sglang.calib.yaml</code> ships. <code>models/qwen3-235b-a22b</code> added (exact parameter count).</li>

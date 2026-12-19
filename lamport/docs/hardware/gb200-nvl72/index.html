@@ -1646,6 +1646,8 @@
       
         
       
+        
+      
     
     
     
@@ -2055,6 +2057,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0015-heterogeneous-deployments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015: A deployment can span machines from different vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2320,7 +2350,7 @@
 <p>NVIDIA DGX GB200 NVL72 (72x Blackwell B200 GPUs and 36x Grace CPUs across 18 compute trays), single 72-GPU NVLink 5 domain</p>
 <ul>
 <li><strong>Devices:</strong> 72 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> assumed: 1, paper: 1, vendor_doc: 10</li>
+<li><strong>Figures by confidence:</strong> assumed: 1, paper: 1, vendor_doc: 15</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
 <p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/gb200-nvl72.yaml"><code>machines/gb200-nvl72.yaml</code></a></p>
@@ -2353,6 +2383,16 @@
 <td>Per-Superchip storage path via NVIDIA BlueField-3 DPU PCIe Gen5 x16 interface (32 GT/s x 16 lanes x (128/130) / 8 = 63.015 GB/s coded line rate per direction; NVIDIA BlueField-3 Specifications https://docs.nvidia.com/networking/display/bf3dpu/specifications and DGX SuperPOD GB200 Reference Architecture Fig. 5). Interface streaming ceiling only (latency_ns omitted; sustained NVMe RAID0 rate is lower). · <em>vendor_doc</em></td>
 </tr>
 <tr>
+<td>Path <code>cx7_ib</code> read</td>
+<td>50 GB/s</td>
+<td>Dedicated NVIDIA ConnectX-7 single-port 400 Gb/s InfiniBand NDR OSFP NIC per Blackwell GPU (4 NICs per 4-GPU compute tray; 72 per rack): 400 Gb/s / 8 = 50 GB/s line rate per direction (NVIDIA DGX GB200 Specifications https://www.nvidia.com/en-us/data-center/dgx-gb200/, '72x OSFP single-port NVIDIA ConnectX-7 VPI with 400 Gb/s NVIDIA InfiniBand'; DGX SuperPOD GB200 Reference Architecture dgx-superpod-components.html, 'The latest generation InfiniBand, NDR, has a peak speed of 400 Gbps per direction'; ConnectX-7 Specifications https://docs.nvidia.com/networking/display/connectx7vpi/specifications). Streaming ceiling only (latency_ns omitted). · <em>vendor_doc</em></td>
+</tr>
+<tr>
+<td>Path <code>storage_roce</code> read</td>
+<td>25 GB/s</td>
+<td>BlueField-3 DPU RoCEv2 storage-fabric port (left QSFP112 port, 'storagenet'): 200 Gb/s / 8 = 25 GB/s per direction per Superchip DPU (NVIDIA DGX GB200 Specifications https://www.nvidia.com/en-us/data-center/dgx-gb200/, '36x dual-port NVIDIA BlueField-3 VPI with 200 Gb/s NVIDIA InfiniBand and Ethernet'; DGX GB User Guide https://docs.nvidia.com/dgx/dgxgb200-user-guide/networking.html Table 1, 'BlueField-3 left port</td>
+</tr>
+<tr>
 <td>Tier <code>hbm</code> (hbm) capacity</td>
 <td>186 GB</td>
 <td>186 GB HBM3e per Blackwell GPU (372 GB per 2-GPU GB200 Superchip; 13.4 TB across 72 GPUs; https://www.nvidia.com/en-us/data-center/gb200-nvl72/; corroborated by 189,471 MiB CUDA-visible HBM3e in Graddon et al., arXiv:2610.20354 Table I). · <em>vendor_doc</em></td>
@@ -2366,6 +2406,11 @@
 <td>Tier <code>nvme</code> (nvme) capacity</td>
 <td>3.84 TB</td>
 <td>4 x 3.84 TB E1.S NVMe SSDs in RAID0 per 4-GPU DGX GB200 compute tray = 3.84 TB equal-share upper bound per GPU (276.48 TB across 18 trays; https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html). Local staging/data-cache scratch only. · <em>vendor_doc</em></td>
+</tr>
+<tr>
+<td>Tier <code>nvme_boot</code> (nvme) capacity</td>
+<td>480 GB</td>
+<td>1 x 1.92 TB M.2 NVMe boot/OS SSD per 4-GPU DGX GB200 compute tray / 4 GPUs = 480 GB equal-share upper bound per GPU (34.56 TB across 18 trays; DGX SuperPOD GB200 Reference Architecture https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html, '1x 1.92TB M.2 NVMe for the OS image'; DGX GB User Guide https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html, 'Boot drive</td>
 </tr>
 <tr>
 <td>Peak compute per device</td>

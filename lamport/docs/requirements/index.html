@@ -1842,6 +1842,8 @@
       
         
       
+        
+      
     
     
     
@@ -2241,6 +2243,34 @@
     
   
     0014: Model-side analysis is derived from the one cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0015-heterogeneous-deployments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015: A deployment can span machines from different vendors
   
 
     
@@ -2782,7 +2812,7 @@
 </tr>
 <tr>
 <td>P9</td>
-<td>MUST size pools (instances per plan, prefill:decode ratio) with the simulator and a processor-sharing approximation; regret against a per-cell oracle. [v0.2] <em>Built 2026-12-06 as <code>lamport pd</code> (analytic M/G/1, both layouts queued alike) and checked by trace simulation with <code>--simulate</code> (#11): analytic rates within -8% to +16% of simulated on the cases in <code>cost-model.md</code> §14. Regret against an oracle not measured.</em></td>
+<td>MUST size pools (instances per plan, prefill:decode ratio) with the simulator and a processor-sharing approximation; regret against a per-cell oracle. [v0.2] <em>Built 2026-12-06 as <code>lamport pd</code> (analytic M/G/1, both layouts queued alike) and checked by trace simulation with <code>--simulate</code> (#11): analytic rates within -8% to +16% of simulated on the cases in <code>cost-model.md</code> §14. Regret against an oracle not measured. Prefill on one machine and decode on another (<code>--decode-machine</code>) added 2026-12-19 (#221).</em></td>
 </tr>
 <tr>
 <td>P10</td>

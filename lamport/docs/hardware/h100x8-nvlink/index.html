@@ -1646,6 +1646,8 @@
       
         
       
+        
+      
     
     
     
@@ -2055,6 +2057,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0015-heterogeneous-deployments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015: A deployment can span machines from different vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2321,7 +2351,7 @@
 <ul>
 <li><strong>Devices:</strong> 8 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
 <li><strong>Figures by confidence:</strong> assumed: 1, vendor_doc: 6</li>
-<li><strong>Public calibration <code>h100x8-nvlink.vllm</code>:</strong> held-out TPOT error 5% by run, 9% on a held-out model (<a href="../../accuracy/#public-calibrations-measured-held-out-accuracy">accuracy</a>)</li>
+<li><strong>Public calibration <code>h100x8-nvlink.vllm</code>:</strong> held-out TPOT error 4% by run, 9% on a held-out model (<a href="../../accuracy/#public-calibrations-measured-held-out-accuracy">accuracy</a>)</li>
 </ul>
 <p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/h100x8-nvlink.yaml"><code>machines/h100x8-nvlink.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/h100x8-nvlink.yaml<span class="w"> </span><span class="se">\</span>
