@@ -1,0 +1,3564 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source LLM deployment planner and pre-silicon sizer">
+      
+      
+      
+        <link rel="canonical" href="https://zenedgex.in/lamport/docs/design/heterogeneous-graph/">
+      
+      
+        <link rel="prev" href="../runtime-deployment/">
+      
+      
+        <link rel="next" href="../deployment-record/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Mixed-vendor deployment graphs - Lamport</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/lamport.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#heterogeneous-deployments-as-a-graph" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Lamport" class="md-header__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Lamport
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Mixed-vendor deployment graphs
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../get-started/install/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../public-calibration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../hardware/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Hardware
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../accuracy/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Accuracy
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Design
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../community/hackathon/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Community
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Lamport" class="md-nav__button md-logo" aria-label="Lamport" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Lamport
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/inferphysics/lamport" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    inferphysics/lamport
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../get-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/plan-and-launch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: plan and launch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/pd-sizing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: prefill/decode sizing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/hal-conformance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: HAL conformance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../qwen3-2xh100-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worked guide: Qwen3-30B-A3B on 2× H100
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../public-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sizing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sizing hardware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../silicon-cost/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silicon cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    P99 targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../afd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attention-FFN disaggregation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kv-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KV policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gpu-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running on GPUs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runtime-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and engines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mixed-vendor deployment graphs
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mixed-vendor deployment graphs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-limits-us-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What limits us today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-representation-three-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The representation: three layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-seven-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration: seven steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Migration: seven steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-pools-a-sku-and-a-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Pools: a SKU and a count
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-links-with-identity-sharing-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Links with identity, sharing and capacity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-open-roles-an-id-plus-a-kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Open roles: an id plus a kind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-more-model-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. More model parts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-cost-and-availability-in-the-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cost and availability in the record
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-the-outer-solve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. The outer solve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-links-in-the-simulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Links in the simulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-doesnt-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What doesn't change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#toward-a-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toward a runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-in-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not in scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions-from-the-review-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions from the review (2026-12-21)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment-record/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vendor-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For accelerator vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pilot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pilots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../hardware/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hardware
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../machine-file/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Machine files
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cost-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HAL
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-translation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine and vendor translation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../engine-profiles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engine profiles and split legality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Accuracy
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../accuracy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Accuracy statement
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom test (pre-registered)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../headroom-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Headroom report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering principles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Decisions
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0001-languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0001: Programming languages per module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0002-languages-revised/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0002: Language choices revised after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0003-gain-claims-by-interconnect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0003: Gain claims by interconnect class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0004-release-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0004: Release scope after design review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0005-rebalance-to-memory-centric/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0005: Rebalance the releases toward memory-centric accelerators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0006-llmd-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0006: llm-d integration and packaging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0007-core-scaffold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0007: Core scaffold — YAML parser, Python binding and schema generation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0008-milp-solver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0008: MILP solver for placement — HiGHS through the highs crate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0009-narrow-to-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0009: Narrow Lamport to a deployment planner and sizer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0010-hal-wire-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0010: HAL out-of-process wire protocol: length-prefixed JSON over a local socket
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0012-dense-replicas-in-search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0012: Search independent replicas (DP) for dense models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0013-pp-stage-engine-overhead/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0013: Each pipeline stage pays the engine's step overhead
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0014-model-side-analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0014: Model-side analysis is derived from the one cost model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0015-heterogeneous-deployments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0015: A deployment can span machines from different vendors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0017-canonical-placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0017: Placement is canonical and exact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0018-heterogeneous-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0018: Deployments are graphs of units on pools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0019-prefix-reuse-planning-input/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0019: Prefix reuse is a planning input
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0020-prefix-cache-tiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0020: The prefix cache spans a machine's tiers; no decode-side session tier yet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0021-colocated-occupancy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0021: Colocated instances are priced at the batch they actually run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0022-robust-pick/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0022: An opt-in robust pick for the fleet solve, judged on missed targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0023-pooled-calibration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0023: A pooled calibration for GPUs without public runs, opt-in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/hackathon/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hackathon
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../hackathon/leaderboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Leaderboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../community/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-limits-us-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What limits us today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-representation-three-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The representation: three layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migration-seven-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migration: seven steps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Migration: seven steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-pools-a-sku-and-a-count" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Pools: a SKU and a count
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-links-with-identity-sharing-and-capacity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Links with identity, sharing and capacity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-open-roles-an-id-plus-a-kind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Open roles: an id plus a kind
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-more-model-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. More model parts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-cost-and-availability-in-the-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Cost and availability in the record
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-the-outer-solve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. The outer solve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-links-in-the-simulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Links in the simulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-doesnt-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What doesn't change
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#toward-a-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Toward a runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-in-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not in scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decisions-from-the-review-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions from the review (2026-12-21)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/inferphysics/lamport/edit/main/docs/design/heterogeneous-graph.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="heterogeneous-deployments-as-a-graph">Heterogeneous deployments as a graph<a class="headerlink" href="#heterogeneous-deployments-as-a-graph" title="Permanent link">&para;</a></h1>
+<p><strong>Status: reviewed 2026-12-21; recorded in <a href="../../decisions/0018-heterogeneous-graph/">decision 0018</a>. All seven steps are implemented: the outer solve is in <code>crates/lamport-core/src/graph.rs</code>, graph files (<code>pd --deployment-graph</code>) and the binding in <code>python/lamport/graph.py</code>, queued links in <code>python/lamport/simulate.py</code>, and P99 certification of the solve's answer in <code>python/lamport/tail.py</code> (#310, #318). Follow-ups are #317, #319–#323.</strong> Line references are to <code>main</code> at <code>0ec6a79</code>.</p>
+<p>Lamport already plans deployments that mix machines. It can put prefill on one machine and decode on another (<code>pd --decode-machine</code>), and attention and the FFN on two machines (<code>afd --ffn-machine</code>). It can also keep several models resident on one machine (<code>pd --mix</code>). <a href="../../decisions/0015-heterogeneous-deployments/">Decision 0015</a> set the rules for these:</p>
+<ul>
+<li>roles name their machine;</li>
+<li>the link between machines is explicit;</li>
+<li>calibration is per machine;</li>
+<li>a mixed layout is compared with each machine on its own.</li>
+</ul>
+<p>Each of these features is a special case with its own data structure, though. This document proposes one representation that covers them all and scales past two machine types. It then proposes seven migration steps, each of which ships on its own.</p>
+<h2 id="what-limits-us-today">What limits us today<a class="headerlink" href="#what-limits-us-today" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A deployment has exactly one <code>colocated</code> role, or exactly <code>prefill</code> and <code>decode</code>.</td>
+<td><code>RoleName</code> is a closed enum (<code>crates/lamport-core/src/deployment.rs:46-53</code>). <code>validate</code> checks the role set against the kind (<code>:277-286</code>).</td>
+</tr>
+<tr>
+<td>Every role plans the same model, so a draft model or a separate encoder can't be a role.</td>
+<td><code>deployment.rs:287-295</code></td>
+</tr>
+<tr>
+<td>A link carries only KV, and only between the roles <code>prefill</code> and <code>decode</code>. It has no identity, so two flows can't share it.</td>
+<td><code>Carries</code> has one variant (<code>deployment.rs:90-93</code>); <code>Link</code> (<code>:107-132</code>)</td>
+</tr>
+<tr>
+<td>A link delays a request but never limits throughput. A paired layout's rate is <code>min(n_p·r_p, n_d·r_d)</code>, whatever the KV bytes per second.</td>
+<td><code>HeteroSizer.paired</code> (<code>python/lamport/disagg.py:797-806</code>), <code>transfer_s</code> (<code>:249</code>)</td>
+</tr>
+<tr>
+<td>No transfer is charged against a NIC or a shared node.</td>
+<td><code>docs/design/afd.md:62</code>; <code>transfer_s</code></td>
+</tr>
+<tr>
+<td>Machines are told apart by file SHA-256. Two machines of one SKU are indistinguishable, and copy counts are worked out separately in sizing.</td>
+<td><code>check_devices</code> (<code>deployment.rs:409</code>); <code>_copies</code> and <code>size_mix</code> (<code>disagg.py:1254</code>, <code>:1283</code>)</td>
+</tr>
+<tr>
+<td>Heterogeneous search is a Cartesian product over the two machines' instance sizes.</td>
+<td><code>HeteroSizer.run</code> (<code>disagg.py:833-837</code>); <code>size_mix</code> (<code>:1288-1300</code>)</td>
+</tr>
+<tr>
+<td>AFD has its own enumeration and produces no deployment record.</td>
+<td><code>docs/design/afd.md</code></td>
+</tr>
+<tr>
+<td>Prices live outside the record. Only machine parameters are priced; links aren't.</td>
+<td><code>sizing.machine_cost</code> (<code>python/lamport/sizing.py:481</code>)</td>
+</tr>
+<tr>
+<td>The simulator knows three instance kinds and treats a link as a delay callback.</td>
+<td><code>python/lamport/simulate.py:228-229</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-representation-three-layers">The representation: three layers<a class="headerlink" href="#the-representation-three-layers" title="Permanent link">&para;</a></h2>
+<p>Each layer holds one kind of data. Attributes, capacities and topology are kept apart, as Kubernetes dynamic resource allocation does.</p>
+<ol>
+<li><strong>Resources: what exists.</strong></li>
+<li>A <em>machine</em> stays a <code>machine-v1</code> file, unchanged.</li>
+<li>A <em>pool</em> is a number of machines of one SKU, with an optional price and an optional limit on how many are available.</li>
+<li>A <em>fabric link</em> is a named edge between pools. It has bandwidth, hop latency and whether it is shared, the same fields as <code>TopologyLevel</code>. It also says which NIC path or shared node it uses up.<ul>
+<li><strong>Bandwidth is per link</strong>, as a cabling diagram states it; the spread over devices is derived. v1 records' per-device figures are still accepted and converted.</li>
+<li><strong>Figures come from the user or a named fabric preset</strong> (for example a 400G RoCE or NVLink-switch file), and the record always says which. They are never guessed from the machine files.</li>
+</ul>
+</li>
+<li>A <em>time-shared pool</em> (<code>shares: time</code>) holds several units that take turns, as multi-model residency (<code>pd --mix</code>) does. Its capacity follows the residency model's cycle, including switching time, not a split of devices.</li>
+<li><strong>Phases: what has to run.</strong></li>
+<li>A <em>unit</em> is something that can be placed. It has an id, a kind (<code>colocated</code>, <code>prefill</code>, <code>decode</code>, <code>attention</code>, <code>ffn</code>, <code>drafter</code>, <code>encoder</code>, and later more), a model, and the part of that model it holds.</li>
+<li>An <em>edge</em> joins two units and says what crosses it: KV pages, activations per layer or embeddings.</li>
+<li><strong>Not every unit has an independent rate.</strong> Prefill, decode, colocated and encoder units are per request, so their throughputs add and the outer solve sizes them. Three kinds run in lockstep with another unit, so they are sized with it:<ul>
+<li><strong>A drafter</strong> runs with its decode unit, k draft passes per verify. It stays colocated by default. Putting it on another pool is an explicit what-if, costed as the link's latency added to every decode step, not as a flow.</li>
+<li><strong>Attention and FFN (AFD), and experts on another pool,</strong> exchange activations twice per layer. They keep <code>afd</code>'s pairwise enumeration, and the record stores the result.</li>
+</ul>
+</li>
+<li>Each unit carries its own speculation settings and its calibration status, so the report can name the least-calibrated side.</li>
+<li><strong>Mapping: the answer.</strong></li>
+<li>For each unit: its pool, how many instances, and one <code>plan-v1</code> per instance. The plan IR doesn't change.</li>
+<li>For each edge: the link it uses and its bytes per second.</li>
+<li>The prediction, and which unit or link limits it.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deployment-v2</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">workload</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">workloads/azure-conv-2023.yaml</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">targets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">ttft_s</span><span class="p">:</span><span class="w"> </span><span class="nv">0.5</span><span class="p p-Indicator">,</span><span class="nt"> tpot_s</span><span class="p">:</span><span class="w"> </span><span class="nv">0.03</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nt">pools</span><span class="p">:</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">gpu</span><span class="p p-Indicator">,</span><span class="nt"> machine</span><span class="p">:</span><span class="w"> </span><span class="nv">machines/h100x8-nvlink.yaml</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="nt"> prices</span><span class="p">:</span><span class="w"> </span><span class="nv">prices/h100.yaml</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">rdu</span><span class="p p-Indicator">,</span><span class="nt"> machine</span><span class="p">:</span><span class="w"> </span><span class="nv">machines/sn40l-16.yaml</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nt">links</span><span class="p">:</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">fabric</span><span class="p p-Indicator">,</span><span class="nt"> between</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">gpu</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">rdu</span><span class="p p-Indicator">],</span><span class="nt"> bytes_per_s</span><span class="p">:</span><span class="w"> </span><span class="nv">400e9</span><span class="p p-Indicator">,</span><span class="nt"> latency_s</span><span class="p">:</span><span class="w"> </span><span class="nv">10e-6</span><span class="p p-Indicator">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nt">     shared</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> source</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">preset</span><span class="p">:</span><span class="w"> </span><span class="nv">fabrics/roce-400g.yaml</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nt">units</span><span class="p">:</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">pf</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">prefill</span><span class="p p-Indicator">,</span><span class="nt"> model</span><span class="p">:</span><span class="w"> </span><span class="nv">models/llama-3.1-70b</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">dc</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">decode</span><span class="p p-Indicator">,</span><span class="nt"> model</span><span class="p">:</span><span class="w"> </span><span class="nv">models/llama-3.1-70b</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">dr</span><span class="p p-Indicator">,</span><span class="nt"> kind</span><span class="p">:</span><span class="w"> </span><span class="nv">drafter</span><span class="p p-Indicator">,</span><span class="nt"> model</span><span class="p">:</span><span class="w"> </span><span class="nv">models/llama-3.2-1b</span><span class="p p-Indicator">,</span><span class="nt"> with</span><span class="p">:</span><span class="w"> </span><span class="nv">dc</span><span class="p p-Indicator">}</span><span class="w">   </span><span class="c1"># colocated with decode</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="nt">edges</span><span class="p">:</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">from</span><span class="p">:</span><span class="w"> </span><span class="nv">pf</span><span class="p p-Indicator">,</span><span class="nt"> to</span><span class="p">:</span><span class="w"> </span><span class="nv">dc</span><span class="p p-Indicator">,</span><span class="nt"> carries</span><span class="p">:</span><span class="w"> </span><span class="nv">kv</span><span class="p p-Indicator">,</span><span class="nt"> layerwise</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> relayout</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="nt">mapping</span><span class="p">:</span><span class="w">                                  </span><span class="c1"># written by the solver</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">unit</span><span class="p">:</span><span class="w"> </span><span class="nv">pf</span><span class="p p-Indicator">,</span><span class="nt"> pool</span><span class="p">:</span><span class="w"> </span><span class="nv">gpu</span><span class="p p-Indicator">,</span><span class="nt"> instances</span><span class="p">:</span><span class="w"> </span><span class="nv">4</span><span class="p p-Indicator">,</span><span class="nt"> devices_per_instance</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> plan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">...plan-v1...</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">unit</span><span class="p">:</span><span class="w"> </span><span class="nv">dc</span><span class="p p-Indicator">,</span><span class="nt"> pool</span><span class="p">:</span><span class="w"> </span><span class="nv">rdu</span><span class="p p-Indicator">,</span><span class="nt"> instances</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> devices_per_instance</span><span class="p">:</span><span class="w"> </span><span class="nv">8</span><span class="p p-Indicator">,</span><span class="nt"> plan</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nv">...plan-v1...</span><span class="p p-Indicator">}}</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">unit</span><span class="p">:</span><span class="w"> </span><span class="nv">dr</span><span class="p p-Indicator">,</span><span class="nt"> pool</span><span class="p">:</span><span class="w"> </span><span class="nv">rdu</span><span class="p p-Indicator">,</span><span class="nt"> colocated_with</span><span class="p">:</span><span class="w"> </span><span class="nv">dc</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="nt">flows</span><span class="p">:</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">edge</span><span class="p">:</span><span class="w"> </span><span class="nv">pf-&gt;dc</span><span class="p p-Indicator">,</span><span class="nt"> link</span><span class="p">:</span><span class="w"> </span><span class="nv">fabric</span><span class="p p-Indicator">,</span><span class="nt"> bytes_per_s</span><span class="p">:</span><span class="w"> </span><span class="nv">2.1e10</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="nt">prediction</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">requests_per_s</span><span class="p">:</span><span class="w"> </span><span class="nv">13.0</span><span class="p p-Indicator">,</span><span class="nt"> binding</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dc</span><span class="p p-Indicator">],</span><span class="nt"> cost_per_hour</span><span class="p">:</span><span class="w"> </span><span class="nv">...</span><span class="p p-Indicator">,</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="nt">             calibration</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">pf</span><span class="p">:</span><span class="w"> </span><span class="nv">public</span><span class="p p-Indicator">,</span><span class="nt"> dc</span><span class="p">:</span><span class="w"> </span><span class="nv">uncalibrated</span><span class="p p-Indicator">}}</span>
+</code></pre></div>
+<p>Today's records become simple cases. A colocated record is one unit. A paired record is two units, one edge and one link, on one or two pools. The cost model doesn't change: each unit's instances are planned and costed exactly as roles are now. A unit that holds part of a model uses <code>Inventory::part</code>, as AFD does.</p>
+<h2 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h2>
+<p>Two levels. The inner level is the exact machinery we already have; only the outer level is new.</p>
+<ol>
+<li><strong>Per unit and pool (unchanged and exact).</strong> For each unit and each pool that may hold it, we enumerate instance sizes. For each size, the split search and the placement MILP give a plan, a rate per instance and the bytes per request on each edge. <code>Sizer</code> already memoises this (<code>disagg.py:210-212</code>, <code>:282-299</code>).</li>
+<li><strong>Across units (new).</strong> One HiGHS model, written in Rust beside the placement MILP (<code>lamport-core</code>, a new <code>graph</code> module). Until the pool sizers are ported, the Python sizers enumerate each unit's configurations and pass them in through the bindings.</li>
+<li><strong>Variables:</strong> integer instance counts per (unit, pool, configuration), and the served rate.</li>
+<li><strong>Constraints:</strong><ul>
+<li>each pool's machines (devices used ≤ count × devices per machine);</li>
+<li>each unit's capacity (rate ≤ the sum of instances × rate per instance);</li>
+<li>each link's capacity (rate × bytes per request ≤ bandwidth);</li>
+<li>availability limits.</li>
+</ul>
+</li>
+<li><strong>Objective:</strong> the highest rate, or the lowest cost at a target rate.</li>
+<li><strong>Variable count:</strong> machines of one SKU are interchangeable, so counts replace per-device binaries. The number of variables grows with configurations, not devices.</li>
+</ol>
+<p>Exactness holds over the enumerated configurations, and the outer model is solved to optimality. We say that in the output, as the search does today.</p>
+<p><strong>Deterministic, like placement (decision 0017).</strong> When several count choices give the same rate or cost, the outer solve takes:</p>
+<ol>
+<li>the fewest devices;</li>
+<li>then the lowest cost;</li>
+<li>then pool and unit order.</li>
+</ol>
+<p>It is solved lexicographically, as placement is, so the record is the same on every solver path.</p>
+<p>Before we claim this scales, we measure it on synthetic instances: up to hundreds of pools and several shared links. The published flow-graph planners we know of (Helix; HexGen-2) place individual devices or groups. Their reported search times grow quickly with cluster size and with the number of device types. Counting machines is meant to avoid that, but nobody has shown it yet.</p>
+<p><strong>The gate.</strong> Step 6 ships only when synthetic tests show all of the following:</p>
+<ul>
+<li>the same best layout as <code>HeteroSizer</code> on every shipped two-machine case;</li>
+<li>under 10 s for 10 pools, 5 units and 50 configurations per (unit, pool);</li>
+<li>identical records across solver paths.</li>
+</ul>
+<p>If the speed test fails, the fallback is to enumerate the best few pools per unit, and to say so in the output.</p>
+<p><strong>Gate results (22 Dec 2026).</strong> The speed test failed for an exact solve over every pool, so the fallback applies above 5 pools.</p>
+<ul>
+<li><strong>Exact over every pool is too slow at 10 pools.</strong> On synthetic graphs with 10 pools, 5 units and 50 configurations per (unit, pool), the highest rate took 8–48 s. The lowest cost at a target rate took 0.1–2.4 s at 20 requests/s, but 9–77 s at 50–99% of the fleet's capacity. It is a max-min integer allocation; the stages after the first (fewest devices, lowest cost, the tie-break) each re-prove optimality on a tight set.</li>
+<li><strong>Up to 5 pools the solve is exact:</strong> 0.9–3.8 s on three graphs, for the highest rate and for the lowest cost at 50% and 90% of capacity.</li>
+<li><strong>Above 5 pools, a limited solve:</strong></li>
+<li>The LP relaxation over every pool is solved like placement (decision 0017), so its vertex doesn't depend on the solver path.</li>
+<li>Its 5 most-used pools are solved exactly.</li>
+<li>The other pools keep the relaxation's machine counts, rounded down. Each pool's spare machines go back to the largest fractional parts, so no pool is overfilled.</li>
+<li>The record names the pools solved exactly (<code>pools_limited_to</code>).</li>
+<li>At 10 pools this took 0.01–3.9 s. It reached 95–97.5% of the exact highest rate, and cost 0–2.1% more than exact at 50% of capacity.</li>
+<li>Near capacity (90%) it can find no answer, even though one exists. The output says so, and an exact solve over every pool remains available.</li>
+<li><strong>Identical answers on every solver path:</strong> checked on four paths (presolve on/off, two seeds) for every case above.</li>
+<li>Getting there needed the hold on each earlier stage taken at its rounded integer value, not the solver's figure: a solution within the solver's tolerance of integral can report slightly less than any integral one reaches. Placement's canonical solve had the same latent issue and now uses the same rule; no placement result changes.</li>
+<li><strong>The same best layout as <code>HeteroSizer</code></strong> on all five shipped two-machine cases (H100 with SN40L; the same with a binding link, an FP8-to-BF16 KV conversion, and a re-blocking hand-off; H100 with A100): the same (prefill size, decode size) pair, rate, instances, devices and link-bound flag, through the Python binding (<code>lamport.graph</code>, <code>tests/python/test_graph.py</code>). The solve takes whole machines; the instances in use are the ones its rate needs, as <code>HeteroSizer.paired</code> counts them.</li>
+</ul>
+<p><strong>Pinned hand-offs (22 Dec 2026).</strong> A prefill instance's rate depends on the decode instance it hands off to: the KV crosses over <code>min(p, d)</code> devices, and the decode side may convert or re-block it. Traffic between pools can't say that, so a configuration can <strong>pin</strong> an edge's traffic to one configuration of the receiving unit (<code>to</code>).</p>
+<ul>
+<li>A pinned configuration, and every configuration traffic is pinned to, has a served rate of its own. Pinned traffic goes to its target over the link between their pools, and the target serves at least all that is pinned to it.</li>
+<li>Dominance pruning compares only configurations with the same pins, and keeps every target. Graphs without pins build the same model as before: the gates above give the same answers to the digit.</li>
+<li><code>HeteroSizer</code>'s pairs fit in one graph, a prefill configuration per (prefill size, decode size) pinned to that decode size. On the five cases its rate is <code>HeteroSizer</code>'s best, and it picks a pair that reaches it.</li>
+<li><strong>Speed.</strong> Pins multiply the near-equal choices, since every prefill machine can serve any decode configuration. On synthetic graphs with every prefill size on every pool pinned to every decode configuration (5 pools, 600-650 configurations, 20-25 targets), the exact lowest cost took up to 47 s. So a second limit applies, like the pool limit: above 6 targets, only those the LP relaxation serves most (then configuration order) are kept, and the configurations pinned to the others are left unused. The record names the targets kept (<code>targets_limited_to</code>).</li>
+<li>At 5 pools this took 0.1-2.2 s. Against the exact solve it reached the same highest rate on two graphs of three and 99.95% on the third, and cost 0-0.8% more at 50% and 90% of capacity.</li>
+<li>At 10 pools (2,250-2,450 configurations), with both limits, it took 0.1-2.8 s.</li>
+<li>Identical answers on the four solver paths in every case.</li>
+<li>Ranking the spare targets by the cheapest pair through them did no better, and was slower. Keeping 8 targets didn't help either: the exact optimum sometimes uses a target the relaxation leaves empty, for integrality.</li>
+</ul>
+<p><strong>Colocated units and the sender's bytes (22 Dec 2026).</strong> Two more inputs, so a graph file can describe what <code>pd</code> compares today.</p>
+<ul>
+<li>A configuration can run other units in the same instances (<code>colocated</code>). It serves whole requests (colocated prefill and decode, or both inside one machine), and the traffic between its units stays inside it. So a pool running on its own can join a mix: one pool serving whole requests while two others pair. Every edge touching one of its units must join two of them, and it neither pins nor is pinned to.</li>
+<li>A pin can carry its own bytes per request, in place of the edge's. The KV crosses in the prefill pool's format, so the bytes depend on the sender.</li>
+<li>Graphs without either build the same model: the gates above give the same answers.</li>
+</ul>
+<p><strong>Graph files (<code>pd --deployment-graph</code>).</strong> A <code>deployment-graph-v1</code> file is the solve's input in the user's terms. Paths in it are relative to the file.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deployment-graph-v1</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">pools</span><span class="p">:</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">h100</span><span class="p p-Indicator">,</span><span class="nt"> machine</span><span class="p">:</span><span class="w"> </span><span class="nv">../machines/h100x8-nvlink.yaml</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> prices</span><span class="p">:</span><span class="w"> </span><span class="nv">../prices/h100.yaml</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="nv">sn40l</span><span class="p p-Indicator">,</span><span class="nt"> machine</span><span class="p">:</span><span class="w"> </span><span class="nv">../machines/sn40l-8.yaml</span><span class="p p-Indicator">,</span><span class="nt"> count</span><span class="p">:</span><span class="w"> </span><span class="nv">2</span><span class="p p-Indicator">,</span><span class="nt"> serves</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">decode</span><span class="p p-Indicator">],</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">     formats</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">kv</span><span class="p">:</span><span class="w"> </span><span class="nv">bf16</span><span class="p p-Indicator">},</span><span class="nt"> calibration</span><span class="p">:</span><span class="w"> </span><span class="nv">public</span><span class="p p-Indicator">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nt">links</span><span class="p">:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">between</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">h100</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">sn40l</span><span class="p p-Indicator">],</span><span class="nt"> bytes_per_s</span><span class="p">:</span><span class="w"> </span><span class="nv">400GB/s</span><span class="p p-Indicator">,</span><span class="nt"> device_bytes_per_s</span><span class="p">:</span><span class="w"> </span><span class="nv">50GB/s</span><span class="p p-Indicator">,</span><span class="nt"> latency_us</span><span class="p">:</span><span class="w"> </span><span class="nv">10</span><span class="p p-Indicator">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="nt">     overhead_us</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> relayout</span><span class="p">:</span><span class="w"> </span><span class="nv">false</span><span class="p p-Indicator">,</span><span class="nt"> layerwise</span><span class="p">:</span><span class="w"> </span><span class="nv">false</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<ul>
+<li>A pool may run <code>prefill</code>, <code>decode</code>, <code>colocated</code> and <code>disaggregated</code> (prefill and decode inside one machine, <code>pd</code>'s layout on one machine); all four by default.</li>
+<li>A link joins two pools in both directions, each with <code>bytes_per_s</code>. <code>device_bytes_per_s</code> is each device's share during a hand-off, which crosses over <code>min(p, d)</code> devices. Both come from the user (decision 0015).</li>
+<li>Machines aren't shared between configurations, so prefill and decode on two machines of one pool need a link from the pool to itself (<code>between: [a, a]</code>).</li>
+<li>Each pool's machine is sized once (<code>Sizer</code>), and every pair of pools a link joins reuses those sizers (<code>HeteroSizer.from_sizers</code>).</li>
+<li>The plan searches behind the sizing (98% of its time) are independent and release the GIL, so they run on a thread pool, one per CPU by default (<code>GraphSizer(workers=...)</code>). The configurations are then read from the sizers' caches in order, so the answer doesn't depend on the worker count. On the three-pool example below, on 8 cores: 198 s in turn, 71 s with 4 workers, 51 s with 8, the same 119 configurations and solution each time.</li>
+<li>On a three-pool example (H100, A100 and SN40L, two machines each; Llama 3.1 8B, code workload), the solve took 0.06 s over 119 configurations, the same answer as the exact solve. Each pool ran best on its own there; restricting H100 and A100 to prefill and SN40L to decode, both GPU pools fed SN40L decode over their own links.</li>
+<li><strong>Records</strong> (<code>pd --deployment-graph --deployment FILE</code>): a <code>deployment-v2</code> record of kind <code>graph</code>. Its roles are any mix of colocated, prefill and decode, one per configuration chosen (prefill and decode inside one machine is two roles sharing its machines), each filling whole machines of its pool in configuration order. Each pool's <code>count</code> is the machines in use and <code>available</code> the file's count. Every prefill role needs a KV link to a decode role. Links over one graph link carry the same <code>fabric</code> and capacity: their traffic together fits it. The record is plan only, and <code>lamport export</code> refuses it until the exporters write more than one prefill and one decode role.</li>
+<li>A two-pool file gives <code>HeteroSizer</code>'s best paired rate on all five shipped cases. Splitting a pool into two identical pools, each with its own link, gives the same rate and devices while no link is full.</li>
+</ul>
+<p><strong><code>size_mix</code> and <code>HeteroSizer.run</code> (#309).</strong></p>
+<ul>
+<li><code>size_mix</code> (<code>pd --decode-machine --target-rps</code>) also solves the two machines as a graph at each rate (<code>disagg.mix_graph</code>): prefill per (prefill size, decode size) pinned, decode per size, and each machine's own best layouts as whole-request configurations. The result is the <code>mixed</code> option. It replaces the one-pair options (all paired at one pair of sizes, or one machine type alone) only when cheaper beyond rounding, so every answer they gave stays where it was optimal.</li>
+<li>Without a given capacity, the link is the machines' own lanes, as <code>size_mix</code> already assumed: a graph link's optional <code>lane_bytes_per_s</code> adds a row per end, so its traffic fits the rate per device times the devices of the machines that send over it (prefill pinned to the far pool) or receive from it. Machines serving whole requests add none.</li>
+<li>Unbounded counts are capped by what the cheapest one-pair option's cost could buy of each machine, so the solve never searches dearer fleets.</li>
+<li><strong>Measured</strong> on three shipped cases (H100 with SN40L, the FP8-to-BF16 hand-off, H100 with A100), at 5, 40, 150 and 400 req/s and three price settings: the same cost as the one-pair options in 31 of 36, and 5.6-20% cheaper in 5, all at 400 req/s, by splitting the fleet (for example two H100 machines colocated and one SN40L machine on its own, 6,800 against 7,200 for three H100 machines).</li>
+<li><code>HeteroSizer.run</code> (one machine of each type) keeps its enumeration. The solve gives the same rate there (checked on every shipped case), but it can't express <code>run</code>'s tie-break, the fewest devices <em>in use</em>: it counts whole machines. So routing <code>run</code> through it could only change ties, never improve the rate.</li>
+</ul>
+<p><strong>Robust pick (opt-in, <code>--robust-pick</code>; <a href="../../decisions/0022-robust-pick/">decision 0022</a>).</strong> The solve also runs at <code>target ÷ k</code> for five TPOT slow-down scenarios (held-out-model error on the public corpus, ×0.76 to ×1.61), then keeps the plan with the smallest worst-case shortfall: a plan meets scenario <code>k</code> when <code>k</code> is at most its headroom (<code>target ÷ its nominal TPOT</code>). On 484 held-out decisions it cut missed TPOT targets from 14% to 1% at no clear throughput cost. It was proposed to cut regret and doesn't, so missed targets are the only claim.</p>
+<p><strong>Certification stays as it is.</strong> The analytic model screens the candidates. The simulator and the P99 tail planner (<code>python/lamport/tail.py:396</code>) then certify the best ones, with links as queued resources once step 7 lands.</p>
+<h2 id="migration-seven-steps">Migration: seven steps<a class="headerlink" href="#migration-seven-steps" title="Permanent link">&para;</a></h2>
+<p>Each step merges and ships on its own. Every step keeps today's commands and records working, and each says how we test that.</p>
+<h3 id="1-pools-a-sku-and-a-count">1. Pools: a SKU and a count<a class="headerlink" href="#1-pools-a-sku-and-a-count" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li>Add <code>pools</code> to the deployment record: id, machine file and SHA-256, count, and an optional price file. A role names its pool, and its instances' first device becomes a pair (machine index, device).</li>
+<li><code>check_devices</code> checks against the pool's <code>count × device_count</code> rather than one machine per SHA.</li>
+<li>Sizing's copy arithmetic (<code>_copies</code>, <code>size_mix</code>) reads pool counts.</li>
+<li><strong>Touches.</strong> <code>deployment.rs</code> (<code>Role</code>, <code>check_devices</code> at <code>:409</code>, schema generation), <code>disagg.py:1254-1331</code>, <code>schemas/deployment-v1.json</code>.</li>
+<li><strong>Compatibility.</strong> A record without <code>pools</code> gets one implicit pool per machine SHA, with count 1. Old records validate unchanged.</li>
+<li><strong>Done when.</strong> A paired deployment can span 4 × H100 nodes and 2 × SN40L racks in one record, and the exporters still emit it.</li>
+</ul>
+<h3 id="2-links-with-identity-sharing-and-capacity">2. Links with identity, sharing and capacity<a class="headerlink" href="#2-links-with-identity-sharing-and-capacity" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li><code>Link</code> gets an <code>id</code>, an optional <code>shared</code> group and an optional <code>via</code>: the machine path or shared node it uses up.</li>
+<li>The analytic sizer adds the missing throughput cap: rate × KV bytes per request ≤ the link's bandwidth across the devices it joins. <code>transfer_s</code> keeps its delay.</li>
+<li>Endpoints stay <code>RoleName</code> until step 3.</li>
+<li><strong>Touches.</strong> <code>deployment.rs:107-132</code> and <code>validate_links</code> (<code>:349</code>), <code>HeteroSizer.paired</code> (<code>disagg.py:797-806</code>), <code>transfer_s</code> (<code>:249</code>), <code>docs/design/afd.md</code>.</li>
+<li><strong>Compatibility.</strong> Without <code>shared</code>, a link behaves as today, except for the new cap. The cap can only lower a rate, and only when the link really can't carry the KV. Golden P/D results change only in cases that were link-bound, and the PR lists those.</li>
+<li><strong>Done when.</strong> A paired layout reports when the link limits it, and a test sets a link too slow for the decode pool's KV intake.</li>
+</ul>
+<h3 id="3-open-roles-an-id-plus-a-kind">3. Open roles: an id plus a kind<a class="headerlink" href="#3-open-roles-an-id-plus-a-kind" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li>Replace the closed <code>RoleName</code> with a free <code>id</code> and a <code>kind</code>. The three kinds we have now are presets with today's rules.</li>
+<li>Validation becomes a table of rules per kind, for example: a <code>decode</code> needs an incoming <code>kv</code> edge, and a <code>drafter</code> must name a <code>decode</code> unit to serve.</li>
+<li>The single-model check (<code>deployment.rs:287-295</code>) applies only within kinds that must share a model.</li>
+<li><code>afd</code> emits a record with <code>attention</code> and <code>ffn</code> roles.</li>
+<li><strong>Touches.</strong> <code>deployment.rs:46-53</code>, <code>:269-310</code>; the Python layout dicts, which are already keyed by role string (<code>disagg.py:120-140</code>); the exporters (<code>python/lamport/orchestrators.py</code>). The exporters accept only the roles they can deploy, and refuse the others with a reason, as they now refuse instances wider than one node (<code>:130-136</code>).</li>
+<li><strong>Compatibility.</strong> Old records keep <code>name: prefill</code>, which reads as <code>{id: prefill, kind: prefill}</code>. The schema version goes to <code>deployment-v2</code> with a reader for v1.</li>
+<li><strong>Done when.</strong> An AFD result round-trips through the record, and the v1 golden records validate.</li>
+</ul>
+<h3 id="4-more-model-parts">4. More model parts<a class="headerlink" href="#4-more-model-parts" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong> <code>Inventory::part</code> (<code>crates/lamport-core/src/cost/inventory.rs:379</code>, <code>:743</code>) gains <code>Encoder</code> (the vision encoder alone) and <code>WithoutEncoder</code>, so an encoder can run on another pool. A draft model is already a separate inventory, attached by <code>with_draft()</code>. That makes it a unit of its own, not a part.</li>
+<li><strong>Touches.</strong> <code>inventory.rs</code>, <code>CostModel.part</code> in Python, <code>crates/lamport-core/tests/afd.rs</code>. The partition property must hold for the new parts too: every tensor in exactly one part, and stored bytes adding up.</li>
+<li><strong>Compatibility.</strong> This only adds parts; existing parts don't change.</li>
+<li><strong>Done when.</strong> A vision model's encoder and decoder can be planned on two machines and their bytes reconcile.</li>
+</ul>
+<h3 id="5-cost-and-availability-in-the-record">5. Cost and availability in the record<a class="headerlink" href="#5-cost-and-availability-in-the-record" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li>Pools carry their price file reference and an optional <code>available</code> count.</li>
+<li>Links can carry a price per GB or per hour.</li>
+<li>The record's prediction includes cost per hour and cost per million tokens when prices are given.</li>
+<li><strong>Touches.</strong> <code>sizing.py:466-488</code> (price loading and <code>machine_cost</code>), the deployment record and schema, and <code>--prices</code> and <code>--decode-prices</code> in <code>cli.py</code>, which become per-pool.</li>
+<li><strong>Compatibility.</strong> Without prices, nothing changes. Prices without availability behave as today.</li>
+<li><strong>Done when.</strong> <code>pd --target-rps</code> with two priced pools writes a record whose cost matches today's printed figure.</li>
+</ul>
+<h3 id="6-the-outer-solve">6. The outer solve<a class="headerlink" href="#6-the-outer-solve" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li>Add the count-based HiGHS model above in Rust (<code>crates/lamport-core/src/graph.rs</code>), with a binding. It takes pools, units, edges, links and each unit's enumerated configurations. Python's sizers produce those configurations until they are ported.</li>
+<li><code>HeteroSizer.run</code> (<code>disagg.py:833-837</code>) and the pool product in <code>size_mix</code> (<code>:1288-1300</code>) call it.</li>
+<li>Prefill sizing that depends on the decode size (<code>prefill_pool(p, d)</code>, <code>:317</code>) enters as one configuration per pair (prefill size, decode size). That keeps the outer model linear.</li>
+<li><strong>Touches.</strong> <code>lamport-core</code> (new <code>graph</code> module), <code>lamport-py</code> (binding), <code>disagg.py</code>, <code>residency.py</code> (mix sizing), <code>cli.py</code> (<code>pd</code>).</li>
+<li><strong>Compatibility.</strong> <code>HeteroSizer</code> stays as the regression oracle, and a test checks that both give the same best layout on every existing two-machine case. A test also runs synthetic graphs with 3–5 machine types and shared links, and records solve time.</li>
+<li><strong>Done when.</strong> <code>pd</code> accepts a graph file (<code>--deployment-graph</code>) with more than two pools, and the two-machine results are unchanged.</li>
+</ul>
+<h3 id="7-links-in-the-simulator">7. Links in the simulator<a class="headerlink" href="#7-links-in-the-simulator" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Change.</strong></li>
+<li>The simulator's instance kinds follow the unit kinds.</li>
+<li>Links become resources with a bandwidth and a queue. Each transfer holds the link for its bytes divided by bandwidth, and waits when the link is busy. This replaces the <code>transfer_s(prompt)</code> callback (<code>simulate.py:228-229</code>).</li>
+<li><code>HeteroTailPlanner</code> (<code>tail.py:396</code>) generalises to graphs.</li>
+<li><strong>Touches.</strong> <code>simulate.py</code>, <code>tail.py</code>, <code>disagg.paired_instances</code>.</li>
+<li><strong>Compatibility.</strong> A link with unlimited capacity reproduces today's delays exactly. A test pins that.</li>
+<li><strong>Done when.</strong> A P99 run shows a link becoming the bottleneck as load rises.</li>
+</ul>
+<p><strong>Built (#310, first part).</strong></p>
+<ul>
+<li><code>simulate.Link</code>: a link's bandwidth per device at each end, an optional shared fabric, and <code>wire(prompt)</code> for one hand-off (<code>simulate.Wire</code>: bytes, time off the wire, layer-wise credit and floor). A prefill instance with a link sends each finished prompt's KV as a flow; its rate is max-min fair over the sender's lanes, the receiver's lanes and the fabric, and is recomputed whenever a flow starts or ends. This is the same per-end lane count the solve's lane rows use (#309).</li>
+<li>The decode instance is chosen when the prompt finishes, so its lanes are known when the flow starts. A flow that runs alone takes <code>Sizer.transfer_s</code> exactly; a test pins it request by request.</li>
+<li><code>disagg.paired_instances</code> gives the paired layout's prefill instances a queued link by default (<code>queued=False</code> keeps the delay), so <code>pd --decode-machine --tail</code> and <code>--simulate</code> queue.</li>
+<li><strong>Finding.</strong> <code>HeteroSizer.paired</code>'s analytic rate doesn't bound the link. On llama-3.1-8b with azure-code-2023 (the lognormal workload shipped before 0.5.0), over 2 GB/s per device, the best 2×2 layout's analytic 65 req/s would put four times their bandwidth on the decode machine's lanes. The delay model never saw it; queued, P99 TTFT passes 3 s at a quarter of that rate. The P99 planner now certifies such layouts lower. The analytic screen should get the lane bound too.</li>
+<li><strong>Fixed (#317).</strong> Two causes. The analytic sizer counted every device's lanes but put instances on only some devices; a hand-off lands on its own instances' devices. And the simulator sent routing ties to the first idle prefill instance, so its lanes carried nearly all the KV. <code>HeteroSizer.instances_for</code> now adds instances until the link's M/G/1 queueing (sending lanes, receiving lanes, any given capacity) fits the mean TTFT target, lowering the rate only when whole machines can't; routing ties go to the instance given the fewest requests. Over 2 GB/s the analytic 64.5 req/s now certifies at P99 at 54–60 req/s, and the analytic mean TTFT is within 40% of the simulated one up to 95% lane use. The outer solve's lane rows still count whole machines' devices and don't queue; its configurations fill whole machines, so their lanes match, but its rate can sit above what the queue allows.</li>
+<li>
+<p><strong>In the outer solve (#319).</strong> The link's waits depend on how many instances share the load, which the count-based MILP chooses, so they enter through configurations at a load. For each pair of pools and decode size, <code>HeteroSizer.paired</code> at given machine counts fixes the load on each decode instance and over the link; the decode configuration is capped at it, and each prefill size is rated at it (<code>HeteroSizer.prefill_rate</code>: its pool's rate less the sending, receiving and capacity queues). A prefill configuration rated at a given link's load carries <code>link_load</code>, and the solve holds that link to it with one binary per link and load (<code>graph.rs</code>). The first loads are at every machine of both pools; each solve adds the loads at the machine counts it used and re-solves, up to <code>REFINE</code> times, until none is new. Two pools whose solution uses every machine are exact on the first solve: a two-pool graph equals <code>pd --decode-machine</code> on every shipped case, including 2 GB/s.
+<strong>Built (#310, second part).</strong></p>
+</li>
+<li>
+<p><code>GraphSizer.instances(solution)</code>: every instance a solution runs, each on its own pool's cost model. A prefill instance hands off to its configuration's decode instances (<code>Instance.targets</code>) over its pool pair's queued link; a graph link's <code>bytes_per_s</code> becomes a <code>simulate.Fabric</code> shared by every prefill configuration crossing it that way. Prefill and decode inside one machine hand off within that machine by delay (<code>Instance.transfer_s</code>), as <code>pd --simulate</code> does for one machine.</p>
+</li>
+<li>Routing picks the instance that would drain its outstanding work soonest at its rated speed (<code>Instance.speed</code>, its configuration's requests/s times the tokens its load counts), so colocated, prefill and decode instances of different machines compare fairly; equal speeds route by load as before. Ties go to the instance listed first, not to its memory address, so runs repeat exactly.</li>
+<li><code>tail.GraphTailPlanner</code> and <code>pd --deployment-graph --tail</code>: the solve's highest-rate deployment, certified at P99 as a single machine's layouts are. Re-solves without the answer's busiest link, its links, its prefill configurations, a pool or colocated instances are certified beside it, and the highest certified rate is picked (#322; <a href="../tail/#deployment-graphs">tail</a>). <code>--tail</code> with <code>--target-rps</code> or <code>--deployment</code> is refused.</li>
+<li><strong>Compatibility.</strong> A two-pool graph's solution and <code>paired_instances</code> give every request the same KV arrival and finish (test).</li>
+<li><strong>Evidence.</strong> H100 prefill and SN40L decode, one machine each (llama-3.1-8b, azure-code-2023 as shipped before 0.5.0, P99 TTFT 300 ms, TPOT 20 ms). Over a 400 GB/s link the solve's 170.9 req/s certifies at 160.2. Over 10 GB/s the solve's 40.8 req/s certifies at no rate: alone, a request's 1-device prefill plus its P99 hand-off of about 90 ms already reaches 0.22–0.31 s, so the solve's mean-target answer can't meet a 300 ms P99.</li>
+</ul>
+<h3 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Steps 1, 3 and 4 are independent.</li>
+<li>Step 2 is independent too, but its endpoints become role ids once step 3 lands.</li>
+<li>Step 5 needs step 1.</li>
+<li>Step 6 needs steps 1 and 2, and is simpler after step 3.</li>
+<li>Step 7 needs step 2.</li>
+</ul>
+<p>Proposed order: 1, 2, 3, 4, 5, 6, 7.</p>
+<h2 id="what-doesnt-change">What doesn't change<a class="headerlink" href="#what-doesnt-change" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The machine file (<code>machine-v1</code>).</li>
+<li>The plan IR (<code>plan-v1</code>).</li>
+<li>The cost model, the split search and the placement MILP.</li>
+<li>Calibration per machine.</li>
+<li>Decision 0015's rule that links depend on cabling. A link is given by the user or taken from a named fabric preset, always with its source, and never inferred from the machine files.</li>
+</ul>
+<h2 id="toward-a-runtime">Toward a runtime<a class="headerlink" href="#toward-a-runtime" title="Permanent link">&para;</a></h2>
+<p>The review chose to design toward a run-time controller: a multi-vendor counterpart to an SLA planner, which re-solves as load changes and drives the orchestrators that run the deployment. Nothing in steps 1–7 builds it, but they must not block it. So:</p>
+<ul>
+<li><strong>A record is a complete solve input.</strong> Its inputs (pools, units, edges, links, targets) are kept apart from the answer, so a controller can change the load or availability and solve again.</li>
+<li><strong>The outer solve is fast and deterministic</strong> (Rust, lexicographic). A controller can re-run it often, and a small change in load doesn't reshuffle the whole deployment for no reason.</li>
+<li><strong>The record keeps what a controller needs.</strong> That's each unit's rate per instance and its configurations, so it can scale a unit up or down a step without a full search.</li>
+<li><strong>A controller would drive Dynamo, llm-d and engines through their APIs.</strong> It doesn't replace them. Deciding to build one is a separate decision, after steps 1–3.</li>
+</ul>
+<p>This changes decision 0009's "applying a plan stays static" for the future, not for now.</p>
+<h2 id="not-in-scope">Not in scope<a class="headerlink" href="#not-in-scope" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Building the run-time controller (see above).</li>
+<li>Pipeline stages split across machine types. This is possible later as a unit kind, but it isn't needed for the steps above.</li>
+<li>Mixed SKUs inside one instance.</li>
+</ul>
+<h2 id="decisions-from-the-review-2026-12-21">Decisions from the review (2026-12-21)<a class="headerlink" href="#decisions-from-the-review-2026-12-21" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Scope.</strong> Steps 1–3 now. Step 6 waits for the gate. Steps 4, 5 and 7 follow.</li>
+<li><strong>Record version.</strong> <code>deployment-v2</code>, with a reader that converts v1 records for at least two minor releases. Changes after v2 are additive only, until a v3 with a written migration.</li>
+<li><strong>Link figures.</strong> Per link. They come from the user or a named fabric preset, always with the source.</li>
+<li><strong>Drafter.</strong> Colocated by default. Putting it on another pool is a what-if, costed as a decode step-time term.</li>
+<li><strong>The <code>afd</code> command.</strong> It emits a record with <code>attention</code> and <code>ffn</code> roles and keeps its own enumeration. <em>(This is the review's default; not separately confirmed.)</em></li>
+<li><strong>Outer solver.</strong> Rust, from the start.</li>
+<li><strong>Exporters.</strong> Dynamo and llm-d export only the roles they support, and refuse the others with a reason. <em>(This is the review's default; not separately confirmed.)</em></li>
+<li><strong>Commitments.</strong></li>
+<li>Determinism everywhere, the outer solve included.</li>
+<li>Honest confidence for each unit in the record and the report.</li>
+<li><strong>Runtime.</strong> Design toward one (above).</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../runtime-deployment/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Deployment and engines">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Deployment and engines
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../deployment-record/" class="md-footer__link md-footer__link--next" aria-label="Next: Deployment records">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Deployment records
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Lamport is Apache-2.0. Documentation built from the repository.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.indexes", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

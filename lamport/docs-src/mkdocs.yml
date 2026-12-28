@@ -78,6 +78,9 @@ nav:
   - Get started:
       - Install: get-started/install.md
       - Quickstart: get-started/quickstart.md
+      - "Tutorial: plan and launch": tutorials/plan-and-launch.md
+      - "Tutorial: prefill/decode sizing": tutorials/pd-sizing.md
+      - "Tutorial: HAL conformance": tutorials/hal-conformance.md
       - "Worked guide: Qwen3-30B-A3B on 2× H100": qwen3-2xh100-guide.md
   - Guides:
       - Public calibration: design/public-calibration.md
@@ -88,6 +91,8 @@ nav:
       - KV policy: design/kv-policy.md
       - Running on GPUs: design/gpu-backend.md
       - Deployment and engines: design/runtime-deployment.md
+      - Mixed-vendor deployment graphs: design/heterogeneous-graph.md
+      - Deployment records: design/deployment-record.md
       - For accelerator vendors: vendor-guide.md
       - Pilots: pilot.md
   - Hardware:
@@ -123,6 +128,13 @@ nav:
           - decisions/0013-pp-stage-engine-overhead.md
           - decisions/0014-model-side-analysis.md
           - decisions/0015-heterogeneous-deployments.md
+          - decisions/0017-canonical-placement.md
+          - decisions/0018-heterogeneous-graph.md
+          - decisions/0019-prefix-reuse-planning-input.md
+          - decisions/0020-prefix-cache-tiers.md
+          - decisions/0021-colocated-occupancy.md
+          - decisions/0022-robust-pick.md
+          - decisions/0023-pooled-calibration.md
   - Community:
       - Hackathon: community/hackathon.md
       - Leaderboard: hackathon/leaderboard.md

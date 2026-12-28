@@ -136,6 +136,8 @@ def pr(n):
 # ---------------------------------------------------------------------------------------- research
 # Newest first within each group. Dates are when the work was accepted on main.
 ANNOUNCEMENTS = [
+    {"title": "Lamport v0.5.0: mixed-vendor deployments", "date": "2026-12-28", "href": f"{GH}/releases/tag/v0.5.0",
+     "summary": "Deployment graphs across machine types with one exact solve, export to Dynamo and llm-d, prefix caching in sizing, pooled calibration for unmeasured GPUs, and work from about 50 contributor pull requests."},
     {"title": "The Lamport hackathon: nine challenges, ₹5,00,000 in prizes", "date": "2026-12-13",
      "href": "lamport/hackathon/", "summary": "Measure Lamport's plans on your own hardware, grow the calibration corpus, or design the cheapest chip that meets a latency target. Open until 10 January 2027."},
     {"title": "Lamport v0.4.0", "date": "2026-12-15", "href": f"{GH}/releases/tag/v0.4.0",
@@ -356,7 +358,7 @@ def fmt_date(d):
 
 def rows(items, rel, summaries=True):
     out = []
-    for it in items:
+    for it in sorted(items, key=lambda x: x["date"], reverse=True):
         href = it.get("href") or f"research/{it['slug']}/"
         href = href if href.startswith("http") else rel + href
         s = f'<span class="s">{it["summary"]}</span>' if summaries else ""
