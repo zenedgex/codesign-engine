@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="When every client doesn&#x27;t fit, offloading weights to host memory is the obvious answer. It is often the wrong one: a resident batch with a queue can serve several times more.">
+<meta property="og:title" content="Stay resident and queue, or offload weights? · ZenEdgeX">
+<meta property="og:description" content="When every client doesn&#x27;t fit, offloading weights to host memory is the obvious answer. It is often the wrong one: a resident batch with a queue can serve several times more.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/resident-or-offload/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/resident-or-offload/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Stay resident and queue, or offload weights? · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1cce2e2bb8">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Stay resident and queue, or offload weights?</h1>
+  <div class="byline"><span>28 Dec 2026</span><span>The Lamport team</span><span>Research</span></div>
+  <div class="prose">
+<p class="lead">When a model and its batch don't fit in GPU memory, an engine can move some weights to host memory and read them back each step. vLLM's <code>--cpu-offload-gb</code> does this. Until now, Lamport's plan did the same whenever it was the only way to admit every client. We changed that.</p>
+<h2>What went wrong</h2>
+<p>A contributor ran one of Lamport's offload plans on an RTX 4060 Laptop GPU (<a href="https://github.com/inferphysics/lamport/issues/355">#355</a>): Qwen3-0.6B, 28 clients at 2,048 tokens each. The plan offloaded 0.56 GiB of weights to admit all 28. It measured 465 ms per token, where Lamport had predicted 49.3 ms, and vLLM's resident default was ten times faster than the plan.</p>
+<p>Two things were wrong. Lamport priced offloaded weights as if they streamed over PCIe at the link's rate, while vLLM's offloader reads them from host memory inside its kernels at a fraction of that rate. And Lamport never asked whether admitting fewer clients at once would do better.</p>
+<h2>What we do now</h2>
+<p>When the best plan for every client offloads weights, <code>lamport plan</code> also finds the largest batch that fits with nothing offloaded. The remaining clients wait for a slot, which the engine already does at <code>--max-num-seqs</code>. It keeps whichever serves more: throughput, or goodput when there is a TPOT target. The plan prints both as <code>admission</code>, so the choice is visible.</p>
+<div class="tablewrap"><table><thead><tr><th>Case</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Qwen3-0.6B, 28 clients, RTX 4060 Laptop (#355)</td><td>offload 0.56 GiB, 568 tok/s</td><td>resident at 25 slots, 882 tok/s</td></tr><tr><td>Llama-3.1-8B, one H100, Mooncake conversation, 64 clients</td><td>offload 2.1 GB, 73 tok/s</td><td>resident at 35 slots, 1,593 tok/s</td></tr></tbody></table></div>
+<p>Both rows are Lamport's predictions. The measured fact is #355's: vLLM's resident default was ten times faster than the offload plan.</p>
+<h2>What is still open</h2>
+<p>Offload remains the right plan when a model can't fit at any batch. For that case Lamport needs an engine-specific read rate for offloaded weights, measured rather than taken from the link, and vLLM also ships a prefetch backend that streams whole layers ahead of use. That work is tracked in <a href="https://github.com/inferphysics/lamport/issues/375">#375</a>. Lamport doesn't yet predict the time to first token with the queue, because <code>plan</code> has no output length.</p>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://github.com/inferphysics/lamport/issues/376">Issue #376: stay resident and queue admissions</a></li><li><a href="https://github.com/inferphysics/lamport/pull/431">Pull request #431</a></li><li><a href="https://github.com/inferphysics/lamport/issues/355">Issue #355: the RTX 4060 Laptop measurements</a></li><li><a href="https://github.com/inferphysics/lamport/issues/375">Issue #375: an engine-specific offload rate</a></li></ul></div>
+  </div>
+  <nav class="pager" aria-label="More research"><a href="../../research/pooled-calibration/"><small>Older</small><b>Calibrating a GPU that has no public benchmarks</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

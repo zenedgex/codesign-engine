@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Prefill on one vendor, decode on another, and links that limit throughput. One exact outer solve sizes any number of machine pools; on our cases a mixed fleet was 5.6–20% cheaper in 5 of 12 price settings.">
+<meta property="og:title" content="Mixed-vendor deployments as graphs of units on pools · ZenEdgeX">
+<meta property="og:description" content="Prefill on one vendor, decode on another, and links that limit throughput. One exact outer solve sizes any number of machine pools; on our cases a mixed fleet was 5.6–20% cheaper in 5 of 12 price settings.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/deployment-graphs/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/deployment-graphs/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Mixed-vendor deployments as graphs of units on pools · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1cce2e2bb8">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Mixed-vendor deployments as graphs of units on pools</h1>
+  <div class="byline"><span>21 Dec 2026</span><span>The Lamport team</span><span>Research</span></div>
+  <div class="prose">
+<p class="lead">Serving one model across chips from different vendors is in production: since December 2026, Gimlet Labs has run prefill on NVIDIA GB300 NVL72 and decode on Cerebras CS-3 as one service. A planner has to answer, before anyone buys, which machines to pair and for which role, how many of each, where weights and KV live on each, and whether pairing beats running each machine on its own.</p>
+<h2>The representation</h2>
+<p>A deployment is a graph. <strong>Pools</strong> are a machine file and a count, optionally priced. <strong>Units</strong> hold a model or part of one: prefill, decode, colocated, encoder. <strong>Edges</strong> carry what crosses between units, and <strong>links</strong> between pools have an identity and a capacity. A link limits throughput as well as adding delay, and its bandwidth always comes from the user or a named fabric preset, never inferred from the machine files.</p>
+<h2>The solve</h2>
+<p>Lamport's exact per-unit search and placement stay as they are. A new outer model in Rust chooses integer instance counts per unit, pool and configuration under pool, unit and link constraints. It is exact over the enumerated configurations, and it shipped only after a gate: the same answers as the two-machine sizer, under 10 s for 10 pools, 5 units and 50 configurations, and identical records across solver paths.</p>
+<p>Solving two machine types as a graph lets the fleet split: some machines colocated, others paired. On the shipped cases that was 5.6–20% cheaper at 400 requests/s in 5 of 12 price settings, and the same elsewhere.</p>
+<h2>What comes out</h2>
+<p>A <code>deployment-v2</code> record with every role's machine, split and placement, launch settings per machine, P99 certification by replicated simulation with each instance on its own pool's cost model, and export to NVIDIA Dynamo and llm-d. A mixed layout is always judged against each machine running its own best layout on the same devices.</p>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0015-heterogeneous-deployments.md">Decision 0015: a deployment can span vendors</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0018-heterogeneous-graph.md">Decision 0018: deployments are graphs</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/design/heterogeneous-graph.md">Design: heterogeneous deployments as a graph</a></li><li><a href="https://www.cerebras.ai/blog/gimlet-labs-deploys-ultrafast-inference-cluster-powered-by-nvidia-and-cerebras-into-production">Cerebras, 16 December 2026</a></li></ul></div>
+  </div>
+  <nav class="pager" aria-label="More research"><a href="../../research/first-h100-measurements/"><small>Older</small><b>First measurements on H100: what held up and what didn't</b></a><a class="next" href="../../research/canonical-placement/"><small>Newer</small><b>Canonical placement: the same plan on every solver path</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

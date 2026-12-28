@@ -14,14 +14,6 @@ SITE = Path(__file__).resolve().parent.parent
 
 PROJECTS = [
     {
-        "id": "perch", "name": "Perch", "icon": "server",
-        "area": "LLM serving", "status": "Evaluation release",
-        "blurb": "Runs beneath unmodified vLLM and lets each GPU serve many models while holding first-token and per-token deadlines. Measured 10 models per GPU, no answers lost.",
-        "contact": ("perch/#contact", "Send a request log, get a capacity report"),
-        "hint": "The models you serve, your GPUs, and your first-token and per-token targets",
-        "pages": [("perch/", "Overview", "server")],
-    },
-    {
         "id": "lamport", "name": "Lamport", "icon": "route",
         "area": "LLM deployment planning", "status": "Open source · hackathon open",
         "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist. Hackathon to 10 January 2027, ₹5,00,000 in prizes.",
@@ -30,6 +22,14 @@ PROJECTS = [
         "pages": [("lamport/", "Overview", "route"), ("lamport/hackathon/", "Hackathon", "trophy")],
         # Built by lamport/docs-src/build.py (MkDocs), so its chrome is not rewritten here.
         "links": [("lamport/docs/", "Docs", "book")],
+    },
+    {
+        "id": "perch", "name": "Perch", "icon": "server",
+        "area": "LLM serving", "status": "Evaluation release",
+        "blurb": "Runs beneath unmodified vLLM and lets each GPU serve many models while holding first-token and per-token deadlines. Measured 10 models per GPU, no answers lost.",
+        "contact": ("perch/#contact", "Send a request log, get a capacity report"),
+        "hint": "The models you serve, your GPUs, and your first-token and per-token targets",
+        "pages": [("perch/", "Overview", "server")],
     },
     {
         "id": "proprio", "name": "Proprio", "icon": "bot",
@@ -58,7 +58,9 @@ PROJECTS = [
     },
 ]
 EMAIL = "hello@zenedgex.in"
-TABS = [("", "Home"), ("projects/", "Projects"), ("contact/", "Contact")]
+TABS = [("lamport/", "Lamport"), ("research/", "Research"), ("labs/", "Labs"), ("contact/", "Contact")]
+# Lamport is the main project; the others are listed under Labs (labs/, built by tools/build_site.py).
+MAIN = "lamport"
 
 ICONS = {
     "home": '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
@@ -97,13 +99,14 @@ def logo(gid):
 
 
 # Every page, in reading order: (path, title for the pager and search, tab it belongs to)
-ORDER = [("projects/", "Projects", "projects/")]
+ORDER = []
 for p in PROJECTS:
+    tab = "lamport/" if p["id"] == MAIN else "labs/"
     for path, label, _ in p["pages"]:
-        ORDER.append((path, p["name"] if label == "Overview" else f'{p["name"]} · {label}', "projects/"))
+        ORDER.append((path, p["name"] if label == "Overview" else f'{p["name"]} · {label}', tab))
 ORDER.append(("contact/", "Contact", "contact/"))
 TITLE = {path: title for path, title, _ in ORDER} | {"": "Home"}
-TAB_OF = {path: tab for path, _, tab in ORDER} | {"": ""}
+TAB_OF = {path: tab for path, _, tab in ORDER} | {"": "", "contact/": "contact/"}
 
 
 def href(rel, path):
@@ -131,8 +134,10 @@ def side(rel, here):
     def link(path, label, icon, page):
         cur = ' aria-current="page"' if path == here else ""
         return f'    <a class="zx-nav__link" href="{href(rel, path)}" data-zx-page="{page}"{cur}>{svg(icon)}<span>{label}</span></a>'
-    rows = [link("", "Home", "home", "Home"), link("projects/", "All projects", "grid", "Projects")]
+    rows = [link("", "Home", "home", "Home"), link("research/", "Research", "book", "Research")]
     for p in PROJECTS:
+        if p["id"] != MAIN and p is PROJECTS[1]:
+            rows += ['    <p class="zx-nav__group">Labs</p>', link("labs/", "All labs projects", "grid", "Labs")]
         rows.append(f'    <p class="zx-nav__group">{p["name"]}</p>')
         rows += [link(path, label, icon, TITLE[path]) for path, label, icon in p["pages"]]
         rows += [link(path, label, icon, f'{p["name"]} · {label}') for path, label, icon in p.get("links", [])]
@@ -156,8 +161,8 @@ def pager(rel, here):
 
 
 def footnav(rel):
-    return (f'<nav aria-label="Footer"><a href="{href(rel, "projects/")}">Projects</a>'
-            f'<a href="{href(rel, "contact/")}">Contact</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>')
+    return (f'<nav aria-label="Footer"><a href="{href(rel, "lamport/")}">Lamport</a><a href="{href(rel, "research/")}">Research</a>'
+            f'<a href="{href(rel, "labs/")}">Labs</a><a href="{href(rel, "contact/")}">Contact</a><a href="mailto:{EMAIL}">{EMAIL}</a></nav>')
 
 
 def project_cards(rel):
@@ -197,11 +202,15 @@ def fill(s, name, body):
 
 
 def main():
-    for path in [""] + [p for p, _, _ in ORDER]:
+    # The home, research and labs pages are built by tools/build_site.py and carry no zx markers.
+    for path in [p for p, _, _ in ORDER]:
         f = SITE / path / "index.html"
-        s = f.read_text()
+        s = f.read_text(encoding="utf-8")
+        head = re.search(r"<!--zx:header-->.*?<!--/zx:header-->", s, re.S)
+        if not head:
+            continue
         rel = "../" * path.count("/")
-        progress = 'id="progress"' in re.search(r"<!--zx:header-->.*?<!--/zx:header-->", s, re.S).group(0)
+        progress = 'id="progress"' in head.group(0)
         s = fill(s, "header", header(rel, path, progress))
         s = fill(s, "side", side(rel, path))
         if path:
@@ -210,7 +219,7 @@ def main():
         s = fill(s, "projects", project_cards(rel))
         s = fill(s, "contacts", contact_cards(rel))
         s = fill(s, "projopts", project_options())
-        f.write_text(s)
+        f.write_text(s, encoding="utf-8", newline="\n")
         print("built", f.relative_to(SITE))
 
 

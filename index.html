@@ -2,77 +2,140 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="ZenEdgeX builds tools and IP that make AI faster, leaner and verifiable, from the chip to the data center and the robot.">
-<meta property="og:title" content="ZenEdgeX: Faster AI, by design.">
-<meta property="og:description" content="ZenEdgeX builds tools and IP that make AI faster, leaner and verifiable, from the chip to the data center and the robot.">
+<meta name="description" content="Lamport, from ZenEdgeX, is an open-source planner for LLM inference on GPUs and accelerators: the split, where every byte lives, how many machines, and the launch command.">
+<meta property="og:title" content="ZenEdgeX: Lamport, the LLM inference planner">
+<meta property="og:description" content="Lamport, from ZenEdgeX, is an open-source planner for LLM inference on GPUs and accelerators: the split, where every byte lives, how many machines, and the launch command.">
 <meta property="og:image" content="https://zenedgex.in/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#090b0a">
+<link rel="canonical" href="https://zenedgex.in/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>ZenEdgeX: Faster AI, by design.</title>
+<title>ZenEdgeX: Lamport, the LLM inference planner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/zx.css">
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css?v=1cce2e2bb8">
 </head>
-<body class="zx-home">
-<!--zx:header-->
-<header class="zx-header">
-  <div class="zx-header__row">
-    <button class="zx-icon-btn zx-menu" type="button" aria-label="Open navigation" aria-controls="zx-side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="zx-logo" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#mkg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
-    <div class="zx-header__end">
-      <button class="zx-search-btn" type="button" data-zx-search aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
-      <a class="zx-pill" href="contact/">Contact us</a>
-    </div>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="lamport/">Lamport</a><a href="research/">Research</a><a href="lamport/hackathon/">Hackathon</a><a href="lamport/docs/">Docs</a><a href="labs/">Labs</a><a href="contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
-<nav class="zx-tabs" aria-label="Main"><div class="zx-tabs__in"><a href="./" aria-current="page">Home</a><a href="projects/">Projects</a><a href="contact/">Contact</a></div></nav>
-<!--/zx:header-->
-<!--zx:side-->
-<aside class="zx-side" id="zx-side" aria-label="Site">
-  <div class="zx-side__head"><a class="zx-logo" href="./"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg-side" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#mkg-side)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a></div>
-  <nav class="zx-nav" aria-label="Pages">
-    <a class="zx-nav__link" href="./" data-zx-page="Home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home</span></a>
-    <a class="zx-nav__link" href="projects/" data-zx-page="Projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>All projects</span></a>
-    <p class="zx-nav__group">Perch</p>
-    <a class="zx-nav__link" href="perch/" data-zx-page="Perch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg><span>Overview</span></a>
-    <p class="zx-nav__group">Lamport</p>
-    <a class="zx-nav__link" href="lamport/" data-zx-page="Lamport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/></svg><span>Overview</span></a>
-    <a class="zx-nav__link" href="lamport/hackathon/" data-zx-page="Lamport · Hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span>Hackathon</span></a>
-    <a class="zx-nav__link" href="lamport/docs/" data-zx-page="Lamport · Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Docs</span></a>
-    <p class="zx-nav__group">Proprio</p>
-    <a class="zx-nav__link" href="proprio/" data-zx-page="Proprio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></svg><span>Overview</span></a>
-    <p class="zx-nav__group">Atelier Studio</p>
-    <a class="zx-nav__link" href="engine/" data-zx-page="Atelier Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg><span>Overview</span></a>
-    <a class="zx-nav__link" href="technology/" data-zx-page="Atelier Studio · Technology"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Technology</span></a>
-    <a class="zx-nav__link" href="benchmarks/" data-zx-page="Atelier Studio · Benchmarks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17V9"/></svg><span>Benchmarks</span></a>
-    <a class="zx-nav__link" href="demo/" data-zx-page="Atelier Studio · Live demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>Live demo</span></a>
-    <p class="zx-nav__group">Sutra NPU IP</p>
-    <a class="zx-nav__link" href="ip/" data-zx-page="Sutra NPU IP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg><span>Overview</span></a>
-    <p class="zx-nav__group">Company</p>
-    <a class="zx-nav__link" href="contact/" data-zx-page="Contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-5A8 8 0 1 1 21 12z"/></svg><span>Contact</span></a>
-    <a class="zx-nav__link" href="mailto:hello@zenedgex.in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>hello@zenedgex.in</span><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
-  </nav>
-</aside>
-<!--/zx:side-->
-<div class="zx-scrim"></div>
-
-<main class="zx-hero" id="top">
+<main id="main">
+<section class="hero">
   <canvas id="zx-attractor" data-system="mark" aria-hidden="true"></canvas>
-  <div class="zx-hero__shade" aria-hidden="true"></div>
-  <div class="zx-hero__teaser"><div>
-    <h1>Faster AI, by design.</h1>
-    <div class="zx-hero__cta"><a class="zx-btn zx-btn--primary" href="projects/">Explore projects</a><a class="zx-btn" href="contact/">Contact us</a></div>
-  </div></div>
-</main>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="wrap hero__in">
+    <span class="eyebrow">Lamport · open source, Apache-2.0</span>
+    <h1 class="display">Plan LLM inference before you buy the hardware.</h1>
+    <p class="lede">Lamport decides which machine runs what, where every weight and KV byte lives, and how many machines you need. It writes the vLLM or SGLang command, and tells you how far to trust its own numbers.</p>
+    <div class="hero__cta">
+      <a class="btn btn--primary" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Get Lamport</a>
+      <a class="btn" href="research/">Read the research <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="hero__meta"><span><b>Rust</b> core, Python CLI</span><span>GPUs and accelerators</span><span>Exports to <b>Dynamo</b> and <b>llm-d</b></span></div>
+  </div>
+</section>
 
-<script src="assets/zx.js" defer></script>
+<section class="section section--flush"><div class="wrap">
+  <p class="statement rv">Most inference fleets are sized by rule of thumb: tensor-parallel over every GPU, weights wherever they fit, one machine type. <span>Lamport replaces the rule with a search that provably keeps the best split, an exact placement of every byte, and a fleet solve across vendors, and then checks itself against published and measured runs.</span></p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section__head"><span class="eyebrow">What it decides</span><div><h2 class="h2">Four decisions, one deterministic solve.</h2></div></div>
+  <div class="grid grid--4 rv">
+    <div class="cell"><span class="cell__num">01 · Split</span><h3 class="h3">How each machine runs the model</h3><p>Tensor, pipeline, data and expert parallelism, searched with proven lower bounds. The result equals full enumeration.</p><span class="cell__foot">lamport plan</span></div>
+    <div class="cell"><span class="cell__num">02 · Placement</span><h3 class="h3">Where every byte lives</h3><p>Weights, experts and KV across HBM, SRAM, host memory and DDR, placed by an exact MILP. Canonical, so the same inputs give the same plan.</p><span class="cell__foot">exact MILP, HiGHS</span></div>
+    <div class="cell"><span class="cell__num">03 · Fleet</span><h3 class="h3">How many of which machines</h3><p>Prefill on one vendor, decode on another, links that limit throughput, prefix caches and queues. The cheapest mix at your prices and targets.</p><span class="cell__foot">lamport pd --deployment-graph</span></div>
+    <div class="cell"><span class="cell__num">04 · Silicon</span><h3 class="h3">The chip that doesn't exist yet</h3><p>Sweep SRAM, bandwidth, die and stack counts on a hypothetical accelerator and find the cheapest design that meets a latency target.</p><span class="cell__foot">silicon cost model</span></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section__head"><span class="eyebrow">Evidence</span><div><h2 class="h2">Every number is labelled predicted or measured.</h2><p class="lede">Including what didn't work. These come from held-out tests, where the calibration never saw the run it predicts, and from our own hardware.</p></div></div>
+  <div class="grid grid--4 rv">
+    <div class="stat"><span class="stat__v">5–15<small>%</small></span><span class="stat__k">Median decode error, held out</span><p class="stat__d">vLLM TPOT on five of six calibrated GPUs, against 39–60% uncalibrated. 29% on MI325X.</p></div>
+    <div class="stat"><span class="stat__v">98.6<small>%</small></span><span class="stat__k">Plans ordered correctly</span><p class="stat__d">When two are predicted more than 10% apart. Closer than that, Lamport reports a tie.</p></div>
+    <div class="stat"><span class="stat__v">1.70<small>×</small></span><span class="stat__k">Measured on 4× H100</span><p class="stat__d">Gemma-3-1B per token against vLLM's default. On Llama-3.1-8B the default was already best, and Lamport kept it.</p></div>
+    <div class="stat"><span class="stat__v">14→1<small>%</small></span><span class="stat__k">Missed latency targets</span><p class="stat__d">The robust pick on 484 held-out decisions, against the plan predicted best.</p></div>
+  </div>
+  <p class="note">Sources: the <a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md">accuracy statement</a>, <a href="research/first-h100-measurements/">first H100 measurements</a> and <a href="research/robust-pick/">the robust pick</a>.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section__head"><span class="eyebrow">How it works</span><div><h2 class="h2">From a config file to a launch command you can check.</h2></div></div>
+  <ol class="flow rv" style="padding:0;margin:0">
+    <li><h3>Describe</h3><p>A Hugging Face config, machine files with sourced figures, and a workload or trace.</p></li>
+    <li><h3>Calibrate</h3><p>Fit to published runs, your own measurements, or pooled from similar machines.</p></li>
+    <li><h3>Search</h3><p>Exact split search and MILP placement per machine, then the outer fleet solve.</p></li>
+    <li><h3>Certify</h3><p>P99 targets by replicated simulation, every instance on its own machine's model.</p></li>
+    <li><h3>Launch</h3><p>vLLM or SGLang flags, a deployment record, and exports to Dynamo or llm-d.</p></li>
+  </ol>
+  <div class="term rv"><div class="term__bar"><i></i><i></i><i></i></div><pre><span class="p">$</span> lamport plan --model models/qwen3-30b-a3b --machine machines/h100x8-nvlink.yaml \
+    --workload workloads/azure-conv-2023.yaml --tpot-target-ms 20 --engine vllm
+split: tp=4 dp=2 pp=1 ep=True groups=1
+predicted: 4.201 ms/token, 15233 tok/s, 1.01x its split's lower bound (uncalibrated model)
+stage 0 time: memory 65%, sync 9%, overhead 6%, head 1%, host 20%
+vllm (realisable; verified against vLLM v0.34.0 (62d4bc3c)), 1 x 8 devices:
+  vllm serve models/qwen3-30b-a3b --tensor-parallel-size 4 --data-parallel-size 2 --enable-expert-parallel ...
+
+<span class="c"># any number of machine pools and links: the outer solve places prefill, decode and whole requests</span>
+<span class="p">$</span> lamport pd --deployment-graph graphs/h100-a100-sn40l.yaml --model models/llama-3.1-8b \
+    --workload workloads/azure-code-2023.yaml --ttft-target-ms 300 --tpot-target-ms 20</pre></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section__head"><span class="eyebrow">Research</span><div><h2 class="h2">What we tried, and what we measured.</h2></div></div>
+  <div class="rv offset"><ul class="rlist"><li><a href="research/resident-or-offload/"><span class="t">Stay resident and queue, or offload weights?</span><span class="d">28 Dec 2026</span><span class="s">When every client doesn't fit, offloading weights to host memory is the obvious answer. It is often the wrong one: a resident batch with a queue can serve several times more.</span></a></li><li><a href="research/pooled-calibration/"><span class="t">Calibrating a GPU that has no public benchmarks</span><span class="d">27 Dec 2026</span><span class="s">Uncalibrated, Lamport predicts decode 40–58% too fast. Pooling other machines' calibrations brings a held-out GPU to 8–25%. Two of our three gates failed, and we ship it as opt-in.</span></a></li><li><a href="research/robust-pick/"><span class="t">A robust pick: fewer missed latency targets on unmeasured models</span><span class="d">26 Dec 2026</span><span class="s">On a model no calibration has seen, the plan predicted best often misses its TPOT target. Choosing the plan with the smallest worst-case shortfall cut misses from 14% to 1%.</span></a></li><li><a href="research/colocated-occupancy/"><span class="t">Pricing colocated serving at the batch it actually runs</span><span class="d">25 Dec 2026</span><span class="s">An analytic check that ran every slot full was wrong both ways: 0.76× of the planned rate at small batches, 28% pessimistic at large ones. Little's law and an M/G/c slot queue fixed most of it.</span></a></li><li><a href="research/prefix-cache-planning/"><span class="t">Prefix caches as a planning input, and a cache tier that didn't pay</span><span class="d">24 Dec 2026</span><span class="s">On agent traffic much of each prompt is never prefilled. We plan the cache from the plan's own free KV, extend it into host memory (+26% on 8× H100), and killed a decode-side session tier on our own criteria.</span></a></li></ul><p class="note"><a href="research/">All research →</a></p></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="banner rv">
+    <div><span class="eyebrow">Hackathon · until 10 January 2027</span>
+      <h2 class="h2" style="margin-top:18px">Prove Lamport wrong on your hardware.</h2>
+      <p>Nine scored challenges: measure plans against engine defaults, grow the calibration corpus, speed up the planner, or design the cheapest chip that meets a latency target.</p></div>
+    <div class="banner__end"><span class="banner__big">₹5,00,000</span><a class="btn btn--primary" href="lamport/hackathon/">Join the hackathon <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="section__head"><span class="eyebrow">Labs</span><div><h2 class="h2">Also from ZenEdgeX.</h2><p class="lede">Earlier and exploratory work: serving many models per GPU, verified robot inference, accelerator design and edge NPU IP.</p><p style="margin-top:24px"><a class="btn" href="labs/">Visit Labs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div></div>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="lamport/">Overview</a></li><li><a href="lamport/docs/">Documentation</a></li>
+        <li><a href="lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="research/">Research</a></li><li><a href="labs/">Labs</a></li>
+        <li><a href="contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="assets/site.js?v=ae263f2bcc" defer></script>
 <script src="assets/hero.js" defer></script>
 </body>
 </html>

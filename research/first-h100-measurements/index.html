@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="42 vLLM runs on 1× and 4× H100. Rankings held, two planner errors surfaced, and on NVLink the only measured win over vLLM&#x27;s default came from replicas: 1.70× on Gemma-3-1B.">
+<meta property="og:title" content="First measurements on H100: what held up and what didn&#x27;t · ZenEdgeX">
+<meta property="og:description" content="42 vLLM runs on 1× and 4× H100. Rankings held, two planner errors surfaced, and on NVLink the only measured win over vLLM&#x27;s default came from replicas: 1.70× on Gemma-3-1B.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/first-h100-measurements/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/first-h100-measurements/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>First measurements on H100: what held up and what didn&#x27;t · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1cce2e2bb8">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>First measurements on H100: what held up and what didn't</h1>
+  <div class="byline"><span>13 Dec 2026</span><span>The Lamport team</span><span>Research</span></div>
+  <div class="prose">
+<p class="lead">On 13 December 2026 we ran 42 vLLM runs on 1× and 4× H100 80GB SXM with vLLM 0.32.0, and replayed every request through Lamport's serving simulator. Every run, with its exact flags and results, is in the repository.</p>
+<h2>Run order matters</h2>
+<p>On the 1-GPU box, the arm that ran first was faster in all three pairs, by 3–7% in TPOT, whichever arm it was. Every comparison therefore ran in both orders, and only differences larger than the order effect count.</p>
+<h2>Tensor-parallel size</h2>
+<div class="tablewrap"><table><thead><tr><th>Llama-3.1-8B, 4× H100</th><th class="n">TP1</th><th class="n">TP2</th><th class="n">TP4</th></tr></thead><tbody><tr><td>Measured mean TPOT</td><td class="n">19.1 ms</td><td class="n">11.9 ms</td><td class="n">8.3–8.5 ms</td></tr><tr><td>Predicted, steady decode</td><td class="n">11.35 ms</td><td class="n">8.20 ms</td><td class="n">5.94 ms</td></tr><tr><td>Predicted, serving simulator</td><td class="n">18.0 ms</td><td class="n">12.0 ms</td><td class="n">9.07 ms</td></tr></tbody></table></div>
+<p>The order is right, and the TP2/TP4 ratio is within 2%. The steady-decode figure leaves out the prompts vLLM prefills inside the same steps, so it reads 30–40% low against this traffic. The serving simulator on the same requests is within −6% to +8% for all four Llama-3.1-8B configurations.</p>
+<h2>Replicas against tensor parallelism</h2>
+<div class="tablewrap"><table><thead><tr><th>4× H100, 64 clients</th><th>TP4 (vLLM default)</th><th>DP4 (4 replicas)</th></tr></thead><tbody><tr><td>Gemma-3-1B</td><td>5.11–5.19 ms, 8,700 tok/s</td><td><b>3.02–3.03 ms, 12,900 tok/s</b></td></tr><tr><td>Llama-3.1-8B</td><td><b>8.30–8.35 ms, 5,525 tok/s</b></td><td>9.54–9.58 ms, 4,155 tok/s</td></tr></tbody></table></div>
+<p>The cost model chose the winner in both cases, but the split search didn't consider replicas for dense models, so Lamport had recommended PP4 for Gemma-3-1B. We fixed the search: Lamport now plans DP4 there, <strong>1.70× faster per token than vLLM's default</strong>, and keeps TP4 for Llama-3.1-8B. A second error, the engine's step overhead per pipeline stage, was fixed the same week.</p>
+<div class="callout"><b>The honest summary.</b> On NVLink GPUs, no plan has yet beaten vLLM's default except by choosing replicas. The predicted gains for PCIe GPUs, larger machines and MoE models are not measured yet, and the 1B model's TPOT is 18–41% optimistic.</div>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md#measured-on-hardware">Accuracy statement: measured on hardware</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/experiments/hardware/2026-12-13-h100.json">experiments/hardware/2026-12-13-h100.json</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0012-dense-replicas-in-search.md">Decision 0012: dense replicas in the search</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0013-pp-stage-engine-overhead.md">Decision 0013: engine overhead per pipeline stage</a></li></ul></div>
+  </div>
+  <nav class="pager" aria-label="More research"><a href="../../research/public-calibration/"><small>Older</small><b>Calibrating against published benchmarks, and reporting ties</b></a><a class="next" href="../../research/deployment-graphs/"><small>Newer</small><b>Mixed-vendor deployments as graphs of units on pools</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

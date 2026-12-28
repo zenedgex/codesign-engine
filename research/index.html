@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Research from the Lamport project: calibration, placement, sizing and mixed-vendor deployments, with the data and code behind every figure.">
+<meta property="og:title" content="Research · ZenEdgeX">
+<meta property="og:description" content="Research from the Lamport project: calibration, placement, sizing and mixed-vendor deployments, with the data and code behind every figure.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>Research · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../assets/site.css?v=1cce2e2bb8">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../lamport/">Lamport</a><a href="../research/" aria-current="page">Research</a><a href="../lamport/hackathon/">Hackathon</a><a href="../lamport/docs/">Docs</a><a href="../labs/">Labs</a><a href="../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<section class="phead"><div class="wrap" style="max-width:1020px">
+  <span class="eyebrow">Research</span>
+  <h1>Research</h1>
+  <p class="lede">What we learn building Lamport: what we tried, what we measured, and what didn't work. Every figure links to the decision record, data and code behind it.</p>
+</div></section>
+<section><div class="wrap" style="max-width:1020px">
+  <div class="rgroup"><h2 class="rgroup__t">Research</h2><ul class="rlist"><li><a href="../research/resident-or-offload/"><span class="t">Stay resident and queue, or offload weights?</span><span class="d">28 Dec 2026</span><span class="s">When every client doesn't fit, offloading weights to host memory is the obvious answer. It is often the wrong one: a resident batch with a queue can serve several times more.</span></a></li><li><a href="../research/pooled-calibration/"><span class="t">Calibrating a GPU that has no public benchmarks</span><span class="d">27 Dec 2026</span><span class="s">Uncalibrated, Lamport predicts decode 40–58% too fast. Pooling other machines' calibrations brings a held-out GPU to 8–25%. Two of our three gates failed, and we ship it as opt-in.</span></a></li><li><a href="../research/robust-pick/"><span class="t">A robust pick: fewer missed latency targets on unmeasured models</span><span class="d">26 Dec 2026</span><span class="s">On a model no calibration has seen, the plan predicted best often misses its TPOT target. Choosing the plan with the smallest worst-case shortfall cut misses from 14% to 1%.</span></a></li><li><a href="../research/colocated-occupancy/"><span class="t">Pricing colocated serving at the batch it actually runs</span><span class="d">25 Dec 2026</span><span class="s">An analytic check that ran every slot full was wrong both ways: 0.76× of the planned rate at small batches, 28% pessimistic at large ones. Little's law and an M/G/c slot queue fixed most of it.</span></a></li><li><a href="../research/prefix-cache-planning/"><span class="t">Prefix caches as a planning input, and a cache tier that didn't pay</span><span class="d">24 Dec 2026</span><span class="s">On agent traffic much of each prompt is never prefilled. We plan the cache from the plan's own free KV, extend it into host memory (+26% on 8× H100), and killed a decode-side session tier on our own criteria.</span></a></li><li><a href="../research/canonical-placement/"><span class="t">Canonical placement: the same plan on every solver path</span><span class="d">23 Dec 2026</span><span class="s">Many placements tie on predicted time, and which one the MILP solver returned depended on its path. We made placement exactly time-optimal and canonical, recomputed from the problem's own data.</span></a></li><li><a href="../research/deployment-graphs/"><span class="t">Mixed-vendor deployments as graphs of units on pools</span><span class="d">21 Dec 2026</span><span class="s">Prefill on one vendor, decode on another, and links that limit throughput. One exact outer solve sizes any number of machine pools; on our cases a mixed fleet was 5.6–20% cheaper in 5 of 12 price settings.</span></a></li><li><a href="../research/first-h100-measurements/"><span class="t">First measurements on H100: what held up and what didn't</span><span class="d">13 Dec 2026</span><span class="s">42 vLLM runs on 1× and 4× H100. Rankings held, two planner errors surfaced, and on NVLink the only measured win over vLLM's default came from replicas: 1.70× on Gemma-3-1B.</span></a></li><li><a href="../research/public-calibration/"><span class="t">Calibrating against published benchmarks, and reporting ties</span><span class="d">12 Dec 2026</span><span class="s">Fitting three physical parameters to published vLLM and SGLang runs brings held-out decode error to 5–15% on five of six GPUs. Plans within 10% of each other are reported as ties.</span></a></li></ul></div>
+  <div class="rgroup"><h2 class="rgroup__t">Announcements</h2><ul class="rlist"><li><a href="../lamport/hackathon/"><span class="t">The Lamport hackathon: nine challenges, ₹5,00,000 in prizes</span><span class="d">13 Dec 2026</span><span class="s">Measure Lamport's plans on your own hardware, grow the calibration corpus, or design the cheapest chip that meets a latency target. Open until 10 January 2027.</span></a></li><li><a href="https://github.com/inferphysics/lamport/releases/tag/v0.4.0"><span class="t">Lamport v0.4.0</span><span class="d">15 Dec 2026</span><span class="s">Prebuilt wheels for Linux and Windows, public calibrations for six GPU nodes, and the accuracy statement.</span></a></li></ul></div>
+  <div class="rgroup"><h2 class="rgroup__t">Open problems</h2><ul class="rlist"><li><a href="https://github.com/inferphysics/lamport/issues/360"><span class="t">TTFT under load</span><span class="d">#360</span><span class="s">Published TTFT under load is under-predicted. Recover the server flags each run used, then price prefill by prompt length.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/363"><span class="t">Which measurement to take next</span><span class="d">#363</span><span class="s">Report which calibration parameters a corpus can identify, and choose the next measurement that would identify the rest.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/364"><span class="t">Session-aware prefix caches</span><span class="d">#364</span><span class="s">Size prefix caches from session structure, with the request rate at which a session's KV stops paying for itself.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/365"><span class="t">Fleet solve speed</span><span class="d">#365</span><span class="s">Break-even and fleet solves take minutes. Profile, then size pools lazily and exactly.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/366"><span class="t">MoE at scale</span><span class="d">#366</span><span class="s">Per-layer routing statistics, replica budgets for hot experts, and a floor for all-to-all traffic.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/367"><span class="t">Time-varying load</span><span class="d">#367</span><span class="s">Size fleets per time window, carrying cache state across windows.</span></a></li><li><a href="https://github.com/inferphysics/lamport/issues/375"><span class="t">Weight offload per engine</span><span class="d">#375</span><span class="s">Model each engine's weight offloader at its measured read rate, not ideal PCIe streaming.</span></a></li></ul></div>
+  <p class="note" style="margin-top:56px">Want to work on one of these? Every open problem is a GitHub issue with its kill criteria written down before any code. See the <a href="https://github.com/inferphysics/lamport/blob/main/CONTRIBUTING.md">contributing guide</a>.</p>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../lamport/">Overview</a></li><li><a href="../lamport/docs/">Documentation</a></li>
+        <li><a href="../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../research/">Research</a></li><li><a href="../labs/">Labs</a></li>
+        <li><a href="../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

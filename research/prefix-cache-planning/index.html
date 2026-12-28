@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="On agent traffic much of each prompt is never prefilled. We plan the cache from the plan&#x27;s own free KV, extend it into host memory (+26% on 8× H100), and killed a decode-side session tier on our own criteria.">
+<meta property="og:title" content="Prefix caches as a planning input, and a cache tier that didn&#x27;t pay · ZenEdgeX">
+<meta property="og:description" content="On agent traffic much of each prompt is never prefilled. We plan the cache from the plan&#x27;s own free KV, extend it into host memory (+26% on 8× H100), and killed a decode-side session tier on our own criteria.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/prefix-cache-planning/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/prefix-cache-planning/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Prefix caches as a planning input, and a cache tier that didn&#x27;t pay · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1cce2e2bb8">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Prefix caches as a planning input, and a cache tier that didn't pay</h1>
+  <div class="byline"><span>24 Dec 2026</span><span>The Lamport team</span><span>Research</span></div>
+  <div class="prose">
+<p class="lead">vLLM and SGLang keep recent prompts' KV in free memory and serve a new prompt's longest cached prefix from it. On agent and multi-turn traffic, much of each prompt is never prefilled. Lamport priced every prompt in full, which overstated prefill on exactly that traffic.</p>
+<h2>How much hits depends on the plan</h2>
+<p>On the Mooncake traces, an LRU cache of 512-token blocks serves this share of prompt tokens:</p>
+<div class="tablewrap"><table><thead><tr><th>Cache (M tokens)</th><th class="n">0.5</th><th class="n">1</th><th class="n">2</th><th class="n">4</th><th class="n">8</th><th class="n">17</th><th class="n">34</th><th class="n">∞</th></tr></thead><tbody><tr><td>Tool and agent</td><td class="n">0.35</td><td class="n">0.36</td><td class="n">0.39</td><td class="n">0.45</td><td class="n">0.52</td><td class="n">0.56</td><td class="n">0.57</td><td class="n">0.57</td></tr><tr><td>Conversation</td><td class="n">0.05</td><td class="n">0.06</td><td class="n">0.09</td><td class="n">0.19</td><td class="n">0.27</td><td class="n">0.34</td><td class="n">0.37</td><td class="n">0.37</td></tr></tbody></table></div>
+<p>One million tokens of Llama-3.1-70B KV is about 335 GB, roughly what an 8× H100 has free after weights and its batch. So a plan's free KV sits on the steep part of the curve, and any choice that frees KV, such as FP8 KV or fewer weight replicas, also changes how much prefill is skipped.</p>
+<p>Lamport now reads the curve from the workload, sizes each instance's cache from its plan's free KV, and solves the instance's rate and hit rate together: a busier instance sees fewer seconds of traffic in the same cache.</p>
+<h2>Extending into host memory</h2>
+<p>Because LRU is a stack, the share served from the fast tier is exactly the curve at the fast size, and the rest comes from the lower tier. On Llama-3.1-70B with the tool-and-agent trace, 8× H100 with its host-memory tier serves 2.36 requests/s against 1.87 with HBM alone (+26%), at a 57% hit share against 41%.</p>
+<h2>A tier we didn't build</h2>
+<p><a href="https://github.com/inferphysics/lamport/issues/337">#337</a> asked whether a decode machine with a large lower tier, such as SN40L with 1.5 TB of DDR per socket, should hold sessions' KV so returning turns skip prefill. We set two kill criteria before testing, and both were met: the tier saved no prefill machines in a 20-server, two-rack graph, and SN40L alone met no layout on this trace even at a 5 s TTFT. We will reopen it when a public session trace with heavier reuse can be shipped, or when SN40L is calibrated from measured prefill runs.</p>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0019-prefix-reuse-planning-input.md">Decision 0019: prefix reuse is a planning input</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0020-prefix-cache-tiers.md">Decision 0020: the prefix cache spans tiers</a></li><li><a href="https://github.com/inferphysics/lamport/issues/93">Issue #93</a></li><li><a href="https://github.com/inferphysics/lamport/issues/337">Issue #337</a></li></ul></div>
+  </div>
+  <nav class="pager" aria-label="More research"><a href="../../research/canonical-placement/"><small>Older</small><b>Canonical placement: the same plan on every solver path</b></a><a class="next" href="../../research/colocated-occupancy/"><small>Newer</small><b>Pricing colocated serving at the batch it actually runs</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>
