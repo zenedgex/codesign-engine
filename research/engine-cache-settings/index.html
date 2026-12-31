@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="vLLM, SGLang and LMCache evict prefix caches differently. On the Mooncake traces, LFU, SLRU, ARC and batch eviction move the hit share by up to 0.12 against LRU, enough to change a plan.">
+<meta property="og:title" content="Your engine&#x27;s cache settings change your capacity plan · ZenEdgeX">
+<meta property="og:description" content="vLLM, SGLang and LMCache evict prefix caches differently. On the Mooncake traces, LFU, SLRU, ARC and batch eviction move the hit share by up to 0.12 against LRU, enough to change a plan.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/engine-cache-settings/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/engine-cache-settings/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Your engine&#x27;s cache settings change your capacity plan · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=4b3cd6225f">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Your engine's cache settings change your capacity plan</h1>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team</span><span>White paper</span></div>
+  <div class="prose">
+<p class="lead">Serving engines keep recent prompts' KV in free KV memory. A new prompt's longest cached prefix is served from it and is not prefilled. How much is served depends on the traffic, the cache size and the engine's cache settings.</p>
+<p>vLLM, SGLang and LMCache do not share those settings. Block size, eviction policy and batch eviction all differ.</p>
+<p>We replayed the engines' eviction policies on two public Mooncake traces at 512-token blocks. Measured against LRU, the share of prompt tokens served moved by up to +0.122 and down to −0.048. The sign depends on the cache size. No alternative policy we measured beats LRU at every size on both traces.</p>
+<p>Lamport is an open-source (Apache-2.0) LLM deployment planner: <a href="https://github.com/inferphysics/lamport">github.com/inferphysics/lamport</a>. It takes the cache settings as planning inputs. A prefix-cache curve records the block size, eviction policy and watermark it was measured with, and you can fit a curve for your own settings.</p>
+<h2>The engines' defaults</h2>
+<p>These were read from source at pinned versions. Other versions may differ.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Block or page</th>
+<th>Eviction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM v0.36.0</td>
+<td>64 tokens (<code>CacheConfig.DEFAULT_BLOCK_SIZE</code>; the attention backend may choose another)</td>
+<td>LRU; a request's blocks are freed tail first</td>
+</tr>
+<tr>
+<td>SGLang v1.0.1</td>
+<td>1 token when unset on most backends; 64 on some attention backends (MLA and some MHA, e.g. <code>trtllm_mha</code>, <code>hpc_ops</code>) and platforms</td>
+<td><code>lru</code> by default; also <code>lfu</code>, <code>slru</code> (protected from 2 hits), <code>priority</code>, <code>tlru</code> and others. Only leaves of the radix tree are evicted</td>
+</tr>
+<tr>
+<td>LMCache v0.5.9</td>
+<td>256-token chunks</td>
+<td>None by default: <code>LRU</code>, <code>ARC</code>, <code>IsolatedLRU</code> or <code>noop</code> must be set. Eviction runs in batches: at 80% usage, 20% of the held keys go</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three settings follow from this table.</p>
+<ul>
+<li><strong>Block size.</strong> A cache serves only whole blocks. A finer block can serve more of a partial match.</li>
+<li><strong>Eviction policy.</strong> This decides which blocks survive when the cache is full.</li>
+<li><strong>Watermark.</strong> Batch eviction frees a share of the cache at once. The cache then holds less than its capacity much of the time.</li>
+</ul>
+<h2>Measurements</h2>
+<h3>Method</h3>
+<p>We used the Mooncake conversation and tool-agent traces. They identify prefixes by hashes of 512-token blocks. We replayed each setting at every cache size of Lamport's shipped curves, from 0.25 s to 4,096 s of the trace's prompt-token traffic.</p>
+<p>"Cache size in seconds" means tokens held divided by prompt tokens arriving per second. On these traces, one second is about 41,000 tokens (conversation) or 57,000 tokens (tool-agent).</p>
+<p>The reported number is <strong>hit share</strong>: the share of all prompt tokens served from cache.</p>
+<p>The policies are our implementations (<code>lamport.eviction</code>), written to follow each engine's source:</p>
+<ul>
+<li><code>lru</code>: least recently used first. A prompt's tail is evicted before its head.</li>
+<li><code>lfu</code> (SGLang): only blocks with no cached child are evicted, ranked by use count, then last use.</li>
+<li><code>slru</code> (SGLang): the same leaf rule. Blocks stored by two or more requests are protected.</li>
+<li><code>arc</code> (LMCache's variant of ARC): ghost lists of evicted keys adjust the target size of the recent list.</li>
+<li>Watermark: once more than 80% of capacity is held, 20% of the held blocks are evicted.</li>
+</ul>
+<p>Two checks support the replay. The direct LRU replay gives exactly the shipped stack-distance curve at every size on both traces. SGLang's leaf-only LRU gives exactly the same hits as plain LRU, because a block is never more recent than its parent.</p>
+<h3>Eviction policy</h3>
+<p>Hit share minus LRU's, at 512-token blocks, highest and lowest over all cache sizes:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Conversation</th>
+<th>Tool-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFU</td>
+<td>+0.054 / −0.048</td>
+<td>+0.122 / −0.033</td>
+</tr>
+<tr>
+<td>SLRU</td>
+<td>+0.068 / −0.048</td>
+<td>+0.065 / −0.033</td>
+</tr>
+<tr>
+<td>ARC</td>
+<td>+0.018 / −0.025</td>
+<td>+0.121 / −0.015</td>
+</tr>
+<tr>
+<td>LRU with an 0.8/0.2 watermark</td>
+<td>down to −0.048</td>
+<td>down to −0.034</td>
+</tr>
+</tbody>
+</table></div>
+<p>The extremes hide the shape, so here are selected sizes. The LRU column is the absolute hit share. The other columns are differences from it.</p>
+<p><strong>Conversation trace</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Cache (s)</th>
+<th>LRU</th>
+<th>LFU</th>
+<th>SLRU</th>
+<th>ARC</th>
+<th>LRU + watermark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.25</td>
+<td>0.043</td>
+<td>+0.002</td>
+<td>+0.000</td>
+<td>+0.000</td>
+<td>+0.000</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.043</td>
+<td>+0.028</td>
+<td>+0.006</td>
+<td>+0.004</td>
+<td>−0.000</td>
+</tr>
+<tr>
+<td>32</td>
+<td>0.061</td>
+<td>+0.054</td>
+<td>+0.053</td>
+<td>+0.018</td>
+<td>−0.007</td>
+</tr>
+<tr>
+<td>64</td>
+<td>0.118</td>
+<td>+0.029</td>
+<td>+0.056</td>
+<td>+0.005</td>
+<td>−0.037</td>
+</tr>
+<tr>
+<td>128</td>
+<td>0.217</td>
+<td>−0.025</td>
+<td>+0.009</td>
+<td>+0.012</td>
+<td>−0.048</td>
+</tr>
+<tr>
+<td>362</td>
+<td>0.330</td>
+<td>−0.048</td>
+<td>−0.048</td>
+<td>−0.014</td>
+<td>−0.032</td>
+</tr>
+<tr>
+<td>1,024</td>
+<td>0.369</td>
+<td>−0.001</td>
+<td>−0.001</td>
+<td>−0.001</td>
+<td>−0.003</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Tool-agent trace</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Cache (s)</th>
+<th>LRU</th>
+<th>LFU</th>
+<th>SLRU</th>
+<th>ARC</th>
+<th>LRU + watermark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.25</td>
+<td>0.229</td>
+<td>+0.122</td>
+<td>+0.065</td>
+<td>+0.121</td>
+<td>−0.021</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.351</td>
+<td>+0.026</td>
+<td>+0.009</td>
+<td>+0.004</td>
+<td>−0.001</td>
+</tr>
+<tr>
+<td>32</td>
+<td>0.377</td>
+<td>+0.033</td>
+<td>+0.051</td>
+<td>+0.007</td>
+<td>−0.013</td>
+</tr>
+<tr>
+<td>64</td>
+<td>0.441</td>
+<td>−0.002</td>
+<td>+0.024</td>
+<td>+0.008</td>
+<td>−0.034</td>
+</tr>
+<tr>
+<td>128</td>
+<td>0.504</td>
+<td>−0.027</td>
+<td>−0.015</td>
+<td>+0.007</td>
+<td>−0.028</td>
+</tr>
+<tr>
+<td>362</td>
+<td>0.568</td>
+<td>−0.018</td>
+<td>−0.018</td>
+<td>−0.015</td>
+<td>−0.015</td>
+</tr>
+<tr>
+<td>1,024</td>
+<td>0.570</td>
+<td>+0.000</td>
+<td>+0.000</td>
+<td>+0.000</td>
+<td>−0.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four points follow.</p>
+<p><strong>Frequency-aware policies can help small caches.</strong> Shared system prompts outlive one-off turns. On the tool-agent trace at 0.25 s, LFU serves 0.35 of prompt tokens where LRU serves 0.23.</p>
+<p><strong>They can hurt larger caches.</strong> They keep old, frequently used blocks instead of recent turns. Where the sign changes depends on the policy and the trace. LFU turns negative at about 64 to 90 s, SLRU at about 128 to 181 s, and ARC at about 181 to 362 s.</p>
+<p><strong>Batch eviction never gained.</strong> At the same byte budget, the cache holds 64% to 80% of its capacity instead of all of it. The loss was largest at middle sizes.</p>
+<p><strong>Large caches converge.</strong> When little must be evicted, the choice of policy matters little.</p>
+<h3>Block size (an estimate)</h3>
+<p>The traces cannot show a match inside a 512-token block, and every engine's default is finer. We estimated one case. The first block a prompt misses has a cached sibling that ends an earlier prompt part way, as when a later turn continues that prompt. A finer cache would then serve the earlier prompt's whole blocks.</p>
+<p>Added hit share over 512-token blocks, at most, under LRU:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Engine block</th>
+<th>Conversation</th>
+<th>Tool-agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 token</td>
+<td>+0.038</td>
+<td>+0.047</td>
+</tr>
+<tr>
+<td>64 tokens</td>
+<td>+0.035</td>
+<td>+0.044</td>
+</tr>
+<tr>
+<td>256 tokens</td>
+<td>+0.021</td>
+<td>+0.026</td>
+</tr>
+<tr>
+<td>1 token, earlier output also cached</td>
+<td>+0.055</td>
+<td>+0.060</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Treat these as an estimate, not a measurement.</strong> It assumes the later prompt continues the earlier one. The hashes cannot confirm that. A prompt that shares only the earlier prompt's leading blocks is counted too.</p>
+<p>Lamport therefore keeps this estimate out of plans. The shipped curves understate what finer blocks hit, and plans err toward fewer hits, more prefill and more capacity.</p>
+<h2>What it means for sizing</h2>
+<h3>The cache is your free KV</h3>
+<p>In a Lamport plan, an instance's prefix cache is the free KV memory on its fullest device, beside the state it is serving, converted to tokens and multiplied by its data-parallel ranks. At a request rate <code>r</code>, mean prompt length <code>P</code> and cache <code>C</code> tokens, the cache holds</p>
+<pre><code>seconds = C / (r × P)
+</code></pre>
+<p>A higher rate means fewer seconds of history and a lower hit share. So Lamport solves an instance's rate and hit rate together.</p>
+<p>For scale, 1M tokens of Llama-3.1-70B KV is about 335 GB, roughly what an 8x H100 node has free after weights and its batch. A plan's cache can sit on the steep part of the curve, where a setting or a change in free memory moves the result.</p>
+<h3>Hit share changes prefill work</h3>
+<p>Cached tokens are not prefilled. If the hit share is <code>h</code>, about <code>1 − h</code> of prompt tokens remain to be computed. Two examples from the tables above:</p>
+<ul>
+<li>Conversation, 128 s: LFU lowers the hit share from 0.217 to about 0.192. Uncached prompt tokens rise by about 3%.</li>
+<li>Tool-agent, 0.25 s: LFU raises it from 0.229 to about 0.351. Uncached prompt tokens fall by about 16%.</li>
+</ul>
+<p>These are token counts, not throughput. The effect on capacity depends on how much of your plan is bound by prefill, and on the model, hardware and latency targets. Plan your case rather than scaling from these two lines.</p>
+<p>For a sense of how much prefix reuse as a whole can matter, we compared plans with no cache and with the LRU curve (8x H100, TTFT 2 s, TPOT 50 ms, best colocated layout, analytic):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Model and trace</th>
+<th>Without cache</th>
+<th>With LRU cache</th>
+<th>Hit share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama-3.1-8B, tool-agent</td>
+<td>23.92 req/s</td>
+<td>31.55 req/s</td>
+<td>35%</td>
+</tr>
+<tr>
+<td>Llama-3.1-70B, tool-agent</td>
+<td>1.99 req/s</td>
+<td>2.99 req/s</td>
+<td>41%</td>
+</tr>
+<tr>
+<td>Llama-3.1-8B, conversation</td>
+<td>13.44 req/s</td>
+<td>13.80 req/s</td>
+<td>5%</td>
+</tr>
+<tr>
+<td>Llama-3.1-70B, conversation</td>
+<td>1.09 req/s</td>
+<td>1.27 req/s</td>
+<td>14%</td>
+</tr>
+</tbody>
+</table></div>
+<p>This table is not a comparison of eviction policies. We have not published capacity figures per policy.</p>
+<h3>Practical guidance</h3>
+<ol>
+<li><strong>Know what your engine runs.</strong> Record its version, block size, eviction policy and any watermark.</li>
+<li><strong>Do not assume the alternative policy is better.</strong> Compare at your cache size, in seconds, on traffic like yours.</li>
+<li><strong>Count the watermark.</strong> If LMCache evicts in batches, LRU without a watermark overstates its hit share at the same byte budget.</li>
+<li><strong>Re-check after capacity changes.</strong> A different replica count, KV format or request rate moves you along the curve, possibly across a crossover.</li>
+</ol>
+<h2>How to fit a curve for your engine</h2>
+<p>A Lamport workload can carry a <code>prefix_cache</code> entry: either a fixed <code>hit_rate</code>, or a curve measured on a trace. The two shipped Mooncake workloads carry an LRU curve at 512-token blocks. The fit script takes three settings:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--eviction</code></td>
+<td><code>lru</code>, <code>lfu</code>, <code>slru</code>, <code>arc</code></td>
+<td><code>lru</code></td>
+</tr>
+<tr>
+<td><code>--watermark TRIGGER RATIO</code></td>
+<td>two numbers in (0, 1]</td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>--block-tokens</code></td>
+<td>a multiple of 512</td>
+<td>512</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>--out DIR</code> is required with any non-default setting, so the shipped workloads stay unchanged. From a source checkout:</p>
+<pre><code class="language-bash"># Fetch the pinned traces and verify their hashes
+uv run python experiments/headroom/fetch_traces.py
+
+# SGLang with LFU
+uv run python experiments/fit_workloads.py --eviction lfu --out curves/lfu
+
+# LMCache with LRU and its default watermark
+uv run python experiments/fit_workloads.py --watermark 0.8 0.2 --out curves/lru-wm
+</code></pre>
+<p>Then plan with the fitted file:</p>
+<pre><code class="language-bash">uv run lamport pd --model models/llama-3.1-8b \
+  --machine machines/h100x8-nvlink.yaml \
+  --workload curves/lfu/mooncake-toolagent.yaml \
+  --ttft-target-ms 2000 --tpot-target-ms 50
+</code></pre>
+<p>Run the same command with the shipped LRU workload to see the difference. Use <code>--no-prefix-cache</code> if your engine runs with prefix caching off.</p>
+<p>A fitted curve records its <code>eviction</code>, <code>watermark</code> and <code>block_tokens</code>. The planner reads it as it reads any curve. In the Python simulator, <code>simulate.BlockCache(eviction=…, watermark=…)</code> serves exactly what the curve's replay of that policy serves, for a single cache tier.</p>
+<p><strong>One adjustment to know about.</strong> LFU, SLRU and ARC can hit less in a bigger cache. Lamport's rate and cache solve needs a curve that never falls. So each size takes the lowest share at that size or any bigger one. This is never more than the policy serves there. The curve's <code>adjusted</code> field records the largest cut, which is at most 0.0021 on the Mooncake traces (ARC).</p>
+<p><strong>Your own trace.</strong> The curve function, <code>lamport.prefix.curve_from_trace</code>, takes requests with <code>timestamp</code> (ms), <code>input_length</code> and <code>hash_ids</code>. If your hashes are finer than 512 tokens, pass <code>hash_tokens</code> to match. A block size must be a multiple of the hash size. A finer block is refused, because the trace cannot show it.</p>
+<p>To reproduce section 2:</p>
+<pre><code class="language-bash">uv run python experiments/prefix_cache/block_policy.py
+</code></pre>
+<h2>Limits</h2>
+<ul>
+<li><strong>Two traces.</strong> Both are Mooncake traces. Your traffic may rank the policies differently.</li>
+<li><strong>Replays, not engines.</strong> The policies are reimplemented from engine source. These results have not been measured on the engines or on hardware.</li>
+<li><strong>Block-size effects are estimated.</strong> See section 2. A public trace with finer hashes or tokens would allow a check.</li>
+<li><strong>Not every setting is covered.</strong> SGLang's <code>priority</code>, <code>tlru</code> and other policies are not modelled. LMCache's <code>IsolatedLRU</code> and <code>noop</code> are not modelled. The watermark was measured with LRU only, not with ARC.</li>
+<li><strong>One cache tier.</strong> Alternative policies apply to a single tier. Lamport's tiered cache is LRU.</li>
+<li><strong>Prefix-aware routing is assumed.</strong> Sessions stay on the instance that holds their prefix. In a replay check, splitting the cache across 8 instances cost up to 0.013 of hit share against one pooled cache. Random routing is not modelled.</li>
+<li><strong>Rates are extrapolated.</strong> A curve assumes more traffic comes from more sessions with the trace's reuse pattern.</li>
+<li><strong>Pinned versions.</strong> Engine defaults change. Check the version you run.</li>
+</ul>
+<h2>Credits</h2>
+<ul>
+<li><strong>Traces:</strong> the Mooncake FAST '25 release (<code>kvcache-ai/Mooncake</code>), Apache-2.0.</li>
+<li><strong>Engines:</strong> SGLang, vLLM and LMCache. Their open source made it possible to read the defaults and follow the policies.</li>
+<li><strong>ARC:</strong> Megiddo and Modha, the adaptive replacement cache, FAST '03.</li>
+</ul>
+<p>The measurements and design decisions are recorded in Lamport's repository, in <code>docs/decisions/0019-prefix-reuse-planning-input.md</code>, <code>docs/decisions/0024-prefix-cache-engine-settings.md</code> and <code>experiments/prefix_cache/</code>.</p>
+
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0024-prefix-cache-engine-settings.md">Decision 0024: a curve says which engine cache it measures</a></li><li><a href="https://github.com/inferphysics/lamport/pull/477">Pull request #477</a></li><li><a href="https://github.com/inferphysics/lamport/issues/469">Issue #469</a></li><li><a href="https://github.com/inferphysics/lamport/blob/main/experiments/prefix_cache/block_policy.json">experiments/prefix_cache/block_policy.json</a></li></ul></div>
+  </div>
+  <nav class="pager" aria-label="More research"><a href="../../research/plans-that-say-what-they-do-not-know/"><small>Older</small><b>A capacity plan should say what it doesn't know</b></a><a class="next" href="../../research/prefix-caches-under-load/"><small>Newer</small><b>Prefix caches under load: why a cached rate can collapse, and how to plan for it</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

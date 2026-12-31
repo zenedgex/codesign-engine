@@ -1,0 +1,215 @@
+<p class="lead">An offline planner takes a model, machines and a workload, and returns a split, a machine count and a predicted rate or latency. The output looks definite. Much of what stands behind it is not.</p>
+<p>A plan is limited by more than search quality: by what the step-time model gets wrong, which options were never tried, which workload assumptions the trace breaks, and what happens after deployment. A planner can often detect these limits. It usually does not report them.</p>
+<p>We propose that every plan carry a <strong>gap ledger</strong>: a short list of checks, each marked <strong>passed</strong>, <strong>failed</strong> or <strong>not checked</strong>. "Not checked" matters most. It separates "we looked and found nothing" from "we did not look".</p>
+<p>Lamport implements some of the underlying signals today: a 10% tie band, an opt-in robust pick, a flag for rates that depend on cache hits, and recorded solver gaps in some paths. It does not emit a ledger. Most checks below are proposals with unmeasured benefit. The methods behind them are established (section 6).</p>
+<h2>Seven gap classes</h2>
+<p>Each class covers why it limits plans, what Lamport does today, and a check a planner can run. Thresholds in proposed checks are starting points, not validated values.</p>
+<h3>Model error</h3>
+<p><strong>Why it limits plans.</strong> A plan that is optimal for wrong step times can be the wrong plan.</p>
+<p>Published simulator errors of 1-5% are mostly for hardware that was profiled, with the same engine, inside the profiled range. Hold out a GPU generation, an engine, a model family or a load regime, and error grows.</p>
+<p>Error also grows with load. KernelSight-LM, a kernel-level simulator, reports time-to-first-token (TTFT) error rising from 15% to 22% at loads up to about 0.9, and reaching 74% at about 1.2. In its words, this "inflates 13% per-step errors into a 74% TTFT error" (<a href="https://arxiv.org/html/2606.28565">arXiv 2606.28565</a>). The figure comes from a single model and configuration in that paper.</p>
+<p>Lamport has its own examples, from its <a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md">accuracy statement</a>:</p>
+<ul>
+<li>Uncalibrated, predicted decode times are 40-57% too optimistic against 734 published vLLM measurements on six GPU nodes.</li>
+<li>With public calibrations, median error in time per output token (TPOT) on held-out benchmark runs is 4-13% on five of six GPU types and 24% on the sixth.</li>
+<li>Median absolute TTFT error under load is 14-29%. Predicted TTFT is low on four of the six machines, so TTFT-bound capacity is optimistic.</li>
+<li>On a 1B-parameter model measured on real hardware, TPOT was 18-41% optimistic. A fixed cost per step is missing and not yet attributed.</li>
+</ul>
+<p><strong>Today.</strong> Lamport labels a plan calibrated or uncalibrated and records the calibration file's hash. Fitted values carry 95% intervals, and <code>size --confidence</code> and <code>size --bracket</code> size against them. These cover parameter uncertainty, not terms missing from the model.</p>
+<p><strong>Check (proposed): validity envelope.</strong> For each plan, list which dimensions fall outside the calibration data: machine, engine version, model family, load, parallel mapping. State which hold-out level sets the error band. Flag load above about 0.9. Flag any measurement faster than the physical bound, or off by more than 2x. Fail if the plan sits outside the envelope. Report "not checked" if no calibration exists.</p>
+<h3>Search coverage</h3>
+<p><strong>Why it limits plans.</strong> A planner cannot prefer an option it never evaluates.</p>
+<p>Lamport's split search is exact for its own cost model and objective. That claim stops at the objective. In <code>plan</code>, the objective is TPOT for one decode step, and TTFT is only a feasibility test.</p>
+<p>This has mattered. In a pre-registered comparison on four GPUs with a 20B model, <code>plan</code> chose two replicas of two GPUs over one group of four. Throughput showed no significant difference. Median TTFT was 2.25x worse. A contributor then ran the same two arms through Lamport's own serving simulator, which predicted about 1.95x. The model could see the effect. <code>plan</code> never asked it (<a href="https://github.com/inferphysics/lamport/issues/225">issue #225</a>; the follow-up, <a href="https://github.com/inferphysics/lamport/issues/245">#245</a>, is open).</p>
+<p>Similarly, <code>pd --tail</code> ranks layouts analytically and simulates only the best two of each kind by default.</p>
+<p>Engine settings are a third limit. Token budget, batch limits, speculation depth and routing are fixed or supplied by the user. In one set of vLLM measurements, speculative decoding effects run from 0.45x to 1.30x (<a href="https://arxiv.org/abs/2611.10845">arXiv 2611.10845</a>). One tuner found runtime settings usually worth only a few percent on short chat (<a href="https://arxiv.org/html/2612.40066">MARS, arXiv 2612.40066</a>). Published ranges do not transfer.</p>
+<p><strong>Today.</strong> <code>--candidates</code> sets how many layouts are simulated, and <code>plan</code> reports search counts. Nothing lists what was not searched.</p>
+<p><strong>Check (proposed): coverage audit.</strong> Keep a registry that marks each setting as searched, fixed, user input or not modelled. Give each an applicability test: speculation needs a draft model, routing needs several replicas. Re-cost the winner and runners-up at other values. Simulate further down the screen until no remaining layout can plausibly beat the pick. Where no proven bound exists, say the screen is heuristic. Fail if an unsearched option can change the decision.</p>
+<h3>Workload model</h3>
+<p><strong>Why it limits plans.</strong> A trace or a fitted distribution is a claim about future traffic. Some of those claims break without any visible error.</p>
+<p>Lamport's analytic sizer assumes Poisson arrivals. Its shipped workload files hold prompt and output lengths as separate lists, so their joint behaviour is lost. Trace replay scales each window to one mean rate, which keeps bursts inside a window but removes slow swings between windows. If long prompts arrive at particular hours, a plan can be sized for traffic that never occurs.</p>
+<p><a href="https://arxiv.org/html/2505.09999v2">ServeGen</a> reports a case where naive workload generation provisioned 12 instances and 24 were needed. The literature is not uniform: one study found that raising the coefficient of variation of arrivals to 2 barely changed cost in its configuration (<a href="https://arxiv.org/html/2606.11690">arXiv 2606.11690</a>). So test each workload.</p>
+<p><strong>Today.</strong> <code>pd --tail</code> can replay a timestamped trace, or generate Poisson or gamma arrivals. Nothing tests whether the fitted form agrees with the trace.</p>
+<p><strong>Check (proposed): assumption test.</strong> First check timestamp resolution and recording holes. Then measure how arrival counts vary across window sizes from seconds to an hour, how request count relates to tokens per window, and whether the trace has change points. The deciding test: compare the certified rate from real replay with the rate from the fitted model, in Lamport's simulator. Shuffle gaps only, then lengths only, to find which assumption causes the difference. Fail above a stated difference, for example 10%. We have not run this test through the simulator, so we report no results for it.</p>
+<h3>Objective</h3>
+<p><strong>Why it limits plans.</strong> A planner answers the question encoded in its objective. The user may have a different one.</p>
+<p>Lamport maximises rate under mean latency targets and then certifies P99. That order can reject a winner. It does not by itself find a slightly slower plan with a much better tail (<a href="https://github.com/inferphysics/lamport/issues/340">issue #340</a>).</p>
+<p>The target's shape can change the architecture. In one simulation study, the relative attainment of aggregated and disaggregated serving reversed as the targets changed (<a href="https://arxiv.org/html/2508.01989v1">TaiChi</a>). A fleet-sizing study reports that a mean-based screen accepted 24 GPUs that simulation then put over a P99 target (<a href="https://arxiv.org/html/2603.16054">arXiv 2603.16054</a>).</p>
+<p>The metric's definition matters too. The TPOT that <code>plan</code> prints is the decode step alone. On hardware traffic with prompts of about 1,000 tokens it read 30-40% low, while the serving simulator on the same requests was within -6% to +8% for the 8B model tested.</p>
+<p><strong>Check (proposed): objective disagreement.</strong> Solve under more than one objective: mean targets, joint P90 and P99 attainment, cost. Score each winner under the others. Move each latency target by 10% and report where the pick changes. Fail if the chosen plan loses materially under an objective the user also cares about.</p>
+<h3>Robustness: ties that look like winners</h3>
+<p><strong>Why it limits plans.</strong> Two predictions always differ. The difference is not always information.</p>
+<p>Lamport measured this on published GPU runs, over 1,280 pairs of configurations, each predicted by a calibration that never saw that run:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Predicted gap between two plans</th>
+<th>Ordered correctly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10% or less (43 pairs)</td>
+<td>79%</td>
+</tr>
+<tr>
+<td>more than 10%</td>
+<td>98.9%</td>
+</tr>
+<tr>
+<td>more than 20%</td>
+<td>99.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The in-band sample is small. Memory-centric accelerators are not measured.</p>
+<p>Parameter intervals do not fix this. For held-out models, the corners of the 95% parameter intervals covered every point but were 15-42x wide. A joint 90% band was narrow and covered only 33-69% (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0022-robust-pick.md">decision 0022</a>). Much of the error comes from the model's structure. Simulation confidence is also a different quantity: <code>pd --tail</code> covers sampling noise in the simulated P99, not error against hardware.</p>
+<p><strong>Today.</strong> Two mechanisms exist.</p>
+<ol>
+<li><strong>Tie band.</strong> <code>plan</code> lists other splits within 10% of the best TPOT as ties, "count as no difference". The band is flat.</li>
+<li><strong>Robust pick.</strong> <code>pd --deployment-graph --robust-pick</code> is opt-in. It applies shared scaling factors taken from held-out errors and picks the plan with the smallest worst-case shortfall. On 484 held-out decisions, scored on measured single-machine configurations, it cut missed TPOT targets from 14% to 1%. It did not improve mean regret (+0.5 points, 90% interval -4.4 to +5.3), although that was the original goal. It covers TPOT only, scales all configurations alike, excludes uncalibrated machines, does not yet combine with <code>--tail</code> or <code>--simulate</code>, and costs about four more outer solves.</li>
+</ol>
+<p><strong>Check (proposed): decision flip test.</strong> For each close rival, simulate both on the same random seeds. Return one of three verdicts: the pick wins, the two tie within a margin, or the result is inconclusive. Use fresh seeds to re-estimate the winner. Then find the smallest change, in units of measured error, that makes the rival better or the pick infeasible, and name its direction. Do the same for demand, length mix and price. For an unmeasured input, report the break-even value: for example, the acceptance rate at which speculation starts to pay. With queueing and saturation, a numeric search finds an upper bound on the flip distance. It does not certify a radius.</p>
+<p>This check earns its place only if it beats the flat band: it must separate more pairs at the same error rate, and flag wrong choices far more often than sound ones.</p>
+<h3>Solver optimality</h3>
+<p><strong>Why it limits plans.</strong> "Optimal" holds for a particular model, candidate set and solver run. Each boundary can lose something.</p>
+<p>Lamport's split search prunes with proven lower bounds. Placement is a mixed-integer linear program (MILP). Large fleet graphs are different. Above 5 pools or 6 pinned decode targets, the solve keeps those its linear relaxation uses most and rounds the rest. It names what it kept. It reports no gap to the full optimum. A solver gap, where present, covers only the model handed to the solver.</p>
+<p><strong>Today.</strong> <code>plan</code> reports the ratio of its prediction to the split's lower bound. If a placement solve stops at its node limit, the plan records the remaining MIP gap. The deployment-graph solve refuses a MILP that is not proven optimal. Restricted fleet solves are labelled, and <code>--exact</code> removes the restriction at a cost in time.</p>
+<p><strong>Check (proposed): layered certificate.</strong> Report four layers separately: inner pruning, restriction of the outer model, solver termination and model error. For restricted solves, report a valid bound if the relaxation covers every configuration; we have not verified that it does. Fail if the gap exceeds a stated limit. Report "not checked" when the set was restricted and no bound exists.</p>
+<h3>Runtime against plan</h3>
+<p><strong>Why it limits plans.</strong> A plan describes a steady fleet. Fleets lose replicas, restart cold, change engine versions and lose cache contents.</p>
+<p>The prefix cache is the sharpest case. With Poisson session arrivals, under greedy first-come admission with least-recently-used eviction of private per-session prefixes, a rate above what the system sustains with no cache hits eventually loses its hits, whatever the cache size, and the queue grows (<a href="https://arxiv.org/abs/2612.29390">arXiv 2612.29390</a>, Theorem 1). "Eventually" can be long, and admission control changes the picture. The paper also reports hardware runs that lost reuse within hours.</p>
+<p>Lamport's measurements show this is not a corner case. With the shipped cache curves, four of eight tested pools were planned above their all-miss rate, by up to 26%. A pool's own queueing wait also delays each session's next turn and lowers its hit rate. On one public session trace, accounting for this lowered capacity by 13-16% at a 10 s TTFT target and 3.5-4.6% at 4 s (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0025-session-cache-and-wait.md">decision 0025</a>). The hit level fitted on early days of the trace missed our 5-point gate on later days.</p>
+<p>Other effects are outside the plan. <a href="https://arxiv.org/pdf/2612.14428v1">ShadowSched</a> reports large simulator error without recalibration across vLLM changes. <a href="https://arxiv.org/pdf/2606.17787">LUMEN</a> reports a sharp TTFT rise after losing one worker. Lamport's simulator has no preemption.</p>
+<p><strong>Today.</strong> Each cached pool records <code>all_miss_rate</code>, and a pool planned above it is flagged as relying on hits. The flag is a risk signal, not a feasibility test. With cache curves measured by session, the sizer solves each pool's wait and hit rate together. That is a steady state. It does not model collapse after a burst, and no shipped workload has such curves yet.</p>
+<p><strong>Check (proposed): degraded-mode test.</strong> Simulate one replica lost, one replica slow and one restarted cold. Replay session keys through the router to find the hottest replica. Test recovery from a stated burst. Stamp the plan with the engine version and workload it assumes. Fail if a degraded run changes the machine count or breaks a target.</p>
+<h2>The gap ledger</h2>
+<p>Results must travel with the plan. We propose one ledger per plan record. Each line records the check, its status, the evidence, the scope under which the status holds, whether it can change the decision, and the next action.</p>
+<p>Three rules keep it honest.</p>
+<ol>
+<li><strong>A check that did not run says "not checked".</strong> This includes checks that are not implemented, that lack data, or that a flag disabled. The default is "not checked", never "passed".</li>
+<li><strong>"Passed" states its scope.</strong> A split search can pass for the TPOT objective and say nothing about TTFT.</li>
+<li><strong>Numbers from different sources stay separate.</strong> Simulation noise, model error and solver gap are not added into one confidence figure.</li>
+</ol>
+<p>An illustrative ledger for a plan on an uncalibrated machine might read as follows. Lamport does not produce this today.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Status</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validity envelope</td>
+<td>not checked</td>
+<td>No calibration for this machine</td>
+</tr>
+<tr>
+<td>Search coverage</td>
+<td>failed</td>
+<td>Ranked by TPOT; TTFT target set but not ranked on</td>
+</tr>
+<tr>
+<td>Workload assumptions</td>
+<td>not checked</td>
+<td>Fitted form not compared with replay</td>
+</tr>
+<tr>
+<td>Objective agreement</td>
+<td>not checked</td>
+<td>One objective solved</td>
+</tr>
+<tr>
+<td>Decision margin</td>
+<td>failed</td>
+<td>A rival is inside the 10% band</td>
+</tr>
+<tr>
+<td>Solver optimality</td>
+<td>passed</td>
+<td>Exact split search, for this model and objective only</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>failed</td>
+<td>A pool is planned above its all-miss rate</td>
+</tr>
+</tbody>
+</table></div>
+<p>Such a plan says what to do first: calibrate the machine, then compare the tied split on hardware.</p>
+<p>A line that reads "not checkable without hardware" is a correct output. Each check should also be judged by its record. If the plans it flags are not wrong more often than the plans it passes, or it flags most plans, remove it.</p>
+<h2>What Lamport does today and what is proposed</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Gap class</th>
+<th>Implemented</th>
+<th>Proposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model error</td>
+<td>Calibration label and hash, fitted intervals, published held-out error</td>
+<td>Validity envelope per plan</td>
+</tr>
+<tr>
+<td>Search coverage</td>
+<td>Search counts, <code>--candidates</code></td>
+<td>Coverage audit</td>
+</tr>
+<tr>
+<td>Workload model</td>
+<td>Trace replay, Poisson and gamma arrivals</td>
+<td>Assumption test</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>User targets, P99 certification, TTFT feasibility in <code>plan</code></td>
+<td>Disagreement report</td>
+</tr>
+<tr>
+<td>Robustness</td>
+<td>Tie band, opt-in robust pick</td>
+<td>Flip test, error-based tie sets, break-even values</td>
+</tr>
+<tr>
+<td>Solver optimality</td>
+<td>Lower-bound gap, recorded MIP gap, labelled restriction, <code>--exact</code></td>
+<td>Layered certificate</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>All-miss flag, wait-coupled hit rates with session curves</td>
+<td>Degraded-mode and burst tests</td>
+</tr>
+<tr>
+<td>Gap ledger</td>
+<td>None</td>
+<td>One per plan</td>
+</tr>
+</tbody>
+</table></div>
+<p>In our judgement, coverage, workload assumptions, decision flip and validity envelope come first. They reuse existing sizers, simulator and calibration data.</p>
+<h2>Limits</h2>
+<ul>
+<li><strong>Most checks are proposals.</strong> We do not know their cost, how often they fail, or whether their flags predict wrong decisions.</li>
+<li><strong>Simulator tests show consistency, not truth.</strong> A flip test or a degraded-mode run inside the simulator inherits the simulator's errors.</li>
+<li><strong>The public data is narrow.</strong> It can test model-error claims for TPOT, much less for TTFT or disaggregated serving, and hardly at all for cache collapse, failures or accelerators other than GPUs.</li>
+<li><strong>The list of classes may be incomplete.</strong> A ledger with every line passed does not show that a plan is right. It shows that the listed checks passed within their scope.</li>
+<li><strong>Accuracy figures are dated</strong> to v0.5 and its public calibrations. They do not describe your deployment.</li>
+<li><strong>External figures are reported, not reproduced.</strong> Read the cited papers before relying on a number.</li>
+</ul>
+<h2>Prior art and credit</h2>
+<p>We claim no new method.</p>
+<ul>
+<li><strong>Stability radius.</strong> Sotskov and co-authors study how far processing times can vary while a schedule stays optimal. See Sotskov, Wagelmans and Werner, <a href="https://repub.eur.nl/pub/1413/eeb19960111120064.pdf">On the Calculation of the Stability Radius of an Optimal or an Approximate Schedule</a>. Our flip distance is this idea applied to a nonlinear serving predictor.</li>
+<li><strong>Tolerance analysis.</strong> Wendell's tolerance approach to linear programming gives the largest percentage by which coefficients may vary together while the optimal basis holds. See Wendell and Chen, <a href="https://hrcak.srce.hr/file/137535">Tolerance Sensitivity Analysis: Thirty Years Later</a>.</li>
+<li><strong>Threshold analysis.</strong> Finding the parameter value at which the preferred option changes is standard in decision analysis. It also has a known weakness: one-at-a-time thresholds can mislead in nonlinear models (<a href="https://eprints.whiterose.ac.uk/161598/8/0272989x20937253.pdf">Pieters et al.</a>).</li>
+<li><strong>Certified radii.</strong> A <a href="https://arxiv.org/html/2606.00002">position paper</a> on MILP decision engines proposes certified feasibility and near-optimality radii.</li>
+<li><strong>Indifference-zone selection.</strong> Ranking and selection gives procedures for choosing the best of several simulated systems with a stated probability, given a minimum difference that matters, including with common random numbers. See <a href="https://doi.org/10.1145/502109.502111">Kim and Nelson</a> and the review by <a href="https://arxiv.org/abs/2008.00249">Hong, Fan and Luo</a>.</li>
+</ul>
+<p>Work on LLM serving already covers parts of this proposal. <a href="https://arxiv.org/html/2611.04032">InferaSim</a> counts predicted ties and measures ranking accuracy. <a href="https://arxiv.org/pdf/2611.10329">SIRIS</a> tests whether LLMs can tell when a simulator limitation reverses a ranking. <a href="https://arxiv.org/html/2607.01579">OmniPilot</a> uses conformal intervals and range checks. <a href="https://arxiv.org/html/2601.06288v1">AIConfigurator</a> searches deployment shapes quickly. Related cache analyses are <a href="https://arxiv.org/abs/2611.02543">arXiv 2611.02543</a> and <a href="https://arxiv.org/abs/2611.13412">arXiv 2611.13412</a>.</p>
+<p>Our proposal is practical: run these checks on every plan, and print the ones that did not run.</p>

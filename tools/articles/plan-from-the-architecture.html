@@ -1,0 +1,173 @@
+<p class="lead">A model config says more than parameter count. It says which caches grow with prompt length and which do not, how tokens scatter across experts, what a speculative step costs, and which components can run apart from the language model. Each of these can change the best deployment plan.</p>
+<p><a href="https://github.com/inferphysics/lamport">Lamport</a> is an open-source (Apache-2.0) LLM deployment planner. It already reads Hugging Face configs into a per-layer inventory and uses much of it. We checked where a fact is read but then dropped when a decision is priced, and found two places:</p>
+<ul>
+<li><strong>Prefill/decode (P/D) hand-off bytes ignore sliding windows.</strong> For Gemma 4 31B at an 8K-token prompt, Lamport counts 4.9 times the window-aware set. For gpt-oss-120b it counts 2.0 times. This assumes the engine's connector skips blocks outside the window, which we have not confirmed.</li>
+<li><strong>Expert compute and all-to-all bytes use the largest <em>expected</em> rank load, not the expected <em>largest</em> load.</strong> At 8 to 32 decode requests per step this is low by 1.25 to 2.7 times. It adds no time for DeepSeek-V3 on H200 or GB200, where those layers are bound by memory reads.</li>
+</ul>
+<p>Both figures are our own calculations. They are not hardware measurements.</p>
+<p>The next steps below are mostly known techniques from published work and open tools. We claim no new method. We have not measured a gain in plan quality from any of them in Lamport.</p>
+<h2>Which config facts matter</h2>
+<h3>Attention variants</h3>
+<p><strong>Sliding windows.</strong> A windowed layer stores and attends to at most the last <code>window</code> tokens. gpt-oss-120b has 18 full layers and 18 layers with a 128-token window. Gemma 4 31B has 10 global layers and 50 layers with a 1,024-token window.</p>
+<p><em>Effect on the plan:</em> KV capacity is not "bytes per token times tokens". For Gemma 4 31B in BF16, global layers grow by 80 KiB per token, while the window cache tops out at 800 MiB per request (our arithmetic from the config). The window cache is larger than the global KV until about 10K tokens. A planner that ignores it, or that lets it grow forever, gets concurrency wrong in opposite directions.</p>
+<p><strong>MLA (latent KV).</strong> DeepSeek-V3-style attention caches a compressed latent. It behaves like a single KV head, so under pure tensor parallelism (TP) every rank holds the whole latent cache. vLLM's <a href="https://vllm.ai/blog/2026-08-07-decode-context-parallelism">decode context parallelism write-up</a> describes this and splits the sequence across ranks to avoid it.</p>
+<p><em>Effect on the plan:</em> raising TP does not raise KV capacity. Data parallelism (DP) or context parallelism does.</p>
+<p><strong>Sparse and compressed attention.</strong> <a href="https://arxiv.org/abs/2512.02556">DeepSeek-V3.2</a> scores the whole history with a small indexer, then reads only the top entries. <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4</a> combines compressed-cache attention with a 128-token window branch in each compressed layer (V4-Flash also has two window-only layers).</p>
+<p><em>Effect on the plan:</em> sparse attention cuts KV reads and compute, not the KV that must be kept. Indexer keys add stored bytes. The hot set and the cold set can live in different memory tiers. <a href="https://arxiv.org/abs/2612.05921">XPool</a> reports up to 62.6% more throughput than GPU-only serving by splitting KV between GPU and host, on its own setup.</p>
+<h3>Hybrids and recurrent state</h3>
+<p>A hybrid model mixes attention layers with linear-attention or state-space layers. It holds caches with different growth laws: KV that grows with the prompt, window KV that stops growing, and a fixed-size state per request.</p>
+<p><em>Effects on the plan:</em></p>
+<ul>
+<li><strong>Capacity.</strong> The state can be large. Qwen3.5-27B needs about 75 MiB per state in BF16, as much as about 1,200 tokens of its KV (our arithmetic). Engines differ in state format, so bytes depend on the engine as well as the model.</li>
+<li><strong>Prefix reuse.</strong> A cached prefix is usable only where every cache group exists at the same position. The <a href="https://docs.vllm.ai/en/stable/design/hybrid_kv_cache_manager/">vLLM hybrid KV cache manager</a> and <a href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache/">SGLang's unified radix cache</a> both implement rules of this kind. Hit rate therefore depends on checkpoint policy, not just token overlap.</li>
+<li><strong>Hand-off.</strong> P/D transfers need the KV the decode side will read, plus the state. vLLM's <a href="https://vllm.ai/blog/2026-04-21-hybrid-ssm-disagg">hybrid disaggregation post</a> also shows that support varies by state-space family. A plan can be legal on paper and unrunnable on the engine.</li>
+<li><strong>Run-time management is active research.</strong> <a href="https://arxiv.org/abs/2612.17776">Premix</a>, which manages KV and state jointly, reports 2.8 to 7.1 times the throughput of its baselines.</li>
+</ul>
+<h3>MoE routing</h3>
+<p>Expert count, top-k, shared experts and dense early layers are all in the config. Which experts are popular is not. It depends on the weights and the traffic.</p>
+<p><em>Effects on the plan:</em></p>
+<ul>
+<li><strong>Batch size.</strong> With few tokens per step, the busiest rank sits far above the mean. With many tokens, loads even out. So the best expert-parallel (EP) width depends on the batch the plan will run at.</li>
+<li><strong>Skew.</strong> <a href="https://arxiv.org/abs/2603.28768">CRAFT</a> reports one layer with a peak-to-mean expert load near 2.5 and another above 27. It chooses replica counts per layer and reports 1.12 to 1.15 times the goodput of EPLB, DeepSeek's expert load balancer.</li>
+<li><strong>Replicas cost memory.</strong> Redundant expert copies take space that would otherwise hold KV.</li>
+<li><strong>What binds.</strong> At small decode batches, per-layer all-to-all has a floor that does not shrink with fewer tokens. <a href="https://arxiv.org/abs/2606.26607">Moebius</a> measured Qwen3-235B on eight H200s: TP was faster at small batch and EP at large batch.</li>
+</ul>
+<h3>MTP and speculative decoding</h3>
+<p>The config shows whether a model has multi-token prediction (MTP) layers, their size and the vocabulary size. It does not show acceptance, which depends on weights, drafter, workload and sampling settings.</p>
+<p><em>Effects on the plan:</em></p>
+<ul>
+<li>A speculative step changes the balance between compute and memory reads. The best draft length can change with batch size. <a href="https://arxiv.org/abs/2612.05252">CurveK</a> reports that the best fixed draft length was 4 at batch 8 and 2 at batch 64 in one setup, and that using either at the other batch lost 9 to 10%.</li>
+<li>Accepted tokens per step are not speedup. <a href="https://arxiv.org/abs/2604.09557">SPEED-Bench</a> measured mean speedups of 0.29 to 1.90 times across model and drafter pairs, at batch 32 on B200, temperature 0 and draft length 3, with mean accepted length 1.3 to 2.8. Excluding the N-gram pairs, speedups were 1.06 to 1.90 times (accepted length 2.2 to 2.8).</li>
+<li>Drafter shape matters. A sequential drafter pays one pass per drafted token. A block drafter proposes several tokens in one pass. <a href="https://github.com/vllm-project/vllm/blob/main/docs/features/speculative_decoding/README.md">vLLM's method list</a> includes both.</li>
+</ul>
+<h3>Encoders</h3>
+<p>Vision and audio models add a second compute component. The config and preprocessor files set how many tokens an input becomes and what the encoder does to produce them.</p>
+<p><em>Effects on the plan:</em></p>
+<ul>
+<li>Token count may be fixed per image or grow with pixel area. A single "images per request" number cannot describe the second case.</li>
+<li>Attention pattern changes encoder cost. Qwen2.5-VL uses global attention in only 4 of its 32 vision blocks (<a href="https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/blob/main/config.json">config</a>).</li>
+<li>Splitting the encoder into its own pool can help or hurt. <a href="https://vllm.ai/blog/2026-11-11-encoder-disaggregation-epd">vLLM reports</a>, for one model, lower per-GPU throughput at concurrency 16, break-even at 32 and 6.6 to 9.5% higher at 64 to 128.</li>
+<li>Encoders may not scale with TP. <a href="https://www.lmsys.org/blog/2026-01-12-epd">LMSYS measured</a> no steady latency gain from TP on one vision encoder, which points to replicas instead.</li>
+</ul>
+<h2>What Lamport already models</h2>
+<p>The statements here and in section 4 were checked against the source.</p>
+<p><strong>Attention and state.</strong> Lamport reads per-layer attention kinds. Its capacity model caps KV in windowed, chunked and compressed layers as the model does. It keeps one recurrent state per request. KV that the engine copies across TP ranks, including MLA's latent, is counted on each rank.</p>
+<p><strong>MoE.</strong> Expert popularity is an input vector. Public calibration uses a Zipf default and labels it assumed. Decode expert-weight reads use an expected maximum over EP devices. The model charges two all-to-all exchanges per MoE layer, including a per-hop latency. The search can add redundant expert replicas with balanced placement. <code>redundant_experts</code> is one integer for the whole plan.</p>
+<p><strong>Layouts.</strong> A plan has one TP degree, one DP degree, one pipeline depth and a yes/no flag for expert parallelism. Lamport can split pipeline stages unevenly and writes the engine setting for it. It checks which splits an engine refuses, using versioned engine profiles. A separate command compares attention-FFN disaggregation with colocated decode.</p>
+<p><strong>Speculation.</strong> Lamport prices speculative decoding from a given draft length and per-position acceptance, using MTP layers or a separate draft model with the same vocabulary. Draft passes are priced as sequential. Its <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/cost-model.md">design note</a> records a validation point for DeepSeek-V3 MTP on H200: 1.33 to 1.49 times predicted against 1.60 to 1.61 times measured.</p>
+<p><strong>Encoders.</strong> Lamport parses Gemma 3's vision encoder. It charges encoder time, assuming global attention at a fixed image size, using the plan's TP degree. The heterogeneous graph solver has a place for encoder units.</p>
+<p>One design rule, <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0014-model-side-analysis.md">decision 0014</a>, shapes what follows. Analysis is derived from one cost model. Engine behaviour is versioned data, not physics. New facts enter the inventory or a profile, not a second model.</p>
+<h2>Two gaps found</h2>
+<p>Both are calculations we made for this review. They test whether Lamport is consistent with its own model of the architecture. They do not show what a real cluster does.</p>
+<h3>Hand-off bytes ignore sliding windows</h3>
+<p>The function that prices the P/D hand-off, <code>transfer_s</code> in <code>disagg.py</code>, sends <code>prompt × kv_bytes_per_token + state_bytes</code>. The per-token figure sums every layer, windowed or not. The capacity model respects the window. The transfer model does not.</p>
+<p>At an 8,192-token prompt with BF16 KV:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Lamport counts</th>
+<th>Window-aware set</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemma 4 31B</td>
+<td>6.9 GiB</td>
+<td>1.4 GiB</td>
+<td>4.9x</td>
+</tr>
+<tr>
+<td>gpt-oss-120b</td>
+<td>576 MiB</td>
+<td>293 MiB</td>
+<td>2.0x</td>
+</tr>
+</tbody>
+</table></div>
+<p>The window-aware column takes all tokens for full-attention layers and the last <code>window</code> tokens for windowed layers.</p>
+<p><strong>The assumption.</strong> The right-hand column holds only if the connector skips blocks outside the window. That is a property of an engine version and must be read from connector code. If an engine sends every block, Lamport's current number is right for that engine, and the fact belongs in its profile.</p>
+<p><strong>Why it matters.</strong> Transfer time can decide P/D against colocated serving, especially on slow or cross-machine links. We have not measured how often correcting it changes the chosen plan.</p>
+<p><strong>A related gap in prefix caching.</strong> Lamport sizes the prefix cache from how KV bytes grow with context. A fixed-size state does not grow, so retained checkpoints of a hybrid model are charged nothing. No rule limits reuse to checkpoint positions.</p>
+<p><strong>A check you can run.</strong> Compare the decode side's required KV with the bytes your connector actually moves for one long prompt on a windowed model.</p>
+<h3>Finite-batch expert load</h3>
+<p>Lamport has two different expert-load calculations. Weight reads use an expected maximum, computed by <code>expected_max_normal</code>. Expert compute and all-to-all bytes use <code>busiest_load</code>: the largest sum of expected popularity over the experts on one rank. With uniform popularity, that is close to "every rank gets the mean". At small batches it does not.</p>
+<p>We ran a Monte Carlo with 256 experts, 8 distinct experts per token and uniform routing. The table shows the expected maximum divided by the figure Lamport uses.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Decode requests per step</th>
+<th>EP8</th>
+<th>EP32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>1.52</td>
+<td>2.68</td>
+</tr>
+<tr>
+<td>32</td>
+<td>1.26</td>
+<td>1.78</td>
+</tr>
+<tr>
+<td>128</td>
+<td>1.12</td>
+<td>1.38</td>
+</tr>
+<tr>
+<td>512</td>
+<td>1.06</td>
+<td>1.19</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Effect on time.</strong> We costed DeepSeek-V3 expert-parallel decode at 8 to 512 requests. On H200 (EP8) and GB200 (EP32) every MoE layer is read-bound, so the higher load adds nothing to step time. On the SRAM and dataflow machine files, MoE layers are compute-bound at some or all of these batches. There the added step time has upper bounds between 0.2 and 3.3 ms, against steps of 1.4 to 59 ms. These are bounds, not estimates: we scaled all layer compute, and the default placement did not fit memory on those machines. The all-to-all byte term is low by the same ratio and is not included.</p>
+<p>So the defect is large as a ratio and invisible in the GPU decode cases tried. It can matter where reads are cheap, where compute binds, or in prefill. We have not tested the last.</p>
+<h2>Ranked next steps</h2>
+<p>The ranking weighs how firmly a gap is established, whether it can change a decision, and effort. It is a judgement, not a measured return. The two fixes in section 4 come first: they are cheap, and they correct numbers Lamport already produces. Then come four known techniques that Lamport does not yet use.</p>
+<h3>Speculative-decoding search with break-even acceptance</h3>
+<p><strong>Today.</strong> Draft length is an input. The planner does not compare draft lengths or compare them against no speculation. Block drafters would be priced as sequential and so overpriced. In <code>lamport pd</code>, the request simulator and tail planner refuse speculation.</p>
+<p><strong>Technique.</strong> Search draft length and drafter shape together with batch and split. Include "no speculation". Where acceptance is unknown, report the <strong>break-even accepted length</strong>. At a given batch and layout, speculation wins only if</p>
+<p><code>accepted tokens per step &gt; speculative step time / plain step time</code></p>
+<p>The right side needs no acceptance data. The best speculative layout may differ from the best plain layout, so compare best against best. Emit a batch-range to draft-length table; vLLM already <a href="https://github.com/vllm-project/vllm/blob/main/docs/features/speculative_decoding/dynamic_speculative_decoding.md">accepts one</a> (not for MoE models under data parallelism).</p>
+<p><strong>Check.</strong> Compare against SPEED-Bench and the <a href="https://www.lmsys.org/blog/2025-07-17-mtp">LMSYS DeepSeek-V3 MTP runs</a>. Test whether joint search picks a different layout from "plan first, tune draft length after". If it rarely does, the simpler method is enough.</p>
+<h3>Context parallelism</h3>
+<p><strong>Today.</strong> A plan has no context-parallel degree.</p>
+<p><strong>Technique.</strong> Add prefill and decode context-parallel degrees, with legality read from the config. MLA's latent is replicated under TP, so splitting the sequence recovers capacity. The KV head count limits decode context parallelism for grouped-query attention. Window, linear and recurrent state constrain what can be split. <a href="https://arxiv.org/abs/2609.04774">Adaptive Context Parallelism</a> fits a quadratic prefill-time law. For one 30B MoE model, it reports measured prefill speedups of about 2.71 times at degree 4 and 3.91 times at degree 8 on 64K-token prompts.</p>
+<p><strong>Expect</strong> gains mainly on long uncached prompts. Published decode comparisons against pure TP overstate the gain over Lamport, which already offers attention DP.</p>
+<h3>EP width separate from attention parallelism</h3>
+<p><strong>Today.</strong> The EP width is always <code>tp × dp</code>. Each expert is either whole or split by the attention TP degree.</p>
+<p><strong>Technique.</strong> Attention carries per-request state. Experts carry none and scale with batch. Give each operator class its own layout: attention TP and DP, expert EP width and TP, shared and dense layers, and the output head. Allow only what engine profiles permit, then enumerate. <a href="https://nvidia.github.io/TensorRT-LLM/features/parallel-strategy.html">TensorRT-LLM</a> already exposes hybrid tensor and expert parallelism.</p>
+<p><strong>Pair this with the load fix.</strong> A width search is only as good as the busiest-rank model behind it. <a href="https://arxiv.org/abs/2512.13525">Janus</a> already sizes MoE instances with a balls-into-bins bound and Monte Carlo over a routing trace. Per-layer replica budgets, as in CRAFT, and a reported all-to-all latency floor belong with it.</p>
+<h3>Encoder pools</h3>
+<p><strong>Today.</strong> The workload has one number, images per request. Only Gemma 3's encoder is parsed. The graph solver names encoder units, but no sizer generates their configurations.</p>
+<p><strong>Technique.</strong> Describe media as distributions of resolution, frames and audio length, plus an encoder-cache hit ratio. Derive token counts per model family. Generate data-parallel encoder configurations with the embedding transfer as an edge, and let the solver keep them colocated or split them. Choosing this per component is established: <a href="https://arxiv.org/abs/2512.14098">Cornfigurator</a> does it and reports 1.12 to 6.32 times goodput, or parity, against its baselines. It relies on measured profiles. Planning from configs alone would be less accurate until validated.</p>
+<p><strong>Check.</strong> Reproduce the sign of published cases, including the ones where splitting does not help. A planner must be able to say no.</p>
+<h2>Limits</h2>
+<ul>
+<li><strong>No hardware measurements.</strong> The ratios in section 4 are arithmetic and simulation on our side.</li>
+<li><strong>Connector behaviour is unconfirmed.</strong> The 4.9x and 2.0x figures depend on it.</li>
+<li><strong>The routing simulation is simple.</strong> It uses uniform popularity. Real routing is skewed and correlated, and real balancers change the result.</li>
+<li><strong>Acceptance and expert popularity are not architecture facts.</strong> No config supplies them. Use measured values or report a range.</li>
+<li><strong>Engines change.</strong> Legality, padding, transfer sets and cache rules are versioned facts. Recheck them on upgrade.</li>
+<li><strong>External numbers do not transfer.</strong> Gains quoted from other work are on their hardware, workloads and baselines. Several are recent preprints or blog posts. We took them from our research notes and did not reproduce them.</li>
+<li><strong>The literature search was bounded.</strong> Not finding something does not mean it does not exist.</li>
+<li><strong>Code moves.</strong> Code statements describe the source at commit <code>153335d</code>.</li>
+</ul>
+<p>A practical audit follows from all this, for any planner or sizing spreadsheet. For each architecture fact you read from a config, check that memory reads, compute, capacity, transfer and cache reuse all use it.</p>
+<h2>Prior art and credit</h2>
+<p>The ideas here rest on other people's work.</p>
+<ul>
+<li><strong>DeepSeek serving reports.</strong> The <a href="https://arxiv.org/abs/2412.19437">DeepSeek-V3 report</a>, <a href="https://github.com/deepseek-ai/eplb">EPLB</a>, <a href="https://arxiv.org/abs/2512.02556">V3.2</a> and <a href="https://arxiv.org/abs/2606.19348">V4</a> describe large-scale EP, MTP, sparse attention and hybrid caches in serving.</li>
+<li><strong>Janus</strong> (<a href="https://arxiv.org/abs/2512.13525">arXiv 2512.13525</a>): balls-into-bins sizing of MoE expert load.</li>
+<li><strong>CRAFT</strong> (<a href="https://arxiv.org/abs/2603.28768">arXiv 2603.28768</a>): per-layer expert replication under a memory budget.</li>
+<li><strong>Moebius</strong> (<a href="https://arxiv.org/abs/2606.26607">arXiv 2606.26607</a>): the measured TP and EP crossover and the small-batch all-to-all floor.</li>
+<li><strong>Cornfigurator</strong> (<a href="https://arxiv.org/abs/2512.14098">arXiv 2512.14098</a>): automated planning of multi-component models.</li>
+<li><strong>NVIDIA AIConfigurator</strong> (<a href="https://arxiv.org/abs/2601.06288">arXiv 2601.06288</a>): offline configuration search over measured kernel tables, including synthetic expert skew.</li>
+<li><strong><a href="https://github.com/adfusco/spec-dec-roofline">spec-dec-roofline</a></strong>: analytic draft and verify costs with acceptance as an input. Break-even acceptance analysis also appears in <a href="https://arxiv.org/abs/2408.11049">MagicDec</a>. <a href="https://arxiv.org/abs/2605.15051">Kong et al.</a> model speculative latency under load with fitted coefficients.</li>
+<li><strong>vLLM and SGLang hybrid cache managers</strong> (<a href="https://docs.vllm.ai/en/stable/design/hybrid_kv_cache_manager/">vLLM design</a>, <a href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache/">SGLang unified radix cache</a>): the per-group cache and hit rules that a planner has to mirror.</li>
+</ul>

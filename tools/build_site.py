@@ -151,6 +151,44 @@ def article(slug, title, date, summary, body, sources, tag="Research"):
     ARTICLES.append({"slug": slug, "title": title, "date": date, "summary": summary, "body": body, "sources": sources, "tag": tag})
 
 
+def paper(slug, title, date, summary, sources):
+    """A white paper: its body is an HTML fragment in tools/articles/, converted from the paper's
+    Markdown, so the long text stays out of this file."""
+    body = (SITE / "tools" / "articles" / f"{slug}.html").read_text(encoding="utf-8")
+    article(slug, title, date, summary, body, sources, tag="White paper")
+
+
+paper(
+    "prefix-caches-under-load", "Prefix caches under load: why a cached rate can collapse, and how to plan for it",
+    "2026-12-31",
+    "A plan that counts on prefix hits has two exposures: queueing stretches the gap between a session's turns, and above the all-miss rate one burst can trap the queue. On an agent trace, reading each pool's hits at its own wait cut planned capacity by 13–16% at a 10 s TTFT target.",
+    [(dec("0025", "session-cache-and-wait"), "Decision 0025: a pool's own wait sets its prefix hits"), (pr(484), "Pull request #484"),
+     (issue(364), "Issue #364"), (issue(485), "Issue #485: burst recovery"),
+     (f"{GH}/tree/main/experiments/prefix_cache", "experiments/prefix_cache"),
+     ("https://huggingface.co/datasets/harvardMadsys/2026_prefixcache", "FreeInference and Chutes block traces (CC-BY-4.0)"),
+     ("https://arxiv.org/abs/2612.29390", "Prefix-cache thrashing (arXiv 2612.29390)")])
+
+paper(
+    "engine-cache-settings", "Your engine's cache settings change your capacity plan", "2026-12-31",
+    "vLLM, SGLang and LMCache evict prefix caches differently. On the Mooncake traces, LFU, SLRU, ARC and batch eviction move the hit share by up to 0.12 against LRU, enough to change a plan.",
+    [(dec("0024", "prefix-cache-engine-settings"), "Decision 0024: a curve says which engine cache it measures"),
+     (pr(477), "Pull request #477"), (issue(469), "Issue #469"),
+     (f"{BLOB}/experiments/prefix_cache/block_policy.json", "experiments/prefix_cache/block_policy.json")])
+
+paper(
+    "plans-that-say-what-they-do-not-know", "A capacity plan should say what it doesn't know", "2026-12-31",
+    "Plans within 10% of each other are ordered correctly only 79% of the time. A planner should report what it checked, what failed and what it never looked at. Seven gap classes, the check for each, and which ones Lamport runs today.",
+    [(f"{BLOB}/docs/accuracy.md", "Accuracy statement"), (dec("0022", "robust-pick"), "Decision 0022: the robust pick"),
+     (f"{BLOB}/docs/design/public-calibration.md#ranking-and-choices", "Design: ranking and choices")])
+
+paper(
+    "plan-from-the-architecture", "Plan from the architecture: what a model config tells you about how to serve it",
+    "2026-12-31",
+    "Which caches grow with the prompt, how tokens scatter across experts, what a speculative step costs: a model config says all of this. Where Lamport uses it, two places it still drops it, and the known techniques it doesn't use yet.",
+    [(dec("0014", "model-side-analysis"), "Decision 0014: model-side analysis from the one cost model"),
+     (f"{BLOB}/docs/design/cost-model.md", "Design: the cost model")])
+
+
 article(
     "resident-or-offload", "Stay resident and queue, or offload weights?", "2026-12-28",
     "When every client doesn't fit, offloading weights to host memory is the obvious answer. It is often the wrong one: a resident batch with a queue can serve several times more.",

@@ -1,0 +1,376 @@
+<p class="lead">A prefix cache lets an engine skip prefill for tokens it has seen before. A plan that counts on those skips has two exposures. First, queueing stretches the gap between a session's turns, so an LRU cache has evicted more by the time the next turn arrives. The hit rate depends on the load the hit rate was used to size. Second, a rate that is only sustainable with hits can lose them after a burst and not get them back. We measured the first effect on a public agent trace. In model estimates for one setup, it lowered planned capacity by 13-16% at a 10 s time-to-first-token (TTFT) target and by 4-5% at 4 s. For the second, Lamport reports each cached pool's <em>all-miss rate</em> and flags plans above it. Our held-out test of the absolute hit level missed its 5-point gate (up to 5.3-5.5 points), so no shipped workload uses these session curves yet. The boundary and the feedback mechanism are published work by others. This note is measurement and engineering.</p>
+<p><strong>What to take away:</strong> know what your pool sustains if nothing hits; measure hit curves with the engine's lookup and release order; do not assume a TTL cache model fits a trace with daily load swings; expect the cost of waiting to matter most at loose TTFT targets.</p>
+<h2>The problem</h2>
+<h3>Hits change what a plan needs</h3>
+<p>vLLM and SGLang keep recent prompts' KV in free KV memory and serve a new prompt's longest cached prefix from it. Both do so by default. On agent and multi-turn traffic, much of each prompt is then never prefilled.</p>
+<p>The effect depends on the plan, because the cache is whatever KV memory the plan leaves free. On two pinned Mooncake traces, an LRU cache of 512-token blocks serves this share of prompt tokens:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Cache (M tokens)</th>
+<th>0.5</th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>17</th>
+<th>34</th>
+<th>unbounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tool and agent</td>
+<td>0.35</td>
+<td>0.36</td>
+<td>0.39</td>
+<td>0.45</td>
+<td>0.52</td>
+<td>0.56</td>
+<td>0.57</td>
+<td>0.57</td>
+</tr>
+<tr>
+<td>Conversation</td>
+<td>0.05</td>
+<td>0.06</td>
+<td>0.09</td>
+<td>0.19</td>
+<td>0.27</td>
+<td>0.34</td>
+<td>0.37</td>
+<td>0.37</td>
+</tr>
+</tbody>
+</table></div>
+<p>A plan's free KV often sits on the steep part of such a curve.</p>
+<h3>Queueing stretches reuse</h3>
+<p>In a session, the next turn is sent only after the previous one completes. If a request waits in a queue, its completion moves later, and so does every later turn of that session. Meanwhile other sessions keep writing blocks into the cache. More of the first session's prefix is evicted before it returns. Misses add prefill work, which lengthens the queue.</p>
+<p>This loop is published work (section 5). The planner's question is how much it changes the answer.</p>
+<h3>Metastability above the all-miss rate</h3>
+<p>Define the <strong>all-miss rate</strong> as the request rate a pool keeps up with if no prompt hits the cache.</p>
+<p><a href="https://arxiv.org/abs/2612.29390">arXiv 2612.29390</a>, Theorem 1, shows that, with Poisson session arrivals and constant aggregate speed, under greedy first-come-first-served (FCFS) admission with LRU over private per-session prefixes, a rate above this boundary eventually loses its hits. After a finite random time, no newly sent follow-up hits, and the queue grows at least linearly. This holds whatever the cache size.</p>
+<p>The system can therefore look healthy for a long time at a rate it cannot hold without hits. That is the metastable case. A larger cache delays the loss but does not remove the boundary.</p>
+<p>Three qualifications matter in practice:</p>
+<ul>
+<li><strong>There is no deadline.</strong> In the paper's calibrated processor-sharing model, started with every session hitting, the mean time to the last hit is at least 14.7 hours at 1.35 times the reference rate. This is not a bound for FCFS engines. The theorem says the loss happens, not when.</li>
+<li><strong>Below the boundary is not a safety guarantee.</strong> The paper notes that preemption can destabilise a queue even below it. vLLM preempts.</li>
+<li><strong>Above the boundary is not always unstable.</strong> The same paper shows that a session cap sized to the pool can sustain higher rates.</li>
+</ul>
+<h2>What we measured</h2>
+<h3>The trace</h3>
+<p>We used the FreeInference trace from <a href="https://huggingface.co/datasets/harvardMadsys/2026_prefixcache">harvardMadsys/2026_prefixcache</a> (CC-BY-4.0). It covers 7 days and 327,548 requests from coding and assistant agents. Each request has its arrival time, completion time, session and prompt blocks (16 tokens each).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block accesses that reuse the session's own blocks</td>
+<td>78%</td>
+</tr>
+<tr>
+<td>Median gap from a turn's completion to the session's next arrival</td>
+<td>1.26 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The median think gap is about the size of a TTFT budget, so a queueing delay is not small beside it.</p>
+<p>All figures in this section come from replaying the trace against a simulated LRU. They are not hardware measurements.</p>
+<h3>A TTL approximation did not fit</h3>
+<p>Che's approximation models an LRU cache with one characteristic time: a block survives if it is reused within that time.</p>
+<p>On this trace it overstated hits by up to 0.69 compared with exact LRU. The worst case was 0.88 against 0.54 at a 16 s cache. The trace's load swings daily, so no single time constant fits. We measure curves exactly instead.</p>
+<p>Cache sizes here are in <strong>seconds of the trace's prompt-token traffic</strong>: tokens held, divided by prompt tokens arriving per second. This lets one curve apply at different planned rates.</p>
+<h3>The engine's order matters</h3>
+<p>An engine looks a prefix up when a request starts. It frees the request's blocks when the request completes. A simpler replay lets each request use its blocks at one instant.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Replay rule (16-token blocks, 0.5% block sample)</th>
+<th>Hit share at a 16 s cache</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lookup at start, blocks freed at completion (as vLLM does)</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>Blocks used at one instant</td>
+<td>0.54</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Mooncake traces record no completion times. Their curves are measured the second way and understate hits when latencies are long.</p>
+<h3>The cost of waiting</h3>
+<p>We re-ran the replay with every request waiting longer than it did in the trace. At 512-token blocks, the hit share at an 8 s cache fell by:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Added wait</th>
+<th>Days 0-4 (fit)</th>
+<th>Days 4-7 (held out)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 s</td>
+<td>1.4 points</td>
+<td>1.7 points</td>
+</tr>
+<tr>
+<td>2 s</td>
+<td>2.8 points</td>
+<td>3.7 points</td>
+</tr>
+</tbody>
+</table></div>
+<p>Block size matters here too. A sampled run at 16-token blocks gave a cost of about 5 and 10 points for the same waits.</p>
+<h3>The held-out test</h3>
+<p>We had set a gate in advance: fit on days 0-4, test on days 4-7, and require the hit share to agree within 5 points.</p>
+<p><strong>It failed.</strong> The token-averaged hit share differed by up to 5.3-5.5 points at every wait, because days 4-7 reuse more. The <em>cost of waiting</em> transferred within 0.3-0.9 points. The <em>level</em> did not.</p>
+<p>In practice, a session curve from one week of traffic should not be trusted for the absolute hit rate of the next without a check. For this reason no shipped Lamport workload includes a delayed curve.</p>
+<h2>How Lamport plans for it</h2>
+<p>Lamport sizes deployments offline. A workload file can state how prompts reuse prefixes, either as a fixed hit rate or as a measured curve. The cache size of each instance is its plan's free KV memory beside the state it is serving. The router is assumed to be prefix-aware, so a session stays on the instance that holds its prefix.</p>
+<h3>The all-miss guardrail</h3>
+<p>Every cached prefill and colocated pool records <code>all_miss_rate</code>: the most it keeps up with if no prompt hits, with no latency target. If the planned rate is higher, the pool's line says so:</p>
+<pre><code>..., prefix cache 0.43M tokens, hit 35%, all-miss 7.04 req/s; the rate relies on hits, which a burst can lose
+</code></pre>
+<p>In this example, from a model estimate, the colocated instance is planned at 7.89 req/s against an all-miss rate of 7.04.</p>
+<p>The flag is a risk flag, not a feasibility test, for the reasons in section 1.3. It counts no hits at all. For a prefix shared across sessions, such as a system prompt, it is therefore conservative.</p>
+<p>The flag fires often. <strong>All figures below are model estimates.</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shipped Mooncake workloads, Llama-3.1-8B, 8x H100 and 8x A100, TTFT 2 s, TPOT 50 ms</td>
+<td>4 of 8 pools planned above their all-miss rate, by up to 26%</td>
+</tr>
+<tr>
+<td>FreeInference, Qwen3-Next-80B-A3B, 8x H200</td>
+<td>Pools planned at about 5.6 times the all-miss rate</td>
+</tr>
+</tbody>
+</table></div>
+<p>TPOT is time per output token. The eight pools in the first row are the colocated and prefill pools of two workloads on two machines. A pool that far above its all-miss rate depends heavily on its hits.</p>
+<h3>Session curves</h3>
+<p><code>prefix.curve_from_sessions</code> measures a curve from a trace with sessions:</p>
+<ul>
+<li>A request looks its prefix up when it starts. A lookup stops at the first missing block.</li>
+<li>A block held by a running request is shared.</li>
+<li>When a request completes, it frees its blocks tail first. The head of a prefix is therefore evicted last.</li>
+<li>For each added wait <code>W</code>, turn <code>k</code> of a session (counting from 0) starts and completes <code>(k + 1) x W</code> later than in the trace. This carries the delay into later turns.</li>
+</ul>
+<p>The implementation uses one-pass LRU stack distances. One pass gives the hit share at every cache size for one wait. Each added wait needs another pass. After measurement, each delayed share is lowered where needed so that it never rises with the wait, and no share falls as the cache grows. The output records the largest such adjustment.</p>
+<p><strong>What capacity means here.</strong> The curve's cache size counts blocks that no running request holds, which is how Lamport's sizers measure an instance's cache. A block in use keeps its place in the LRU order until it is freed again. Against an engine free list of the same size, this serves at most what the engine does. It is <strong>not</strong> a lower bound against a KV pool of that total size, because running requests also draw on the pool.</p>
+<h3>The wait-coupled solve</h3>
+<p>With a delayed curve, each prefill and colocated pool has two unknowns that depend on each other: the wait its queue produces, and the hit rate at that wait.</p>
+<p>For a trial wait <code>w</code>, the sizer:</p>
+<ol>
+<li>reads the curve at <code>w</code>;</li>
+<li>solves the instance's cache size and rate together, since a higher rate means the same memory holds fewer seconds of traffic;</li>
+<li>computes the mean wait that the resulting rate gives. At a TTFT-bound rate, this is the slack left in the TTFT budget after prefill and any cache restore.</li>
+</ol>
+<p>Waiting longer costs hits, which costs prefill time, which leaves less room to wait. The sizer finds the consistent <code>w</code> by bisection between 0 and the TTFT budget, to 1 ms.</p>
+<p>The root is unique when the wait produced falls as <code>w</code> grows, which holds at a TTFT-bound rate with a single cache tier. With a lower cache tier, fewer hits also mean less KV to restore. That can break the property, and bisection then finds one root of several.</p>
+<p>The result is a steady state of the queue. It does not describe the collapse a burst can start. The all-miss flag covers that risk, and only as a flag.</p>
+<p>The pool's line reports both hit rates, at the solved wait and at zero wait. If the wait is past the curve's longest measured one, the value is extrapolated and the line says so.</p>
+<h3>How much it changes capacity</h3>
+<p><strong>All figures in this table are analytic model estimates.</strong> The cost model was uncalibrated. Setup: Qwen3-Next-80B-A3B on 8x H200, TPOT 50 ms, FreeInference days 0-4 with the trace's own lengths, waits measured up to 16 s. "Without" reads the curve at the trace's own timing. "With" reads each pool's hit rate at its own wait.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>TTFT target</th>
+<th>Layout</th>
+<th>Without (req/s)</th>
+<th>With (req/s)</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 s</td>
+<td>Colocated</td>
+<td>28.04</td>
+<td>24.35</td>
+<td>-13.2%</td>
+</tr>
+<tr>
+<td>10 s</td>
+<td>Disaggregated</td>
+<td>23.54</td>
+<td>19.69</td>
+<td>-16.4%</td>
+</tr>
+<tr>
+<td>4 s</td>
+<td>Colocated</td>
+<td>27.91</td>
+<td>26.63</td>
+<td>-4.6%</td>
+</tr>
+<tr>
+<td>4 s</td>
+<td>Disaggregated</td>
+<td>23.54</td>
+<td>22.72</td>
+<td>-3.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the 10 s target, the disaggregated prefill pool waits 9.9 s and its estimated hit share falls from 86% to 75%. At 4 s, it waits 3.9 s.</p>
+<p>Our planned threshold for "this matters" was a 10% change in capacity. It is passed at the 10 s target and not at 4 s. These plans spend nearly the whole TTFT budget waiting, which is the case where the effect is largest.</p>
+<h2>Limits, and what we do not claim</h2>
+<p><strong>The evidence</strong></p>
+<ul>
+<li>One trace for the session results. A second trace may behave differently.</li>
+<li>The held-out hit level failed its 5-point gate.</li>
+<li>The capacity changes are model estimates. We have not confirmed them on a running engine or with an independent closed-loop simulator.</li>
+<li>Prefix hit curves have not been validated against hardware.</li>
+</ul>
+<p><strong>The model</strong></p>
+<ul>
+<li>The delay model is crude. Every turn is shifted by the same mean wait. Delay variance, changes in service time and preemption are not represented.</li>
+<li>The solve gives a steady state. It does not say which state a real system reaches if several exist.</li>
+<li>Lamport does not predict how long a flagged plan holds after a burst, or whether it recovers. That needs a session replay in the simulator and is a follow-up (<a href="https://github.com/inferphysics/lamport/issues/485">issue #485</a>). Above the all-miss rate, under Theorem 1's assumptions, no permanent recovery guarantee is possible.</li>
+<li>The router is assumed to be prefix-aware. Random routing is not modelled.</li>
+<li>Treating <code>k</code> instances as one cache <code>k</code> times as large is slightly optimistic. In a simulated check on the first 4,000 requests of each Mooncake trace, splitting across 8 instances cost up to 0.013 of hit share.</li>
+<li>A curve assumes that more traffic comes from more sessions with the same reuse pattern. Faster sessions or a different user mix need their own trace.</li>
+</ul>
+<p><strong>Claims</strong></p>
+<p>We do not claim the feedback between queueing and reuse, the all-miss boundary, one-pass stack distances for prefix caches, or any new method. What Lamport does is read each plan's own wait against hit curves measured on a session trace, offline, and print the all-miss rate next to the plan.</p>
+<h2>Prior art and credit</h2>
+<p><strong>The all-miss boundary used here comes from Theorem 1 of <em>Prefix-Cache Thrashing</em>, <a href="https://arxiv.org/abs/2612.29390">arXiv 2612.29390</a>.</strong> The same paper gives the session-cap result and finite-time bounds on trapping and recovery.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Work</th>
+<th>What it contributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SALT, <a href="https://arxiv.org/abs/2612.11196">arXiv 2612.11196</a></td>
+<td>States that queueing lengthens the gap between turns so more contexts are evicted before reuse. Gives an online session-admission gate and a drain analysis.</td>
+</tr>
+<tr>
+<td>RampMeter, <a href="https://arxiv.org/abs/2612.38927">arXiv 2612.38927</a></td>
+<td>Studies KV capacity metastability. Its closed-loop trace replay lets slower calls delay the rest of a session.</td>
+</tr>
+<tr>
+<td><em>When Cache Pressure Becomes a Trap</em>, <a href="https://arxiv.org/abs/2611.02543">arXiv 2611.02543</a></td>
+<td>A fluid model with a measured hit-rate curve, stable and unstable equilibria, and drain times.</td>
+</tr>
+<tr>
+<td><em>Bursts That Outlast Themselves</em>, <a href="https://arxiv.org/abs/2611.13412">arXiv 2611.13412</a></td>
+<td>A closed-loop account of the resident set and a drain condition.</td>
+</tr>
+<tr>
+<td><em>Inside the Trap</em>, <a href="https://arxiv.org/abs/2611.08902">arXiv 2611.08902</a></td>
+<td>A fluid model of the all-miss regime.</td>
+</tr>
+<tr>
+<td><em>Improving Hit Ratios</em>, <a href="https://arxiv.org/abs/2609.02027">arXiv 2609.02027</a></td>
+<td>A mean-field LRU hit-ratio model for multi-turn conversations, with inter-turn times independent of delay.</td>
+</tr>
+<tr>
+<td>KVSET, <a href="https://arxiv.org/abs/2609.27746">arXiv 2609.27746</a></td>
+<td>One-pass stack-distance hit rates for many KV cache capacities.</td>
+</tr>
+<tr>
+<td><em>When Fancy Eviction Fails</em>, <a href="https://arxiv.org/abs/2609.28870">arXiv 2609.28870</a></td>
+<td>A simulator that enforces request-level block residency, studied on FreeInference and other traces.</td>
+</tr>
+<tr>
+<td>EfficientAgent, <a href="https://arxiv.org/abs/2609.33762">arXiv 2609.33762</a></td>
+<td>Uses queue-stretched reuse distances to size a host cache tier for agents before deployment.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The FreeInference trace is by harvardMadsys (CC-BY-4.0). The <code>lcp</code> trace format is from <a href="https://github.com/cacheMon/PrefixSim">PrefixSim</a>.</p>
+<h2>How to use it</h2>
+<h3>Build from source</h3>
+<p>The session curves and the all-miss flag are on the main branch and listed as unreleased in the changelog. The 0.5.0 wheel predates them. You need Rust 1.89 or later, <a href="https://docs.astral.sh/uv/">uv</a>, CMake and libclang.</p>
+<pre><code class="language-bash">git clone https://github.com/inferphysics/lamport
+cd lamport
+uv sync
+uv run maturin develop --uv --release
+</code></pre>
+<h3>See the all-miss rate</h3>
+<p>Any workload with a <code>prefix_cache</code> entry reports it. The shipped Mooncake workloads have one.</p>
+<pre><code class="language-bash">uv run lamport pd \
+  --model models/llama-3.1-8b \
+  --machine machines/h100x8-nvlink.yaml \
+  --workload workloads/mooncake-toolagent.yaml \
+  --ttft-target-ms 2000 --tpot-target-ms 50
+</code></pre>
+<p>Without <code>--calibration</code>, the output is an uncalibrated model estimate and says so. Add <code>--calibration public</code> or your own fit. To plan an engine that runs with prefix caching off, add <code>--no-prefix-cache</code>.</p>
+<h3>Fit a session curve</h3>
+<p>The script reads <code>lcp</code> traces. It needs Python 3.14 and about 2 GB of memory for the whole FreeInference trace.</p>
+<pre><code class="language-bash">uv run --no-sync python experiments/prefix_cache/sessions.py \
+    data/traces/prefixcache/freeinference.lcp.zst \
+    --days 0 4 --delays 0.5 1 2 4 8 12 16 \
+    --out freeinference_days0-4.json
+</code></pre>
+<p>For your own traffic, call <code>lamport.prefix.curve_from_sessions</code> directly. Each request needs <code>start_s</code>, <code>complete_s</code>, <code>session</code>, <code>input_length</code> and <code>hash_ids</code> (one prefix-chained ID per block of <code>hash_tokens</code> tokens).</p>
+<h3>Plan with it</h3>
+<p>The script writes a curve, not a whole workload. Put the JSON object under <code>prefix_cache</code> in a <code>workload-v1</code> file, together with your prompt and output lengths, or your <code>[prompt, output]</code> pairs under <code>requests</code>. Then run:</p>
+<pre><code class="language-bash">uv run lamport pd \
+  --model models/qwen3-next-80b-a3b \
+  --machine machines/h200x8-nvlink.yaml \
+  --workload my-agents.yaml \
+  --ttft-target-ms 10000 --tpot-target-ms 50
+</code></pre>
+<p>To see what the coupling changes, run it again with <code>delay_s</code> and <code>hit_delayed</code> removed from the file.</p>
+<h3>Reading the result</h3>
+<ul>
+<li><strong>"the rate relies on hits"</strong>: decide whether that is acceptable. Options include planning at or below the all-miss rate, or capping sessions. Lamport does not implement a session cap; see 2612.29390 and SALT.</li>
+<li><strong>A large gap between the hit rate at the solved wait and at 0 ms</strong>: the plan is spending its TTFT budget in the queue. Try a tighter TTFT target and compare.</li>
+<li><strong>"extrapolated past the curve's longest measured wait"</strong>: refit with longer delays.</li>
+</ul>
+<h2>Reproducing the results</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>How to reproduce</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mooncake hit-share table (1.1)</td>
+<td>Mooncake traces at revision <code>kvcache-ai/Mooncake@2e4f2c8</code>; <code>experiments/fit_workloads.py</code> writes the workload curves.</td>
+</tr>
+<tr>
+<td>Think gap, reuse share, TTL comparison, engine order</td>
+<td>From the FreeInference trace. See <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0025-session-cache-and-wait.md">decision 0025</a>. We did not find a dedicated script for these comparisons in the repository.</td>
+</tr>
+<tr>
+<td>Cost of waiting and held-out test</td>
+<td>Run the command in 6.3 with <code>--days 0 4</code>, then again for days 4-7, and compare <code>hit</code> with <code>hit_delayed</code>.</td>
+</tr>
+<tr>
+<td>All-miss flags</td>
+<td>Run the command in 6.2 for <code>mooncake-toolagent</code> and <code>mooncake-conversation</code>, on <code>h100x8-nvlink</code> and <code>a100x8-nvlink</code>.</td>
+</tr>
+<tr>
+<td>Capacity table (3.4)</td>
+<td>Follow 6.3 and 6.4 with targets of 10,000 ms and 4,000 ms. The comparison is reproduced by <code>experiments/prefix_cache/session_capacity.py</code> (after <code>experiments/prefix_cache/sessions.py</code>).</td>
+</tr>
+<tr>
+<td>Router check</td>
+<td><code>experiments/prefix_cache/check_affinity.py</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>We re-ran the four 6.2 commands on 2026-12-31 and got the 4 of 8 result, with a largest excess of 26%.</p>
+<p>The copy of <code>freeinference.lcp.zst</code> in our working tree has SHA-256 <code>39f75bbba1ce912546517802719ef7742d0db7fa53dcbc66681bba090aa5d1f7</code>. The fitting script records the first 16 hex digits of the hash in the curve's <code>source</code> field, so you can tell which file a curve came from.</p>
+<p>The change described here is <a href="https://github.com/inferphysics/lamport/pull/484">pull request #484</a>.</p>
