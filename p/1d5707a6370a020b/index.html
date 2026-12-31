@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Lamport · Briefing</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#050605;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;display:none !important}
+#deck>section.cur{display:flex !important}
+x-shape{display:block}
+x-shape[kind=arrow-right]{clip-path:polygon(0 35%,65% 35%,65% 0,100% 50%,65% 100%,65% 65%,0 65%)}
+#bar{position:fixed;right:20px;bottom:16px;font:13px 'JetBrains Mono',monospace;color:#7d847a;user-select:none}
+#bar button{background:none;border:1px solid #262b28;color:#aab1a7;border-radius:6px;padding:4px 10px;margin-left:6px;cursor:pointer;font:inherit}
+@media print{@page{size:1920px 1080px;margin:0} html,body{overflow:visible;height:auto;background:none} #deck{position:static;transform:none!important} #deck>section{position:relative;display:flex!important;break-after:page} #bar{display:none} *{animation:none!important}}
+</style>
+<style>:root{--bg:#090b0a;--panel:#121614;--line:#262b28;--text:#f2f4ef;--soft:#aab1a7;--mute:#7d847a;--accent:#a9cc72;--lbg:#f6f7f4;--lline:#d9ddd3;--ltext:#141614;--lsoft:#3b3f3a;--laccent:#4a7a16}
+section{padding:128px;background:var(--bg);color:var(--text);font-family:'Inter',Arial,sans-serif;box-sizing:border-box;display:flex;flex-direction:column}
+section.light{background:var(--lbg);color:var(--ltext)}
+h1,h2,h3{font-family:'Inter',Arial,sans-serif;margin:0;letter-spacing:-0.03em}
+h1{font-size:180px;line-height:.95;font-weight:600}
+h2{font-size:72px;line-height:1.08;font-weight:600;margin-bottom:0}
+h3{font-size:48px;line-height:1.12;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:28px}
+.light .eyebrow{color:var(--laccent)}
+.lead{font-size:48px;line-height:1.22;color:var(--soft);letter-spacing:-0.01em}
+.body{font-size:32px;line-height:1.4;color:var(--soft)}
+.light .body{color:var(--lsoft)}
+.label{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+.label.on{color:var(--accent)}
+.light .label{color:#6b7069}
+.light .label.on{color:var(--laccent)}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.cols{display:flex;gap:56px}
+.col{flex:1;border-top:2px solid var(--line);padding-top:40px;display:flex;flex-direction:column;gap:20px}
+.col.on{border-top-color:var(--accent)}
+.light .col{border-top-color:var(--lline)}
+.light .col.on{border-top-color:var(--laccent)}
+.vcols{display:flex}
+.vcol{flex:1;padding:0 48px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:24px}
+.vcol:first-child{padding-left:0;border-left:none}
+.light .vcol{border-left-color:var(--lline)}
+.huge{font-size:168px;line-height:.95;font-weight:600;letter-spacing:-0.045em;color:var(--accent)}
+.light .huge{color:var(--laccent)}
+.price{font-size:96px;line-height:1;font-weight:600;letter-spacing:-0.04em}
+.on .price{color:var(--accent)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:48px;box-sizing:border-box}
+.box.on{border-color:var(--accent);background:#141b0d}
+.light .box{background:transparent;border-color:var(--lline)}
+.light .box.on{background:var(--laccent);border-color:var(--laccent);color:var(--lbg)}
+.light .box.on .body{color:#e6efd9}
+.list p{font-size:36px;font-weight:500;padding:22px 0;border-bottom:1px solid var(--line)}
+.list p:first-child{border-top:1px solid var(--line)}
+.list.on p{color:var(--accent)}
+.foot{border-top:1px solid var(--line);padding-top:32px;display:flex;justify-content:space-between;align-items:baseline}
+.light .foot{border-top-color:var(--lline)}
+.mono{font-family:'JetBrains Mono','Courier New',monospace;font-size:24px;color:var(--mute)}
+.light .mono{color:#5b6058}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.4s}.d5{animation-delay:.5s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+</style>
+</head><body>
+<div id="deck">
+<section id="cover">
+<p class="eyebrow">ZenEdgeX · Partner and advisor briefing</p>
+<div class="stage">
+<h1 class="rise d1">Lamport</h1>
+<p class="lead rise d2" style="width:1180px;margin-top:48px">Plan LLM deployments across GPUs and AI accelerators, before buying the hardware.</p>
+</div>
+<div class="foot rise d3"><p style="font-size:32px;font-weight:500">Gopalakrishna Sunkara <span style="color:#7d847a">·</span> <span style="color:#a9cc72">hello@zenedgex.in</span></p><p class="mono">Open source · Apache-2.0 · December 2026</p></div>
+
+</section>
+<section id="problem">
+<p class="eyebrow">The problem</p>
+<h2>Today, teams find out after they buy</h2>
+<div class="stage">
+<div class="cols">
+<div class="col rise d1"><p class="label">01</p><h3>Rules of thumb</h3></div>
+<div class="col rise d2"><p class="label">02</p><h3>Buy hardware</h3></div>
+<div class="col rise d3"><p class="label">03</p><h3>Deploy and measure</h3></div>
+<div class="col on rise d4"><p class="label on">04</p><h3 style="color:#a9cc72">Wrong? Too late.</h3></div>
+</div>
+</div>
+<div class="foot rise d5"><p class="body" style="width:1300px">Mixed GPU and accelerator fleets, in production since December 2026, make the guess harder.</p></div>
+
+</section>
+<section id="what">
+<p class="eyebrow">What Lamport is</p>
+<h2>A planner that answers before you buy</h2>
+<div class="stage">
+<div style="display:flex;align-items:center;gap:40px">
+<div class="list rise d1" style="width:440px"><p class="label" style="font-size:24px;font-weight:400;border:none;padding:0 0 16px">In</p><p>Model</p><p>Traffic</p><p>Latency targets</p><p>Hardware options</p></div>
+<x-shape kind="arrow-right" style="width:56px;height:28px;background:#7d847a;flex:none"></x-shape>
+<div class="box on rise d2" style="flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:72px">Lamport</h3><p class="mono" style="margin-top:28px;line-height:1.7;color:#aab1a7">physics cost model<br>exact search<br>load simulation</p></div>
+<x-shape kind="arrow-right" style="width:56px;height:28px;background:#a9cc72;flex:none"></x-shape>
+<div class="list on rise d3" style="width:480px"><p class="label on" style="font-size:24px;font-weight:400;border:none;padding:0 0 16px">Out</p><p>Cheapest plan</p><p>Proof it’s cheapest</p><p>What limits it</p><p>Launch config</p></div>
+</div>
+</div>
+
+</section>
+<section id="how">
+<p class="eyebrow">What makes it different</p>
+<h2>Four things no other open planner does together</h2>
+<div class="stage">
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:96px;row-gap:72px">
+<div class="col rise d1"><p class="label on">01</p><h3>Proves the answer</h3><p class="body">Cheapest on the grid, with a confidence level</p></div>
+<div class="col rise d2"><p class="label on">02</p><h3>Plans for the tail</h3><p class="body">P99 latency under real traffic, not averages</p></div>
+<div class="col rise d3"><p class="label on">03</p><h3>Plans mixed fleets</h3><p class="body">GPUs with accelerators: how many of each</p></div>
+<div class="col rise d4"><p class="label on">04</p><h3>Sizes chips pre-silicon</h3><p class="body">Memory and bandwidth before tape-out</p></div>
+</div>
+</div>
+
+</section>
+<section id="mixed">
+<p class="eyebrow">Mixed fleets</p>
+<h2>When does an accelerator beside GPUs pay?</h2>
+<div class="stage">
+<div style="display:flex;align-items:stretch;gap:32px">
+<p class="label rise d1" style="flex:none;align-self:center">Requests</p>
+<x-shape kind="arrow-right" style="width:56px;height:28px;background:#7d847a;flex:none;align-self:center"></x-shape>
+<div class="box rise d2" style="flex:1;padding:56px 48px"><p class="label" style="margin-bottom:16px">Prefill</p><h3 style="font-size:48px;white-space:nowrap">GPU pool</h3></div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px" class="rise d3"><p class="label on">KV cache</p><x-shape kind="arrow-right" style="width:140px;height:28px;background:#a9cc72"></x-shape></div>
+<div class="box on rise d3" style="flex:1;padding:56px 48px"><p class="label on" style="margin-bottom:16px">Decode</p><h3 style="font-size:48px;white-space:nowrap">Accelerator pool</h3></div>
+<x-shape kind="arrow-right" style="width:56px;height:28px;background:#7d847a;flex:none;align-self:center"></x-shape>
+<p class="label rise d4" style="flex:none;align-self:center">Tokens</p>
+</div>
+</div>
+<div class="cols rise d5">
+<div class="col on"><p class="label on">Lamport answers</p><h3 style="font-size:40px">How many of each</h3></div>
+<div class="col on"><p class="label on">&nbsp;</p><h3 style="font-size:40px">The split on each</h3></div>
+<div class="col on"><p class="label on">&nbsp;</p><h3 style="font-size:40px">The price ratio where it pays</h3></div>
+</div>
+
+</section>
+<section id="evidence" class="light">
+<p class="eyebrow">Evidence</p>
+<h2>Checked against public measurements</h2>
+<div class="stage">
+<div class="vcols">
+<div class="vcol rise d1"><p class="huge">98.9%</p><p class="body">of clearly separated plan pairs ranked correctly</p></div>
+<div class="vcol rise d2"><p class="huge">6%</p><p class="body">error after calibration, against 20% before</p></div>
+<div class="vcol rise d3"><p class="huge">461</p><p class="body">tok/s, SambaNova’s published Llama-70B speed, reproduced</p></div>
+</div>
+</div>
+<div class="foot rise d4"><p class="body"><b style="color:#141614;font-weight:600">Not yet proven:</b> measured gains on a customer’s hardware. Pilots close that.</p><p class="mono">6 GPU machines · NVIDIA and AMD</p></div>
+
+</section>
+<section id="customers">
+<p class="eyebrow">Target customers</p>
+<h2>Operators adopt it free; chip vendors pay</h2>
+<div class="stage">
+<div class="cols">
+<div class="col rise d1"><p class="label">Adopts · free</p><h3>Operators and neoclouds</h3><p class="body">Plan fleets with the open tool, and validate the model</p></div>
+<div class="col on rise d2" style="flex:1.25"><p class="label on">Pays · primary</p><h3>Accelerator vendors</h3><p class="body">Pre-sales size customer deployments. Architecture teams size the next chip.</p></div>
+<div class="col rise d3"><p class="label on">Pays · per study</p><h3>Investors and buyers</h3><p class="body">Neutral chip comparisons on their own workloads</p></div>
+</div>
+</div>
+
+</section>
+<section id="vendors">
+<p class="eyebrow">Vendor response</p>
+<h2>Two accelerator vendors engaged</h2>
+<div class="stage" style="justify-content:flex-end;padding-top:64px">
+<div class="cols" style="gap:40px;flex:1">
+<div class="box rise d1" style="flex:1;display:flex;flex-direction:column;justify-content:space-between"><div><p class="label" style="margin-bottom:24px">Collaboration meeting</p><p class="price">SambaNova</p></div><p class="label on">Positive · pilot in discussion</p></div>
+<div class="box rise d2" style="flex:1;display:flex;flex-direction:column;justify-content:space-between"><div><p class="label" style="margin-bottom:24px">Engineering exchange on RNGD</p><p class="price">FuriosaAI</p></div><p class="label on">Positive · pilot in discussion</p></div>
+</div>
+</div>
+<div class="foot rise d3" style="margin-top:48px"><p class="mono">Also in technical threads: Tenstorrent, Rebellions</p></div>
+
+</section>
+<section id="traction">
+<p class="eyebrow">Open source</p>
+<h2>Built in public since 5 December</h2>
+<div class="stage">
+<div class="vcols">
+<div class="vcol rise d1" style="padding:0 40px 0 0"><p class="price" style="color:#a9cc72">v0.5</p><p class="body">latest release</p></div>
+<div class="vcol rise d2" style="padding:0 40px"><p class="price" style="color:#a9cc72">250</p><p class="body">merged pull requests</p></div>
+<div class="vcol rise d3" style="padding:0 40px"><p class="price" style="color:#a9cc72">22</p><p class="body">contributors</p></div>
+<div class="vcol rise d4" style="padding:0 40px"><p class="price" style="color:#a9cc72">6</p><p class="body">GPU machines calibrated</p></div>
+<div class="vcol rise d5" style="padding:0 0 0 40px"><p class="price" style="color:#a9cc72">4</p><p class="body">research papers</p></div>
+</div>
+</div>
+<div class="foot"><p class="mono">github.com/inferphysics/lamport</p><p class="mono">zenedgex.in/research</p></div>
+
+</section>
+<section id="model">
+<p class="eyebrow">Business model</p>
+<h2>Open core: the planner is free, calibration is paid</h2>
+<div class="stage">
+<div class="cols">
+<div class="col rise d1"><p class="label">Open</p><p class="price">Free</p><p class="body">The planner, for everyone</p></div>
+<div class="col rise d2"><p class="label">Per engagement</p><p class="price">$50–200k</p><p class="body">Pilot or sizing study</p></div>
+<div class="col on rise d3"><p class="label on">Per vendor, per year</p><p class="price">$100–500k</p><p class="body">Licence: calibrated models, support</p></div>
+</div>
+</div>
+<div class="foot rise d4"><p class="body">Plus diligence studies for investors and buyers, $20–75k each.</p><p class="mono">Prices are hypotheses</p></div>
+
+</section>
+<section id="competition" class="light">
+<p class="eyebrow">Competition</p>
+<h2>The neutral, private corner is empty</h2>
+<div style="flex:1;display:grid;grid-template-columns:280px 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:24px;margin-top:56px;min-height:0">
+<div></div>
+<p class="label" style="align-self:end">One vendor</p>
+<p class="label" style="align-self:end">Any vendor</p>
+<p class="label" style="align-self:center">Runs privately</p>
+<div class="box rise d1" style="display:flex;flex-direction:column;justify-content:center;padding:40px"><h3 style="font-size:40px">NVIDIA AIConfigurator</h3><p class="body" style="margin-top:8px">Vendors’ in-house tools</p></div>
+<div class="box on rise d2" style="display:flex;flex-direction:column;justify-content:center;padding:40px"><h3 style="font-size:56px">Lamport</h3><p class="body" style="margin-top:8px">Open, neutral, with proofs</p></div>
+<p class="label" style="align-self:center">Hosted service</p>
+<div class="box rise d3" style="display:flex;flex-direction:column;justify-content:center;padding:40px"><h3 style="font-size:40px">Vendor clouds</h3></div>
+<div class="box rise d4" style="display:flex;flex-direction:column;justify-content:center;padding:40px"><h3 style="font-size:40px">Gimlet Labs</h3><p class="body" style="margin-top:8px">Mixed-vendor inference cloud</p></div>
+</div>
+
+</section>
+<section id="plan">
+<p class="eyebrow">2027 plan</p>
+<h2>From conversations to paying vendors</h2>
+<div class="stage">
+<div class="cols">
+<div class="col on rise d1"><p class="label on">March 2027</p><h3 style="font-size:56px">Two vendor reviews</h3></div>
+<div class="col on rise d2"><p class="label on">June 2027</p><h3 style="font-size:56px">First paid pilot or LOI</h3></div>
+<div class="col on rise d3"><p class="label on">December 2027</p><h3 style="font-size:56px">Two to three paying vendors</h3></div>
+</div>
+</div>
+<div class="foot rise d4"><p class="body">No pilot or LOI by June 2027: Lamport stays open research, not a company.</p></div>
+
+</section>
+<section id="ask">
+<p class="eyebrow">The ask</p>
+<h2>Who we are looking for</h2>
+<div class="stage">
+<div class="cols">
+<div class="col on rise d1"><p class="label on">Partner</p><h3>Sales and field application veteran</h3><p class="body">To own vendor relationships and run pilots</p></div>
+<div class="col rise d2"><p class="label">Advisors</p><h3>Chip architecture and go-to-market</h3><p class="body">For inference infrastructure</p></div>
+<div class="col rise d3"><p class="label">Introductions</p><h3>Accelerator vendor teams</h3><p class="body">Performance and solutions leads</p></div>
+</div>
+</div>
+<div class="foot rise d4"><p style="font-size:48px;font-weight:600;letter-spacing:-0.02em">Gopalakrishna Sunkara</p><p style="font-family:'JetBrains Mono','Courier New',monospace;font-size:36px;color:#a9cc72">hello@zenedgex.in</p></div>
+
+</section>
+</div>
+<div id="bar"><span id="n"></span><button id="pv" aria-label="Previous slide">&larr;</button><button id="nx" aria-label="Next slide">&rarr;</button></div>
+<script>
+const S=[...document.querySelectorAll('#deck>section')],d=document.getElementById('deck');let i=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);d.style.transform=`scale(${k}) translate(-50%,-50%)`;d.style.transformOrigin='0 0';d.style.left='50%';d.style.top='50%';}
+function go(j){i=Math.max(0,Math.min(S.length-1,j));S.forEach((s,k)=>s.classList.toggle('cur',k===i));document.getElementById('n').textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1));}
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);if(e.key==='Home')go(0);if(e.key==='End')go(S.length-1);});
+document.getElementById('nx').onclick=()=>go(i+1);document.getElementById('pv').onclick=()=>go(i-1);
+d.addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+fit();go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
