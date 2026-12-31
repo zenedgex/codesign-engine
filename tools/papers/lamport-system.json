@@ -1,0 +1,7 @@
+{
+ "title": "Lamport: exact, auditable deployment planning for LLM serving",
+ "subtitle": "What the planner does end to end, why each stage is built that way, and where its guarantees stop",
+ "date": "2026-12-31",
+ "summary": "Lamport derives parallel splits, memory placement, pool sizes and fleet allocations for LLM serving from a model config, a machine file and a workload. The paper describes each algorithm, the held-out accuracy of public calibrations and the limits of the exactness claims.",
+ "words": 6377
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Planning mixed-vendor LLM fleets: prefill/decode pairing, links and an exact fleet solve",
+  "subtitle": "How Lamport sizes deployments across machine types: a deployment graph, a two-level solve, link queueing and a robust pick",
+  "date": "2026-12-31",
+  "summary": "How Lamport plans fleets that run prefill and decode on different machine types, using an exact per-pool search, an outer integer program with explicit links, and an opt-in pick against model error. The paper states what is uncalibrated, which gates failed and that no mixed fleet has yet been measured.",
+  "words": 6702
+}

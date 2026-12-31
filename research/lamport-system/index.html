@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lamport derives parallel splits, memory placement, pool sizes and fleet allocations for LLM serving from a model config, a machine file and a workload. The paper describes each algorithm, the held-out accuracy of public calibrations and the limits of the exactness claims.">
+<meta property="og:title" content="Lamport: exact, auditable deployment planning for LLM serving">
+<meta property="og:description" content="Lamport derives parallel splits, memory placement, pool sizes and fleet allocations for LLM serving from a model config, a machine file and a workload. The paper describes each algorithm, the held-out accuracy of public calibrations and the limits of the exactness claims.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/lamport-system/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/lamport-system/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Lamport: exact, auditable deployment planning for LLM serving</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1f54cac852">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article paper"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Lamport: exact, auditable deployment planning for LLM serving</h1>
+  <p class="paper__sub">What the planner does end to end, why each stage is built that way, and where its guarantees stop</p>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team, ZenEdgeX</span><span>Research paper</span><a class="paper__pdf" href="lamport-system.pdf">Download PDF</a></div>
+  <div class="prose">
+<p class="kicker">Lamport research paper · December 2026</p>
+
+<section class="abstract"><h2>Abstract</h2><p>Deploying a large language model means choosing a parallel split, a memory placement, pool sizes and hardware. Lamport is an open-source planner and sizer that derives these choices from a model's configuration, a machine file and a workload. It costs each engine step analytically, searches splits with lower-bound pruning, places weights and KV cache with a mixed-integer program, sizes pools with queueing models and allocates a fleet with a second integer program. It can check P99 targets by replicated simulation and write engine and orchestrator files. This paper describes each stage, why it is built that way, and where its guarantees stop. Exactness is relative to the cost model and the enumerated choices. Accuracy depends on calibration. Without it, decode time is 40 to 57% too optimistic against 734 published vLLM measurements on six GPU nodes. With public calibrations, median error for a model held out of the fit is 7 to 9% on four GPUs, 15% on MI300X and 21% on MI325X. Plans predicted within 10% of each other are reported as ties. We also report what was measured on hardware and which predictions remain unmeasured.</p></section>
+
+<h2>1. Introduction</h2>
+
+<h3>1.1 The problem</h3>
+<p>An operator who wants to serve a model must answer several coupled questions. How many tensor-parallel, data-parallel, pipeline and expert-parallel ranks? Which tensors sit in which memory? Should prefill and decode run in separate pools, and how many instances of each? Would another machine be cheaper? The answers interact. A wider split shortens reads but adds collectives. A larger batch raises throughput but needs more KV cache. Free KV memory also serves as a prefix cache, which changes how much prefill a pool must do.</p>
+<p>Common practice is to benchmark candidates on real hardware, or to simulate them from profiles measured on that hardware <a href="#ref-1">[1]</a> <a href="#ref-2">[2]</a>. Both need the hardware and engineering time, and neither applies to a chip that does not yet exist. Lamport takes the analytic route. It reads the model and the machine as data, computes the cost of each step, and searches over that model. Measurements enter as calibration, which refines a few machine parameters.</p>
+
+<h3>1.2 Approach</h3>
+<p>Three principles shape the design. First, there is one cost model, used by the planner, the sizer and the simulator, so they cannot disagree about physics <a href="#ref-20">[20]</a>. Second, the search over that model is exact where we can prove it, and labelled where it is not. Third, the answer must be auditable: every machine figure carries a source and a confidence level, the deployment record carries hashes of its inputs, and the same inputs give the same plan.</p>
+<p>Lamport does not serve traffic. It plans and sizes, then hands launch settings to engines and orchestrators <a href="#ref-21">[21]</a>.</p>
+
+<h3>1.3 Contributions</h3>
+<p>Most of Lamport's individual methods are known, and we cite them. To our knowledge, and in a limited literature screen, we did not find one offline planner that combines the following. This is a statement about the combination, not about any single technique.</p>
+<ul>
+<li>An analytic step cost model over an exact per-layer inventory and a sourced machine description, with a second reference implementation as its test oracle.</li>
+<li>A pruned split search with exact memory placement, made canonical so that solver noise cannot change the plan.</li>
+<li>Pool sizing and a fleet-level integer solve built on those plans, with P99 checks and prefix caches.</li>
+<li>Calibration from published results with held-out error, and a tie band measured from paired errors.</li>
+</ul>
+<p>The code is Apache-2.0 at <a href="https://github.com/inferphysics/lamport">github.com/inferphysics/lamport</a>. This paper describes the repository as of late December 2026: version 0.5.0 and the changes merged after it <a href="https://github.com/inferphysics/lamport/blob/main/CHANGELOG.md">(CHANGELOG)</a>.</p>
+
+<h2>2. Problem model</h2>
+
+<h3>2.1 Inputs</h3>
+<p class="tcap">Table 1. Lamport's inputs.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Input</th><th>Content</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>Per-layer attention, feed-forward, expert and state shapes</td><td>Hugging Face <code>config.json</code></td></tr>
+<tr><td>Machine</td><td>Memory paths and tiers, links, shared nodes, peak compute, each with a source and confidence</td><td>Machine file</td></tr>
+<tr><td>Workload</td><td>Concurrency, prompt and output lengths, optional prefix-cache curve</td><td>Workload file</td></tr>
+<tr><td>Calibration</td><td>Achieved bandwidth, hop latency, overheads and efficiencies, with intervals</td><td>Own measurements or published results</td></tr>
+<tr><td>Targets</td><td>TTFT and TPOT, mean or P99; optionally a request rate and prices</td><td>Operator</td></tr>
+</tbody>
+</table></div>
+
+<p><b>The model inventory.</b> A model adapter turns the configuration into layer groups <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/model/hf.rs">(hf.rs)</a>. Adapters cover dense grouped-query attention, sliding and chunked windows, mixture-of-experts, latent attention (MLA), several linear-attention hybrids, sparse and compressed attention, and Mamba-2 hybrids. Every field an adapter uses is required and checked, and an unknown <code>model_type</code> is refused. The configuration is hashed. For every pinned model in the accuracy statement, parameter counts equal the published checkpoint's safetensors index to the element <a href="#ref-22">[22]</a>. Exact counts matter because placement and capacity are decided in bytes.</p>
+
+<p><b>The machine file.</b> A device is described by access paths, each with bandwidth and latency, and by memory tiers on those paths, each with capacity, allowed uses and KV formats. A topology lists link levels, and shared nodes such as host DRAM cap the sum of traffic through them. Peak compute is listed per number format. The <code>cost_kind</code> field selects the step semantics: layer-by-layer for GPUs, spatial dataflow for chips such as the SN40L <a href="#ref-19">[19]</a>, or in-memory compute, where resident weights cost no read <a href="#ref-23">[23]</a>. A figure marked <code>assumed</code> stays visible as assumed.</p>
+
+<p><b>The workload.</b> Lengths are a fixed value, a distribution or samples. The shipped trace workloads keep the trace's own lengths as 1,024 equal-count strata. A workload may also carry a <code>prefix_cache</code>: a fixed hit rate, or a hit-share curve measured on a session trace (Section 7). Arrival burstiness is not a workload field; it enters only in the P99 simulation.</p>
+
+<p><b>The calibration.</b> A calibration file overrides a small set of machine parameters and records its intervals. Its hash goes into the plan.</p>
+
+<h3>2.2 Decisions</h3>
+<p>Within one instance Lamport chooses the split (<code>tp</code>, <code>dp</code>, <code>pp</code>, expert parallelism, in-flight groups, redundant experts), the stage boundaries and the placement of weights, experts and KV cache across tiers. Above that it chooses the decode batch, colocated or disaggregated pools, instance counts, which machines run which role, and, for sizing, which machine to buy.</p>
+
+<figure id="fig-1"><svg viewBox="0 0 720 340" role="img" aria-label="Lamport turns model, machine, workload and calibration into plans, pools, a fleet allocation and engine files" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<defs><marker id="arr-lamport-system-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="10" y="20" width="130" height="40"/><rect x="10" y="74" width="130" height="40"/><rect x="10" y="128" width="130" height="40"/><rect x="10" y="182" width="130" height="40"/>
+<rect x="270" y="80" width="140" height="80"/><rect x="560" y="80" width="150" height="80"/><rect x="560" y="246" width="150" height="70"/><rect x="290" y="246" width="140" height="70"/><rect x="10" y="246" width="140" height="70"/>
+</g>
+<g text-anchor="middle">
+<text x="75" y="44">config.json</text><text x="75" y="98">machine file</text><text x="75" y="152">workload</text><text x="75" y="206">calibration</text>
+<text x="340" y="105">split search</text><text x="340" y="123">+ placement MILP</text><text x="340" y="147">one step model</text>
+<text x="635" y="105">pool sizing</text><text x="635" y="123">queues, batch,</text><text x="635" y="141">prefix cache</text>
+<text x="635" y="276">fleet MILP</text><text x="635" y="294">counts and flows</text>
+<text x="360" y="276">P99 check</text><text x="360" y="294">replicated runs</text>
+<text x="80" y="270">launch files and</text><text x="80" y="288">deployment</text><text x="80" y="306">record</text>
+</g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-1)">
+<path d="M140 40L268 96"/><path d="M140 94L268 110"/><path d="M140 148L268 130"/><path d="M140 202L268 146"/>
+<path d="M635 160L635 244"/><path d="M560 281L432 281"/><path d="M290 281L152 281"/>
+</g>
+<path d="M410 120L558 120" stroke="#2f7d6b" stroke-width="2.5" fill="none" marker-end="url(#arr-lamport-system-1)"/>
+<g text-anchor="middle">
+<text x="190" y="50">inventory</text><text x="203" y="96">bandwidths</text><text x="203" y="152">lengths</text><text x="203" y="190">overrides</text>
+<text x="484" y="110">plan per size:</text><text x="484" y="137">split, placement,</text><text x="484" y="153">step time</text>
+<text x="633" y="206" text-anchor="end">rates,</text><text x="633" y="222" text-anchor="end">bytes/request</text>
+<text x="495" y="272">layout</text><text x="220" y="272">certified rate</text>
+</g>
+</svg>
+<figcaption><b>Figure 1.</b> The pipeline. The accented edge carries the unit every later stage is built from: a placed plan with a step time, one per instance size.</figcaption></figure>
+
+<h3>2.3 What exact means</h3>
+<p>We use "exact" narrowly. The search returns the lowest predicted time per output token over its declared split space, under the cost model. Placement is optimal for that model. The fleet solve is optimal over the configurations it is given, up to a size limit. None of this says the prediction is right. If the model misjudges a machine, the plan is optimal for the wrong numbers <a href="#ref-22">[22]</a>.</p>
+
+<h2>3. The step cost model</h2>
+<p>The unit of cost is one engine step over a state: the decode requests and their context lengths, the prompt tokens prefilled in the step, and, for MoE layers, expert popularity <a href="#ref-23">[23]</a>. The layerwise form below applies to GPUs and most accelerators. It builds on the roofline idea <a href="#ref-12">[12]</a> and on analytic transformer serving models <a href="#ref-13">[13]</a>, extended with tiers, shared nodes and per-engine overheads.</p>
+
+<h3>3.1 Reads per tier</h3>
+<p>Bytes read depend on the state.</p>
+<ul>
+<li>Dense weights are read once per step.</li>
+<li>An expert of size <code>b_e</code> is read in proportion to the chance that it is touched, <code>1 − (1 − p_e)^(ρT)</code>, where <code>T</code> is the tokens reaching its group and <code>ρ ≤ 1</code> accounts for correlated routing. The step waits for the busiest device.</li>
+<li>Full-attention KV reads <code>Σ_i kv_tok · c_i</code> over request contexts <code>c_i</code>. Sliding windows use <code>min(c_i, w)</code>. Sparse and latent attention have their own forms.</li>
+<li>Linear-attention layers read and write a fixed state per request, independent of context.</li>
+</ul>
+<p>Each byte is charged to the path of the tier that holds it. Tiers on one path add. Different paths run in parallel. A shared node caps the sum over all devices using it:</p>
+<p><span class="eq">t_path = Σ_(tiers on path) read_t / bw_path + lat_path · round_trips</span><br><span class="eq">t_read = max over paths and shared nodes</span></p>
+<p>Experts placed in a slow tier cannot be prefetched, because the router runs just before them. They add a miss term to the critical path, weighted by the probability that any cold expert in the layer is touched.</p>
+
+<h3>3.2 Compute, collectives and overheads</h3>
+<p><span class="eq">t_comp = Σ_kind flops_kind / (peak[format] · efficiency_kind)</span><br><span class="eq">t_layer = max(t_read, t_comp) + overhead_layer + t_cold_miss</span></p>
+<p>The <code>max</code> treats memory traffic and arithmetic as overlapped. Kinds are decode, prefill and attention. Attention is capped at the peak of the activation format, since it multiplies activations and cache entries rather than quantised weights.</p>
+<p>Collectives are charged per operation as <code>α · hops + bytes / β</code>, with <code>α</code> and <code>β</code> taken from the innermost topology level that holds the group. Lamport takes the cheaper of ring and one-shot all-reduce. Expert-parallel dispatch is charged to the most-loaded device. Host time per step is <code>c0 + c1 · B</code> for a micro-batch of <code>B</code> requests.</p>
+
+<h3>3.3 Pipelines, batching and capacity</h3>
+<p>With <code>pp</code> stages and <code>G</code> in-flight groups, the cycle is the largest of three quantities: the busiest stage serving all groups, the serial host scheduler serving all groups, and the loop one group must complete before its next token:</p>
+<p><span class="eq">cycle = max( G·(max_s t_s + c_stage),  G·t_cpu,  Σ_s t_s + hops + t_cpu + (pp−1)·c_stage )</span></p>
+<p>The <code>c_stage</code> term exists because of a measurement. Engines run each pipeline stage as its own worker step. On four H100s with Gemma-3-1B, each extra stage cost about 2.2 ms, while the model charged one hop of about 25 µs. Lamport now charges the engine's fixed step overhead once per extra stage, 1.2 ms on H100, which orders the pipeline options below the tensor and data parallel ones, as measured, but still under-charges each stage <a href="#ref-24">[24]</a>. Spatial dataflow machines and Lamport's hardware-abstraction mode do not pay it.</p>
+<p>KV capacity can be reserved at a quantile rather than the mean. A batch of independent requests fluctuates around its mean context, so a plan sized to the mean overflows about half the time. With <code>--kv-probability p</code>, each rank reserves the <code>p</code>-quantile of the summed contexts, by a normal approximation with a Cornish-Fisher correction. Read time stays at the mean <a href="#ref-23">[23]</a>.</p>
+
+<figure id="fig-2"><svg viewBox="0 0 720 320" role="img" aria-label="A decode step is, per layer, the larger of read time and compute time plus overhead, and the slowest pipeline stage sets the cycle" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<defs><marker id="arr-lamport-system-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text x="10" y="20">One layer on one device</text>
+<g text-anchor="end"><text x="125" y="52">fast tier path</text><text x="125" y="80">slow tier path</text><text x="125" y="108">shared node</text><text x="125" y="136">compute</text></g>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="135" y="40" width="170" height="16"/><rect x="135" y="68" width="240" height="16"/><rect x="135" y="96" width="200" height="16"/><rect x="135" y="124" width="150" height="16"/>
+<rect x="375" y="152" width="70" height="16"/><rect x="445" y="152" width="90" height="16"/>
+</g>
+<text x="380" y="80">t_read = the longest of these</text>
+<text x="385" y="136">compute overlaps the reads</text>
+<path d="M375 36L375 172" stroke="currentColor" stroke-dasharray="4 3" fill="none"/>
+<g text-anchor="middle"><text x="410" y="188">overhead</text><text x="490" y="188">collectives</text></g>
+<text x="10" y="222">Pipeline cycle</text>
+<g text-anchor="end"><text x="125" y="248">stage 1</text><text x="125" y="272">stage 2</text><text x="125" y="296">stage 3</text></g>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor"><rect x="135" y="236" width="140" height="16"/><rect x="135" y="284" width="165" height="16"/></g>
+<rect x="135" y="260" width="240" height="16" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<text x="385" y="272">critical stage: sets G · max stage time</text>
+<path d="M140 310L370 310" stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-2)"/>
+<text x="380" y="314">time</text>
+</svg>
+<figcaption><b>Figure 2.</b> Schematic of one decode step, not to scale. Reads on different paths run in parallel, compute overlaps them, fixed terms follow, and with several groups in flight the slowest stage bounds the cycle.</figcaption></figure>
+
+<h3>3.4 Two implementations</h3>
+<p>The production model is written in Rust. A second implementation in NumPy, written independently, is the test oracle. The two agree to a relative 1e-9 on golden vectors and 150 random cases <a href="https://github.com/inferphysics/lamport/blob/main/tests/python/test_rust_parity.py">(test_rust_parity.py)</a>. This catches coding errors, not modelling errors.</p>
+
+<h2>4. Calibration</h2>
+
+<h3>4.1 From your own hardware</h3>
+<p><code>lamport calibrate kit</code> lists the measurements to run: bandwidth per memory path, a single layer over a grid of batch sizes and contexts, full decode and prefill steps, and collectives per topology level. <code>lamport calibrate fit</code> turns them into a calibration file with a 95% interval on every value. Such a kit calibration takes precedence over any public one. The project has not yet run one itself.</p>
+
+<h3>4.2 From published results</h3>
+<p>Uncalibrated predictions are optimistic for three reasons that datasheets do not cover: the share of peak bandwidth a real decode reaches, the latency of a real collective, and host time per step. <code>lamport calibrate public</code> fits these three to published end-to-end measurements <a href="#ref-25">[25]</a>. Each published point is predicted through the same Rust model the planner uses, with the published split and formats, including the prompts that continuous batching mixes into decode steps.</p>
+<p>The fit is maximum a posteriori on log-ratio residuals by Levenberg-Marquardt. Each parameter has a log-normal prior around its default with one sigma being a factor of three, so a parameter the data cannot see stays put and is marked. Intervals use a cluster-robust covariance by benchmark source: thirty rows from one run count as one witness. Three parameters are the default because fitting six lowered in-sample error but raised error on a held-out model.</p>
+<p>The fitted values are effective values, not hardware measurements. The H100 vLLM fit reaches 82 to 83% of datasheet bandwidth, within the 80 to 90% that decode kernels are reported to reach.</p>
+<p>A second stage fits prefill efficiency to published median TTFT at concurrency of 16 or less, together with a serving overhead. It ships for a machine only if it beats the overhead alone on both held-out tests and leaves decode error within the first stage's own held-out spread. Many machines fail this gate and keep the default.</p>
+
+<h3>4.3 Machines with no published runs</h3>
+<p><code>lamport calibrate pooled</code> writes an opt-in calibration that averages other machines' fitted offsets from their own defaults. Held out one GPU at a time, median decode-time error is 8 to 25%, against 40 to 58% uncalibrated. It is not a confidence interval: a 90% interval built from the spread across machines covered only 23 to 68% of points. Copying the nearest same-vendor calibration does better on four of six GPUs when the parameter structures match <a href="#ref-26">[26]</a>.</p>
+
+<h2>5. Split search</h2>
+
+<h3>5.1 The candidate space</h3>
+<p>A candidate satisfies <code>tp · dp · pp = devices</code>, with <code>pp</code> at most the layer count. TP must split every whole-unit dimension of every layer group, such as query heads, KV heads (or a whole number of their copies) and intermediate sizes. Engine profiles add rules read from the engine's own source, so splits vLLM would refuse are not proposed <a href="#ref-27">[27]</a>. For MoE models, <code>dp</code> is attention data parallelism with experts spread over <code>tp · dp</code> devices. For dense models it means independent replicas.</p>
+<p>Dense replicas were once missing from this space. On four H100s, Gemma-3-1B as four replicas measured 3.02 to 3.03 ms per token against 5.11 to 5.19 ms for vLLM's default, and the planner had recommended a four-stage pipeline instead. Adding dense <code>dp</code> fixed this <a href="#ref-28">[28]</a>. It is a useful reminder: an exact search is exact only over the space it was given.</p>
+
+<h3>5.2 Bounds and pruning</h3>
+<p>Placing a candidate requires an integer program, so Lamport avoids placing candidates that cannot win <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/search.rs">(search.rs)</a>. It uses three lower bounds of increasing cost.</p>
+<ol>
+<li><b>Split bound.</b> Each layer takes at least <code>max(t_comp, bytes / sum of all path bandwidths)</code> plus its fixed time, ignoring capacity.</li>
+<li><b>Capacity bound.</b> Bytes that cannot fit in the fast tiers must be read from slower ones.</li>
+<li><b>LP bound.</b> The linear relaxation of placement, with a dual bound computed in directed-rounding arithmetic, following Neumaier and Shcherbina <a href="#ref-29">[29]</a>, so floating-point error cannot make the bound too high.</li>
+</ol>
+<p>Candidates are sorted by the split bound. A candidate is dropped when a bound reaches <code>best · (1 + tie band)</code>, which keeps all tied plans. When stages are even, the search is best-first on the LP bound. With even stages, the result equals full enumeration, which the tests check, including under a TTFT limit <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/tests/search.rs">(tests/search.rs)</a>. A TTFT limit filters placed plans by their single-request TTFT; the bounds remain bounds on time per token.</p>
+
+<figure id="fig-3"><svg viewBox="0 0 720 340" role="img" aria-label="Candidate splits are bounded before placement and most costly placements are skipped when the bound exceeds the incumbent" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<defs><marker id="arr-lamport-system-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="295" y="10" width="130" height="28"/>
+<rect x="60" y="86" width="120" height="28"/><rect x="220" y="86" width="120" height="28"/><rect x="380" y="86" width="120" height="28"/><rect x="540" y="86" width="120" height="28"/>
+</g>
+<g text-anchor="middle">
+<text x="360" y="29">N devices</text>
+<text x="120" y="105">tp=a dp=b pp=1</text><text x="280" y="105">tp=a dp=1 pp=b</text><text x="440" y="105">tp=c dp=d pp=e</text><text x="600" y="105">tp refused</text>
+</g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-3)">
+<path d="M320 38L125 84"/><path d="M345 38L283 84"/><path d="M375 38L437 84"/><path d="M400 38L595 84"/>
+<path d="M120 114L120 178"/><path d="M280 114L280 178"/><path d="M440 114L440 178"/>
+</g>
+<text x="440" y="29">enumerate legal splits</text>
+<text x="600" y="134" text-anchor="middle">never a candidate</text>
+<g text-anchor="start"><text x="128" y="150">split bound</text><text x="288" y="150">split bound</text><text x="448" y="150">split bound</text></g>
+<g fill="none" stroke="currentColor"><rect x="60" y="180" width="120" height="44"/><rect x="220" y="180" width="120" height="44"/><rect x="380" y="180" width="120" height="44" stroke-dasharray="4 3"/></g>
+<g text-anchor="middle">
+<text x="120" y="199">LP bound low</text><text x="120" y="215">place (MILP)</text>
+<text x="280" y="199">LP bound low</text><text x="280" y="215">place (MILP)</text>
+<text x="440" y="199">bound ≥ limit</text><text x="440" y="215">pruned</text>
+</g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-3)"><path d="M120 224L120 270"/><path d="M280 224L280 270"/></g>
+<rect x="60" y="272" width="120" height="36" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<rect x="220" y="272" width="120" height="36" fill="none" stroke="currentColor"/>
+<g text-anchor="middle"><text x="120" y="295">incumbent: best</text><text x="280" y="295">within 10%: tie</text></g>
+<path d="M120 308C160 334 420 334 440 228" stroke="currentColor" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-lamport-system-3)"/>
+<text x="452" y="290">limit = best × 1.10</text>
+</svg>
+<figcaption><b>Figure 3.</b> Schematic search tree. Illegal splits are never candidates. A legal split is placed only if its bounds stay under the incumbent's limit, shown in the accented box.</figcaption></figure>
+
+<h3>5.3 Stage boundaries</h3>
+<p>Given per-layer times, the contiguous partition that minimises the slowest stage is found by dynamic programming, with the LM head charged to the last stage. It follows the familiar chain-partitioning recurrence; planners for training use related dynamic programs <a href="#ref-14">[14]</a> <a href="#ref-15">[15]</a>. There are three modes.</p>
+<ul>
+<li><b>Rebalanced</b> (default). Split layers evenly, place, repartition from the placed per-layer times, place again, up to three rounds, and keep the result only if time drops. This is a refinement, not a proof.</li>
+<li><b>Even</b> (<code>--even-stages</code>). The search is exact over even stages.</li>
+<li><b>Exact</b> (<code>--exact-stages</code>). Every partition, jointly with placement. Stages share no capacity, so each stage's optimum is its own placement, shared between stages with the same layer mix. A DP over lower-bound stage costs picks a partition, those stages are placed exactly, and this repeats until the chosen partition uses only exact costs.</li>
+</ul>
+<p>The exact mode matches brute force in tests. On Llama-3.1-8B over two Corsair cards it finds a 17/15 layer split at 3.962 ms against 16/16 at 4.138 ms from the heuristic. It takes seconds there and about 11 minutes for Qwen3-30B-A3B on SN40L, which is why it is not the default <a href="#ref-23">[23]</a>. The exactness statement for the default search therefore covers even splits.</p>
+
+<h2>6. Memory placement</h2>
+
+<h3>6.1 The integer program</h3>
+<p>For a fixed split and state, placement chooses the fraction of each layer's weights, experts and KV held in each tier <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/placement.rs">(placement.rs)</a>. It minimises the summed layer times <code>z_l</code> plus the head, subject to:</p>
+<p><span class="eq">z_l ≥ t_comp_l</span><br><span class="eq">z_l ≥ Σ_(tiers on path p) bytes_(l,t) / bw_t + lat_p · u_(l,p)</span><br><span class="eq">per shared node: z_l ≥ sharers · Σ bytes via node / bw_node</span><br><span class="eq">per tier and stage: stored bytes ≤ capacity</span></p>
+<p>Binary <code>u_(l,p)</code> marks that layer <code>l</code> uses path <code>p</code> and pays its latency. Lamport solves this with HiGHS <a href="#ref-30">[30]</a> with a zero MIP gap. We chose a MILP over a greedy rule because latency paths and shared nodes make the best fill order state-dependent. LP and integer formulations for tiered placement are established, for example in FlexGen <a href="#ref-16">[16]</a>.</p>
+
+<h3>6.2 Keeping it small</h3>
+<p>Stages share no rows or variables, so the program splits into one per stage, and identical stages are cached. In the hardware-abstraction mode, identical layers with the same set of latency paths have the same convex feasible set, so their fractions can be averaged without raising the objective. Per-layer binaries then become a handful of integer counts, at most <code>2^paths</code> per layer type. In engine mode, where an engine can only place whole tiers per layer, Lamport solves the per-stage program directly.</p>
+
+<h3>6.3 Canonical ties</h3>
+<p>A split usually has many placements with equal time. Compute-bound layers have slack and identical layers are interchangeable. Which one the solver returned depended on presolve, seed and version, and later steps such as stage rebalancing then diverged. One sweep found 1,276 cases placing bytes differently at equal cost, and 6 plans slower for it, one by 28% <a href="#ref-31">[31]</a>.</p>
+<p>Lamport now solves lexicographically. First, minimise time to optimality. Second, hold that time and minimise a canonical weight: read time, then tier rank, then latency paths used, then a tiny premium so later layers spill first. Third, fix the integer choices, find the face of time-optimal solutions from the LP duals, pick its canonical vertex and recompute that vertex from its tight rows by Gaussian elimination. Solver noise does not reach the plan. Tests require byte-identical placements with presolve on or off and with any seed. The cost is speed: planning a 405B model on 64 H100s went from 15.8 ms to 194 ms in the search benchmark, still far under the 1.19 s that preceded the aggregation.</p>
+
+<h2>7. Sizing pools</h2>
+<p><code>lamport pd</code> takes placed plans and asks what rate of requests a layout sustains within the targets <a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/disagg.py">(disagg.py)</a>. It sizes colocated instances and disaggregated prefill and decode pools <a href="#ref-3">[3]</a> <a href="#ref-4">[4]</a>, and recommends disaggregation only if it wins by more than the tie band.</p>
+
+<h3>7.1 Decode pools</h3>
+<p>A decode instance at batch <code>b</code> serves <code>b / (TPOT · E[output])</code> requests per second. Lamport tries batches from the workload's concurrency downwards, and skips a batch whose bound on time per token shows it cannot beat the best so far.</p>
+
+<h3>7.2 Prefill pools</h3>
+<p>Prefill instances use the plan that minimises one 8,192-token chunk. A prompt's service time is the sum of its chunk steps, evaluated at 64 equal-mass length quantiles. Each instance is an M/G/1 queue, with the Pollaczek-Khinchine mean wait <a href="#ref-32">[32]</a></p>
+<p><span class="eq">W = ρ · E[S²] / (2 · E[S] · (1 − ρ))</span></p>
+<p>If the TTFT budget leaves slack <code>s</code> after mean service and KV transfer, the largest load is closed-form: <code>ρ = s / (s + E[S²] / (2 E[S]))</code>, and the rate is <code>ρ / E[S]</code>. KV crosses the slowest link between the pools over <code>min(p, d)</code> devices.</p>
+
+<h3>7.3 Colocated instances</h3>
+<p>A colocated instance interleaves prefill chunks with decodes, so rate, batch occupancy and token time depend on each other. At arrival rate <code>λ</code>, Little's law <a href="#ref-33">[33]</a> gives the average number decoding, <code>n = λ · E[output] · TPOT(n)</code>. Steps are priced at <code>n</code>, not at the batch's slot count, and</p>
+<p><span class="eq">TPOT = T_dec(n) / (1 − λ · E[prefill work])</span></p>
+<p>Lamport solves for the least fixed point <code>n</code>. A request also holds one of <code>b</code> slots while it prefills and decodes, so it may wait for one. That wait is an M/G/c queue, approximated by Erlang C with the Allen-Cunneen correction <a href="#ref-34">[34]</a>. TTFT takes the larger of the slot wait and the prefill queue wait. The largest rate meeting both targets is found by bisection.</p>
+<p>We adopted occupancy pricing because full-batch pricing was wrong in both directions. Against Lamport's own simulator, across 21 workload and batch cases, the old sizing was within 10% in 13 and the new one in 16. The simulated rate was as low as 0.76 of the planned rate before, and the worst case is 0.81 now <a href="#ref-35">[35]</a>. This checks the queueing approximations, not the cost model.</p>
+
+<h3>7.4 Prefix caches and cache tiers</h3>
+<p>Engines serve a new prompt's cached prefix from free KV memory. The workload's curve gives the share of each length bin served by an LRU cache of a given size, measured in seconds of prompt traffic. An instance serving <code>r</code> requests per second of mean prompt <code>P</code> with <code>C</code> tokens of free KV holds <code>C / (r · P)</code> seconds. A faster instance has a shorter history and hits less, so rate and hit rate are solved together by bisection <a href="#ref-36">[36]</a>. A wait before prefill also delays later turns of a session. Where the curve was measured with delays, Lamport solves the wait and the hit rate jointly. The dependence of hit rate on queueing delay is known from other work <a href="#ref-17">[17]</a>. On one trace of coding and assistant agents, reading each pool's hit rate at its own wait lowered predicted capacity by 13 to 16% at a 10 s TTFT target and by under 5% at 4 s. The curve's hit level did not pass its held-out test, so no shipped workload carries delayed curves <a href="#ref-36">[36]</a>.</p>
+<p>A cache may extend into one lower tier, such as host memory. LRU is a stack algorithm, so the fast tier's share is the curve at its size and the rest comes from the lower tier, delayed by the read <a href="#ref-37">[37]</a>. For Llama-3.1-70B on a tool-and-agent trace on 8 H100s, the host tier raises predicted capacity from 1.87 to 2.36 requests per second. Lamport also prints each cached pool's all-miss rate. A pool planned above it holds only while the cache keeps hitting <a href="#ref-18">[18]</a>.</p>
+<p>The curve assumes a prefix-aware router that keeps a session on the instance holding its prefix. These results are predictions and have not been measured on hardware.</p>
+
+<figure id="fig-4"><svg viewBox="0 0 720 300" role="img" aria-label="Arrival rate, queueing wait, batch occupancy and cache hit rate feed back into each other, so sizing solves fixed points" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<defs><marker id="arr-lamport-system-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="285" y="20" width="150" height="44"/><rect x="530" y="128" width="170" height="44"/><rect x="285" y="236" width="150" height="44"/><rect x="20" y="128" width="170" height="44"/>
+</g>
+<g text-anchor="middle">
+<text x="360" y="38">arrival rate λ</text><text x="360" y="55">(bisected)</text>
+<text x="615" y="146">occupancy n</text><text x="615" y="163">n = λ·E[out]·TPOT(n)</text>
+<text x="360" y="254">queue wait w</text><text x="360" y="271">M/G/1, M/G/c</text>
+<text x="105" y="146">cache hit share h</text><text x="105" y="163">C / (λ·P) seconds</text>
+</g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-4)">
+<path d="M435 42C540 42 612 70 615 126"/>
+<path d="M615 172C612 230 540 258 437 258"/>
+<path d="M285 34C180 34 70 60 70 126"/>
+<path d="M70 172C70 240 180 270 283 270"/>
+<path d="M285 244C230 236 160 210 140 174"/>
+<path d="M360 236L360 66" stroke-dasharray="4 3"/>
+</g>
+<path d="M170 128C190 80 230 62 283 54" stroke="#2f7d6b" stroke-width="2.5" fill="none" marker-end="url(#arr-lamport-system-4)"/>
+<text x="560" y="56">more requests decode</text>
+<text x="575" y="244">slower steps</text>
+<text x="30" y="40">shorter history</text>
+<text x="232" y="112">hits raise capacity</text>
+<text x="30" y="258">less to prefill</text>
+<text x="200" y="208">delay costs hits</text>
+<text x="370" y="154">wait must fit</text><text x="370" y="170">TTFT budget</text>
+<text x="360" y="296" text-anchor="middle">accept λ only if TTFT and TPOT meet targets</text>
+</svg>
+<figcaption><b>Figure 4.</b> The sizing loop for one instance. The accented edge closes the prefix-cache loop: the hit share depends on the rate it helps to set, so both are solved together.</figcaption></figure>
+
+<h3>7.5 Buying hardware</h3>
+<p><code>lamport size</code> runs the planner on what-if copies of a machine file, sweeping capacities, bandwidths, peaks or card counts. Given prices, it finds the cheapest machine on a grid meeting a target. It relies on two properties: the best plan never gets slower when a resource grows, and cost rises along each axis. Machines are tried cheapest first, and one dominated by a failed larger machine is skipped. The answer matches brute force in tests <a href="#ref-38">[38]</a>. With a calibration and <code>--confidence P</code>, each fitted value is set at a Bonferroni-corrected one-sided bound. The confidence covers the calibration's uncertainty, not errors in the model's form. A careful engineer varying one parameter at a time in the best order found machines of the same cost on 30 of 30 test cases; in the worst order it cost up to 3.27 times more. The value of the exact search is the guarantee and the binding-resource report, not a cheaper answer.</p>
+
+<h2>8. The fleet solve</h2>
+
+<h3>8.1 Deployments as graphs</h3>
+<p>A deployment is a graph of units (prefill, decode, colocated, encoder) on pools of machines, joined by links with identity and capacity <a href="#ref-39">[39]</a>. The inner level is unchanged: for each unit, pool and instance size, the exact search yields a plan, a rate per instance and bytes per request. The outer level is one HiGHS model <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/graph.rs">(graph.rs)</a>:</p>
+<ul>
+<li>integer counts per configuration, and the served rate;</li>
+<li>machines used per pool at most the pool's size;</li>
+<li>each unit's capacity at least the served rate;</li>
+<li>traffic on each link at most its capacity.</li>
+</ul>
+<p>Machines of one kind are interchangeable, so counts replace per-device binaries and the model grows with configurations, not devices. Before the solve, dominated configurations are dropped. A prefill rate can depend on the decode instance it hands to, so a configuration may pin its traffic to one receiving configuration. The goal is the highest rate, or the lowest cost at a target rate; ties go to the fewest devices, then lowest cost, then a fixed order. Heterogeneous placement has been studied with max-flow and graph partitioning <a href="#ref-6">[6]</a> <a href="#ref-7">[7]</a> and with integer programs over GPU types <a href="#ref-5">[5]</a>.</p>
+
+<figure id="fig-5"><svg viewBox="0 0 720 320" role="img" aria-label="The fleet program chooses instance counts on two pools and routes KV over a shared link with limited capacity" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<defs><marker id="arr-lamport-system-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor"><rect x="20" y="50" width="250" height="180" stroke-dasharray="5 4"/><rect x="450" y="50" width="250" height="180" stroke-dasharray="5 4"/></g>
+<g text-anchor="middle"><text x="145" y="40">pool A: machine file A, M_A machines</text><text x="575" y="40">pool B: machine file B, M_B machines</text></g>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="40" y="70" width="210" height="44"/><rect x="40" y="130" width="210" height="44"/><rect x="470" y="70" width="210" height="44"/><rect x="470" y="130" width="210" height="44"/>
+</g>
+<g text-anchor="middle">
+<text x="145" y="88">prefill, 2 devices → decode 8</text><text x="145" y="105">count x1, rate r1</text>
+<text x="145" y="148">prefill, 4 devices → decode 4</text><text x="145" y="165">count x2, rate r2</text>
+<text x="575" y="88">decode, 8 devices</text><text x="575" y="105">count y1, rate s1</text>
+<text x="575" y="148">decode, 4 devices</text><text x="575" y="165">count y2, rate s2</text>
+</g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-5)">
+<path d="M250 92C330 92 330 130 340 136"/><path d="M250 152L340 146"/><path d="M380 136C390 110 420 92 468 92"/><path d="M380 146L468 152"/>
+</g>
+<rect x="340" y="120" width="40" height="42" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<g text-anchor="middle"><text x="360" y="182">shared link</text><text x="360" y="199">Σ rate × KV bytes</text><text x="360" y="216">≤ capacity</text></g>
+<g text-anchor="middle"><text x="305" y="80">KV pages</text><text x="420" y="80">pinned</text></g>
+<g fill="none" stroke="currentColor"><rect x="120" y="262" width="480" height="48"/></g>
+<g text-anchor="middle"><text x="360" y="282">max rate R: Σ x·r ≥ R, Σ y·s ≥ R, machines per pool ≤ M, link load ≤ capacity</text><text x="360" y="300">then fewest devices, then lowest cost, then fixed order</text></g>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-lamport-system-5)"><path d="M145 230L200 260"/><path d="M575 230L520 260"/></g>
+<text x="90" y="252">counts</text><text x="590" y="252">counts</text>
+</svg>
+<figcaption><b>Figure 5.</b> The fleet program, simplified. Instance counts are integer variables, and the accented link can cap the served rate even when both pools have spare machines.</figcaption></figure>
+
+<h3>8.2 Where exactness stops</h3>
+<p>The first scaling test failed. On synthetic graphs with 10 pools, 5 units and 50 configurations each, the exact highest rate took 8 to 48 s, over the 10 s gate. So the solve is exact up to 5 pools (0.9 to 3.8 s on three graphs). Above that, it solves the LP relaxation, keeps the 5 most-used pools exact and rounds the rest. At 10 pools this took 0.01 to 3.9 s and reached 95 to 97.5% of the exact highest rate. Near capacity it can fail to find an answer that exists. Pinned traffic has a similar limit of 6 receiving targets. The record names what was limited. On the five shipped two-machine cases, the graph solve finds the same layout as the dedicated two-machine sizer <a href="#ref-40">[40]</a>.</p>
+
+<h2>9. P99 certification</h2>
+<p>Mean-target queueing hides the tail. With <code>pd --tail</code>, targets are P99 and a layout is accepted at a rate only on simulated evidence <a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/tail.py">(tail.py)</a>. The simulator does continuous batching with chunked prefill and KV admission, timing each step with the same cost model.</p>
+<ol>
+<li><b>Screen.</b> The analytic sizer ranks layouts; the best two of each kind go on.</li>
+<li><b>Replicate.</b> At a rate, run 8 independent replications of 1,000 requests, with Poisson or gamma arrivals, or consecutive windows of a timestamped trace rescaled to the rate. Drop a 10% warm-up.</li>
+<li><b>Accept.</b> Every run must be stable, and the one-sided Student t upper bound of the replications' P99 TTFT and P99 TPOT must meet each target, at 95% joint confidence by default with a Bonferroni split over the two metrics.</li>
+<li><b>Search the rate.</b> Double or halve, then bisect, with common random numbers so rates are compared on the same requests.</li>
+</ol>
+<p>The effect can be large. For Llama-3.1-8B on 8 H100s with P99 TTFT of 300 ms and P99 TPOT of 8 ms, colocated layouts kept only about 12% of their mean-target rate (Table 2) <a href="#ref-41">[41]</a>. These are simulated, not measured, and use the lognormal workload shipped before version 0.5.0.</p>
+<p class="tcap">Table 2. Rates certified at P99 by simulation, requests per second.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Layout</th><th>Analytic (mean targets)</th><th>P99, Poisson</th><th>P99, Azure code trace</th></tr></thead>
+<tbody>
+<tr><td>Colocated, 4 × 2 GPUs</td><td>126</td><td>14.6</td><td>1.15</td></tr>
+<tr><td>Colocated, 2 × 4 GPUs</td><td>118</td><td>14.0</td><td>0.74</td></tr>
+<tr><td>7 × 1 prefill + 1 × 1 decode</td><td>141</td><td>132</td><td>11.4</td></tr>
+<tr><td>6 × 1 prefill + 1 × 2 decode</td><td>135</td><td>128</td><td>9.7</td></tr>
+</tbody>
+</table></div>
+<p>The trace's bursty arrivals cut certified capacity about twelvefold. The confidence covers sampling noise in the simulated P99 only. It does not cover model error, simulator approximations or whether future traffic resembles the trace. The certified answer is over the screened candidates. For fleet graphs, <code>--tail</code> also re-solves with possible tail culprits removed, such as a busy link, and reports each candidate.</p>
+
+<h2>10. Ties and robust choice</h2>
+
+<h3>10.1 The tie band</h3>
+<p>Two plans within 10% of each other are reported as a tie. The band comes from a measurement. Published runs give 1,280 pairs of tensor-parallel sizes, each predicted by a calibration that never saw that run <a href="#ref-25">[25]</a>.</p>
+<p class="tcap">Table 3. Ordering of held-out configuration pairs on GPUs.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Predicted gap</th><th>Pairs</th><th>Correctly ordered</th></tr></thead>
+<tbody>
+<tr><td>10% or less</td><td>43</td><td>79%</td></tr>
+<tr><td>over 10%</td><td>1,237</td><td>98.9%</td></tr>
+<tr><td>over 20%</td><td>1,131</td><td>99.3%</td></tr>
+</tbody>
+</table></div>
+<p>The in-band sample is small, and memory-centric chips are not measured. A paired error is smaller than an absolute error because candidates share bias. Simulation studies observe the same <a href="#ref-10">[10]</a>.</p>
+
+<h3>10.2 The robust pick</h3>
+<p>On a model nobody has measured, the error is largely a common factor across configurations. A nominal plan can sit right at the TPOT target and miss it. The opt-in <code>--robust-pick</code> solves the fleet once more for each of five slowdown factors (0.76, 0.91, 1.01, 1.12 and 1.61, taken from held-out measured-to-predicted ratios) and keeps the plan with the smallest worst-case shortfall <a href="#ref-42">[42]</a>.</p>
+<p>On 484 held-out decisions it cut missed TPOT targets from 14% to 1% (90% interval of the cut: 9 to 18 points). Mean regret changed by +0.5 points, with an interval spanning zero. It was designed to cut regret by 20% and did not. We offer it for the miss rate only, a criterion chosen after the regret test. Bracketing the calibration's parameter intervals was also tried and rejected: the bands were either 15 to 42 times wide or covered only 33 to 69% of points.</p>
+
+<h2>11. Exports and the deployment record</h2>
+<p><code>lamport plan</code> and <code>pd</code> emit engine launch settings for vLLM and SGLang: the split, formats, batch caps, stage partition and KV offload, plus a list of what the engine cannot express <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/engine.rs">(engine.rs)</a>. The mapping was read from vLLM 0.34.0 and SGLang 1.0.0 source, because the engines use the same words for different things.</p>
+<p><code>lamport export --to dynamo|llm-d</code> turns a disaggregated record into a Dynamo v1.8.0 graph deployment or llm-d v1.1.0 resources <a href="#ref-43">[43]</a>. These use the record's vLLM launches; a role without one is exported as plan-only, with an image placeholder. Colocated records, instances wider than one node and KV-format changes between roles are refused with a reason.</p>
+<p>The <code>deployment-v2</code> record holds pools with machine-file hashes, roles with their plans and launches, links with their source, the targets, the prediction and what binds it, the workload hash and the Lamport version <a href="#ref-44">[44]</a>. A reviewer can see which figures were assumed and re-derive the answer.</p>
+
+<h2>12. Evaluation</h2>
+
+<h3>12.1 The exact parts</h3>
+<p>These are properties checked by tests, not accuracy results. Parameter counts match checkpoints. The Rust model matches the reference. Pruned search matches enumeration. Placement is an exact MILP with a parity test against an independent formulation. Inverse sizing matches brute force on a grid <a href="#ref-22">[22]</a>.</p>
+
+<h3>12.2 Absolute accuracy</h3>
+<p>Without calibration, decode times are 40 to 57% too optimistic against 734 published vLLM measurements on six GPU nodes. Public calibrations are fitted per machine and engine. Table 4 gives median absolute error of mean TPOT on vLLM, held out by benchmark run, held out by model, and against publishers never fitted.</p>
+<p class="tcap">Table 4. Public vLLM calibrations, median absolute error of mean TPOT.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>8× GPU</th><th>Uncalibrated</th><th>Held-out run</th><th>Held-out model</th><th>External, never fitted</th></tr></thead>
+<tbody>
+<tr><td>H100</td><td>40%</td><td>4%</td><td>8%</td><td>11% (NVIDIA NIM, 236 points)</td></tr>
+<tr><td>H200</td><td>45%</td><td>6%</td><td>7%</td><td>15% (NVIDIA NIM, 81 points)</td></tr>
+<tr><td>B200</td><td>47%</td><td>7%</td><td>9%</td><td>none</td></tr>
+<tr><td>MI300X</td><td>53%</td><td>13%</td><td>15%</td><td>6% (AMD ROCm blog, 32 points)</td></tr>
+<tr><td>MI325X</td><td>57%</td><td>24%</td><td>21%</td><td>none</td></tr>
+<tr><td>MI355X</td><td>54%</td><td>10%</td><td>8%</td><td>none</td></tr>
+</tbody>
+</table></div>
+
+<figure id="fig-6"><svg viewBox="0 0 720 320" role="img" aria-label="Public calibration cuts median decode error from 40 to 57 percent to at most 24 percent on six GPUs" class="diagram" font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<g stroke="currentColor" stroke-opacity="0.25">
+<path d="M60 260L710 260"/>
+<path d="M60 188L710 188"/>
+<path d="M60 116L710 116"/>
+<path d="M60 44L710 44"/>
+</g>
+<text x="52" y="264" text-anchor="end">0%</text>
+<text x="52" y="192" text-anchor="end">20%</text>
+<text x="52" y="120" text-anchor="end">40%</text>
+<text x="52" y="48" text-anchor="end">60%</text>
+<text x="16" y="152" text-anchor="middle" transform="rotate(-90 16 152)">median absolute error</text>
+<rect x="75" y="116.0" width="24" height="144.0" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="87" y="111.0" text-anchor="middle">40</text>
+<rect x="103" y="245.6" width="24" height="14.4" fill="none" stroke="currentColor"/>
+<text x="115" y="240.6" text-anchor="middle">4</text>
+<rect x="131" y="231.2" width="24" height="28.8" fill="#2f7d6b"/>
+<text x="143" y="226.2" text-anchor="middle">8</text>
+<text x="115" y="278" text-anchor="middle">H100</text>
+<rect x="183" y="98.0" width="24" height="162.0" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="195" y="93.0" text-anchor="middle">45</text>
+<rect x="211" y="238.4" width="24" height="21.6" fill="none" stroke="currentColor"/>
+<text x="223" y="233.4" text-anchor="middle">6</text>
+<rect x="239" y="234.8" width="24" height="25.2" fill="#2f7d6b"/>
+<text x="251" y="229.8" text-anchor="middle">7</text>
+<text x="223" y="278" text-anchor="middle">H200</text>
+<rect x="291" y="90.8" width="24" height="169.2" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="303" y="85.8" text-anchor="middle">47</text>
+<rect x="319" y="234.8" width="24" height="25.2" fill="none" stroke="currentColor"/>
+<text x="331" y="229.8" text-anchor="middle">7</text>
+<rect x="347" y="227.6" width="24" height="32.4" fill="#2f7d6b"/>
+<text x="359" y="222.6" text-anchor="middle">9</text>
+<text x="331" y="278" text-anchor="middle">B200</text>
+<rect x="399" y="69.2" width="24" height="190.8" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="411" y="64.2" text-anchor="middle">53</text>
+<rect x="427" y="213.2" width="24" height="46.8" fill="none" stroke="currentColor"/>
+<text x="439" y="208.2" text-anchor="middle">13</text>
+<rect x="455" y="206.0" width="24" height="54.0" fill="#2f7d6b"/>
+<text x="467" y="201.0" text-anchor="middle">15</text>
+<text x="439" y="278" text-anchor="middle">MI300X</text>
+<rect x="507" y="54.8" width="24" height="205.2" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="519" y="49.8" text-anchor="middle">57</text>
+<rect x="535" y="173.6" width="24" height="86.4" fill="none" stroke="currentColor"/>
+<text x="547" y="168.6" text-anchor="middle">24</text>
+<rect x="563" y="184.4" width="24" height="75.6" fill="#2f7d6b"/>
+<text x="575" y="179.4" text-anchor="middle">21</text>
+<text x="547" y="278" text-anchor="middle">MI325X</text>
+<rect x="615" y="65.6" width="24" height="194.4" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<text x="627" y="60.6" text-anchor="middle">54</text>
+<rect x="643" y="224.0" width="24" height="36.0" fill="none" stroke="currentColor"/>
+<text x="655" y="219.0" text-anchor="middle">10</text>
+<rect x="671" y="231.2" width="24" height="28.8" fill="#2f7d6b"/>
+<text x="683" y="226.2" text-anchor="middle">8</text>
+<text x="655" y="278" text-anchor="middle">MI355X</text>
+<rect x="130" y="296" width="12" height="12" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/><text x="148" y="307">uncalibrated</text>
+<rect x="290" y="296" width="12" height="12" fill="none" stroke="currentColor"/><text x="308" y="307">held-out run</text>
+<rect x="450" y="296" width="12" height="12" fill="#2f7d6b"/><text x="468" y="307">held-out model</text>
+</svg>
+<figcaption><b>Figure 6.</b> Median absolute TPOT error on vLLM from the accuracy statement. The accented bars are the held-out-model test, the case that matters when planning an unmeasured model.</figcaption></figure>
+
+<p>These figures describe vLLM as published, on the corpus's models and versions, not a particular deployment. On B200 and AMD, a model outside the corpus can be off by a third, because MXFP4 experts and 4-bit weights reach a lower share of bandwidth than FP8 layers. SGLang calibrations are weaker on several machines, with held-out-model error up to 34% on MI300X <a href="https://github.com/inferphysics/lamport/blob/main/calibrations/public/index.json">(index.json)</a>.</p>
+
+<h3>12.3 Choosing and serving under load</h3>
+<p>On the held-out runs, Lamport picked the tensor-parallel size with the most output per GPU under a 20 ms target. Its pick was the best measured choice in 84% of 255 decisions and missed the target in 7%. A 10% safety margin cut misses to 4% and lowered the best-choice rate to 76%. Uncalibrated, it was best in 59% and missed in 41%. Always choosing TP=8 gave 56% less output per GPU <a href="#ref-25">[25]</a>. These are choices among configurations that someone actually ran, not a measured speed-up of a Lamport plan over a default.</p>
+<p>Replaying 192 published vLLM runs at 32 to 256 clients, median throughput error per GPU was 6 to 12% across machines with calibration and 55 to 113% without. Median TTFT error with serving overhead was 14 to 29%, and predicted TTFT is still low on four machines. TTFT-bound capacity is therefore optimistic <a href="#ref-22">[22]</a>.</p>
+
+<h3>12.4 Measured on hardware</h3>
+<p>On 13 December 2026 we ran vLLM 0.32.0 on 1 and 4 H100 SXM GPUs, 42 runs, with 64 closed-loop clients on an Azure conversation workload <a href="#ref-45">[45]</a>. Predictions used the H100 public calibration. The fair comparison is the serving simulator replaying the same requests, because the plan's steady-decode figure omits the prefill that runs inside the same steps and reads 30 to 40% low.</p>
+<p class="tcap">Table 5. Llama-3.1-8B on 4× H100, mean TPOT.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>TP1</th><th>TP2</th><th>TP4</th></tr></thead>
+<tbody>
+<tr><td>Measured</td><td>19.1 ms</td><td>11.9 ms</td><td>8.3–8.5 ms</td></tr>
+<tr><td>Predicted, steady decode</td><td>11.35 ms</td><td>8.20 ms</td><td>5.94 ms</td></tr>
+<tr><td>Predicted, serving simulator</td><td>18.0 ms</td><td>12.0 ms</td><td>9.07 ms</td></tr>
+</tbody>
+</table></div>
+<p>The simulator was within −6% to +8% for four Llama-3.1-8B configurations and +8% for Qwen3-30B-A3B. It was 18 to 41% optimistic for Gemma-3-1B, where a fixed step cost is missing. TP sizes and replicas were ranked correctly in the cases measured, but TP1 is still ordered before TP4 for Gemma-3-1B, wrongly. On these NVLink GPUs no plan beat vLLM's default on any realistic model tried. The one measured gain over the default, 1.70 times per token, came from replicas for the 1B model.</p>
+
+<h3>12.5 Predictions not yet measured</h3>
+<p>Planned splits beat vendor rules by about 1.6 to 2.0 times in uncalibrated experiments, and MoE expert placement gives 1.2 to 2.4 times on memory-centric chips. Both are predictions. Multiplying every link latency by ten does not shrink the split gain: the median moves from 1.92 to 2.33 times <a href="#ref-46">[46]</a>. Gains on PCIe GPUs, larger machines and MoE models remain unmeasured.</p>
+
+<h2>13. Limitations</h2>
+<ul>
+<li><b>Absolute speed needs calibration.</b> Uncalibrated predictions should be used to compare options on one machine. No kit calibration has been run by the project.</li>
+<li><b>Some accelerators have no calibration.</b> On Tenstorrent measurements, dense decode fits well if weights are BF16, but MoE decode is 3 to 6 times slower than predicted and TTFT 3 to 10 times optimistic. FuriosaAI RNGD predictions are optimistic by about 1.1 to 2.4 times against published figures <a href="#ref-22">[22]</a>.</li>
+<li><b>Exactness is conditional.</b> It excludes default stage rebalancing, fleets beyond the solver limits and tail candidates not screened.</li>
+<li><b>Static planning.</b> Lamport does not route, autoscale or react to load. Prefix-cache sizing assumes prefix-aware routing and a trace that stays representative.</li>
+<li><b>Model coverage.</b> A new architecture needs an adapter. Some effects are not modelled, such as contention between concurrent copies and layer-wise connector overheads beyond those inputs.</li>
+<li><b>Simulation gaps.</b> The request simulator does not model preemption or speculative token bursts.</li>
+<li><b>Evidence breadth.</b> Public data cover GPUs and a few models. Memory-centric predictions have no held-out validation.</li>
+</ul>
+
+<h2>14. Related work</h2>
+<p><b>Simulators.</b> Vidur profiles operators on the target GPU, predicts them with regression models, and searches configurations by simulation, reporting under 9% error <a href="#ref-1">[1]</a>. LLMServingSim co-simulates hardware and software, reporting 14.7% average error against multi-GPU vLLM <a href="#ref-2">[2]</a>. KernelSight-LM combines roofline terms with learned per-kernel efficiency and transfers to an unseen GPU, reporting 12.8% median TPOT error without target measurements <a href="#ref-8">[8]</a>. These error figures use different workloads and definitions and are not comparable with ours. Lamport trades kernel-level detail for a model that needs no profiles and admits bounds.</p>
+<p><b>Configurators.</b> NVIDIA's AIConfigurator enumerates configurations over measured kernel tables, with analytic fallbacks, and reports aggregated TPOT error of 7.8% on its tested setups <a href="#ref-9">[9]</a>. It covers NVIDIA hardware. InferaSim studies simulation for ranking deployment choices <a href="#ref-10">[10]</a>.</p>
+<p><b>Disaggregation and batching.</b> DistServe enumerates per-phase parallelism and finds goodput by simulation <a href="#ref-3">[3]</a>. Splitwise sweeps pool sizes, including mixed hardware <a href="#ref-4">[4]</a>. Sarathi-Serve shows why chunked prefill changes decode latency <a href="#ref-11">[11]</a>. Lamport adds an analytic screen before simulation and judges prefill and decode in one simulation.</p>
+<p><b>Heterogeneous allocation.</b> Mélange solves an integer program over GPU types with profiled throughput <a href="#ref-5">[5]</a>. Helix combines max-flow with a MILP <a href="#ref-6">[6]</a>. HexGen-2 uses graph partitioning and max-flow and reports no optimality guarantee <a href="#ref-7">[7]</a>. Lamport counts interchangeable machines in a smaller integer program, at the cost of not placing individual devices.</p>
+<p><b>Parallelism and placement.</b> Alpa and Piper combine dynamic programming with per-operator or per-layer strategy choice for training <a href="#ref-14">[14]</a> <a href="#ref-15">[15]</a>. FlexGen places weights, activations and KV across tiers with an LP inside an enumeration <a href="#ref-16">[16]</a>. Pope et al. give closed-form layout trade-offs for transformer inference <a href="#ref-13">[13]</a>.</p>
+
+<h2>15. Conclusion</h2>
+<p>Lamport treats deployment planning as computation over explicit data: an exact inventory, a sourced machine, a workload and a small calibration. One cost model drives the split search, the placement program, the queueing sizer, the fleet program and the simulator, so each answer can be traced to its terms. The search guarantees are real but conditional, and we have stated the conditions. The accuracy evidence is good for calibrated GPUs ordering configurations more than 10% apart, weaker for absolute TTFT, and absent for most memory-centric claims. Those gaps are measurements to be run, and the calibration kit exists for them.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li id="ref-1">Agrawal et al. Vidur: a large-scale simulation framework for LLM inference. MLSys 2024. <a href="https://arxiv.org/abs/2405.05465">arXiv:2405.05465</a></li>
+<li id="ref-2">Cho et al. LLMServingSim: a HW/SW co-simulation infrastructure for LLM inference serving at scale. 2024. <a href="https://arxiv.org/abs/2408.05499">arXiv:2408.05499</a></li>
+<li id="ref-3">Zhong et al. DistServe: disaggregating prefill and decoding for goodput-optimized LLM serving. OSDI 2024. <a href="https://arxiv.org/abs/2401.09670">arXiv:2401.09670</a></li>
+<li id="ref-4">Patel et al. Splitwise: efficient generative LLM inference using phase splitting. ISCA 2024. <a href="https://arxiv.org/abs/2311.18677">arXiv:2311.18677</a></li>
+<li id="ref-5">Griggs et al. Mélange: cost efficient LLM serving by exploiting GPU heterogeneity. 2024. <a href="https://arxiv.org/abs/2404.14527">arXiv:2404.14527</a></li>
+<li id="ref-6">Mei et al. Helix: serving LLMs over heterogeneous GPUs and network via max-flow. 2024. <a href="https://arxiv.org/abs/2406.01566">arXiv:2406.01566</a></li>
+<li id="ref-7">Jiang et al. HexGen-2: disaggregated generative inference of LLMs in heterogeneous environments. 2025. <a href="https://arxiv.org/abs/2502.07903">arXiv:2502.07903</a></li>
+<li id="ref-8">KernelSight-LM. 2026. <a href="https://arxiv.org/abs/2606.28565">arXiv:2606.28565</a></li>
+<li id="ref-9">AIConfigurator: lightning-fast configuration optimization for multi-framework LLM serving. 2026. <a href="https://arxiv.org/abs/2601.06288">arXiv:2601.06288</a></li>
+<li id="ref-10">InferaSim. 2026. <a href="https://arxiv.org/abs/2611.04032">arXiv:2611.04032</a></li>
+<li id="ref-11">Agrawal et al. Taming throughput-latency tradeoff in LLM inference with Sarathi-Serve. OSDI 2024. <a href="https://arxiv.org/abs/2403.02310">arXiv:2403.02310</a></li>
+<li id="ref-12">Williams, Waterman and Patterson. Roofline: an insightful visual performance model for multicore architectures. CACM 52(4), 2009.</li>
+<li id="ref-13">Pope et al. Efficiently scaling transformer inference. 2022. <a href="https://arxiv.org/abs/2211.05102">arXiv:2211.05102</a></li>
+<li id="ref-14">Zheng et al. Alpa: automating inter- and intra-operator parallelism for distributed deep learning. OSDI 2022. <a href="https://arxiv.org/abs/2201.12023">arXiv:2201.12023</a></li>
+<li id="ref-15">Tarnawski, Narayanan and Phanishayee. Piper: multidimensional planner for DNN parallelization. NeurIPS 2021.</li>
+<li id="ref-16">Sheng et al. FlexGen: high-throughput generative inference of LLMs with a single GPU. 2023. <a href="https://arxiv.org/abs/2303.06865">arXiv:2303.06865</a></li>
+<li id="ref-17">SALT. 2026. <a href="https://arxiv.org/abs/2612.11196">arXiv:2612.11196</a></li>
+<li id="ref-18">Preprint on prefix-cache thrashing under load (cited by identifier). 2026. <a href="https://arxiv.org/abs/2612.29390">arXiv:2612.29390</a></li>
+<li id="ref-19">SambaNova SN40L: scaling the AI memory wall with dataflow and composition of experts. 2024. <a href="https://arxiv.org/abs/2405.07518">arXiv:2405.07518</a></li>
+<li id="ref-20">Lamport decision 0014: model-side analysis is derived from the one cost model. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0014-model-side-analysis.md">docs/decisions/0014</a></li>
+<li id="ref-21">Lamport decision 0009: narrow to planner. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0009-narrow-to-planner.md">docs/decisions/0009</a></li>
+<li id="ref-22">Lamport accuracy statement. <a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md">docs/accuracy.md</a></li>
+<li id="ref-23">Lamport cost model. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/cost-model.md">docs/design/cost-model.md</a></li>
+<li id="ref-24">Lamport decision 0013: pipeline stage overhead. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0013-pp-stage-engine-overhead.md">docs/decisions/0013</a></li>
+<li id="ref-25">Lamport public calibration. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/public-calibration.md">docs/design/public-calibration.md</a></li>
+<li id="ref-26">Lamport decision 0023: pooled calibration. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0023-pooled-calibration.md">docs/decisions/0023</a></li>
+<li id="ref-27">Lamport engine profiles. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/engine-profiles.md">docs/design/engine-profiles.md</a></li>
+<li id="ref-28">Lamport decision 0012: dense replicas in search. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0012-dense-replicas-in-search.md">docs/decisions/0012</a></li>
+<li id="ref-29">Neumaier and Shcherbina. Safe bounds in linear and mixed-integer linear programming. Mathematical Programming 99, 2004.</li>
+<li id="ref-30">HiGHS solver, <a href="https://highs.dev">highs.dev</a>; see <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0008-milp-solver.md">decision 0008</a>.</li>
+<li id="ref-31">Lamport decision 0017: canonical placement. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0017-canonical-placement.md">docs/decisions/0017</a></li>
+<li id="ref-32">Kleinrock. Queueing Systems, Volume 1: Theory. Wiley, 1975.</li>
+<li id="ref-33">Little. A proof for the queuing formula L = λW. Operations Research 9(3), 1961.</li>
+<li id="ref-34">Allen. Probability, Statistics, and Queueing Theory with Computer Science Applications. Academic Press, 1990.</li>
+<li id="ref-35">Lamport decision 0021: colocated occupancy. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0021-colocated-occupancy.md">docs/decisions/0021</a></li>
+<li id="ref-36">Lamport decisions 0019 and 0025: prefix reuse, session cache and wait. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0019-prefix-reuse-planning-input.md">docs/decisions/0019</a>, <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0025-session-cache-and-wait.md">0025</a></li>
+<li id="ref-37">Lamport decision 0020: prefix-cache tiers. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0020-prefix-cache-tiers.md">docs/decisions/0020</a></li>
+<li id="ref-38">Lamport sizing design. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/sizing.md">docs/design/sizing.md</a></li>
+<li id="ref-39">Lamport decision 0018: deployments as graphs. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0018-heterogeneous-graph.md">docs/decisions/0018</a></li>
+<li id="ref-40">Lamport heterogeneous graph design. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/heterogeneous-graph.md">docs/design/heterogeneous-graph.md</a></li>
+<li id="ref-41">Lamport tail planning. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/tail.md">docs/design/tail.md</a></li>
+<li id="ref-42">Lamport decision 0022: robust pick. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0022-robust-pick.md">docs/decisions/0022</a></li>
+<li id="ref-43">Lamport orchestrator export. <a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/orchestrators.py">python/lamport/orchestrators.py</a></li>
+<li id="ref-44">Lamport deployment record. <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/deployment-record.md">docs/design/deployment-record.md</a></li>
+<li id="ref-45">Lamport hardware runs, H100. <a href="https://github.com/inferphysics/lamport/blob/main/experiments/hardware/2026-12-13-h100.json">experiments/hardware/2026-12-13-h100.json</a></li>
+<li id="ref-46">Lamport headroom report. <a href="https://github.com/inferphysics/lamport/blob/main/docs/headroom-report.md">docs/headroom-report.md</a></li>
+</ol>
+
+  </div>
+  <nav class="pager" aria-label="More papers"><a class="next" href="../../research/exact-search-and-placement/"><small>Next paper</small><b>Exact split search and canonical memory placement for LLM deployment</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

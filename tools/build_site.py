@@ -151,11 +151,27 @@ def article(slug, title, date, summary, body, sources, tag="Research"):
     ARTICLES.append({"slug": slug, "title": title, "date": date, "summary": summary, "body": body, "sources": sources, "tag": tag})
 
 
+# Research papers: long-form, paper-style pages with figures, each also printed to PDF
+# (tools/papers/<slug>.html and .json, written to tools/papers/SPEC.md). Order is the index order.
+PAPER_ORDER = ["lamport-system", "exact-search-and-placement", "sizing-under-load", "heterogeneous-fleets"]
+
+
+def papers():
+    import json
+    out = []
+    for slug in PAPER_ORDER:
+        meta = SITE / "tools" / "papers" / f"{slug}.json"
+        if meta.exists():
+            out.append({"slug": slug, **json.loads(meta.read_text(encoding="utf-8")),
+                        "body": (SITE / "tools" / "papers" / f"{slug}.html").read_text(encoding="utf-8")})
+    return out
+
+
 def paper(slug, title, date, summary, sources):
     """A white paper: its body is an HTML fragment in tools/articles/, converted from the paper's
     Markdown, so the long text stays out of this file."""
     body = (SITE / "tools" / "articles" / f"{slug}.html").read_text(encoding="utf-8")
-    article(slug, title, date, summary, body, sources, tag="White paper")
+    article(slug, title, date, summary, body, sources, tag="Technical note")
 
 
 paper(
@@ -381,7 +397,7 @@ article(
 OPEN = [
     (360, "TTFT under load", "Published TTFT under load is under-predicted. Recover the server flags each run used, then price prefill by prompt length."),
     (363, "Which measurement to take next", "Report which calibration parameters a corpus can identify, and choose the next measurement that would identify the rest."),
-    (364, "Session-aware prefix caches", "Size prefix caches from session structure, with the request rate at which a session's KV stops paying for itself."),
+    (485, "Burst recovery for cached plans", "A plan above its all-miss rate holds only while its cache keeps hitting. Estimate how long it holds, and whether it recovers from a stated burst."),
     (365, "Fleet solve speed", "Break-even and fleet solves take minutes. Profile, then size pools lazily and exactly."),
     (366, "MoE at scale", "Per-layer routing statistics, replica budgets for hot experts, and a floor for all-to-all traffic."),
     (367, "Time-varying load", "Size fleets per time window, carrying cache state across windows."),
@@ -404,8 +420,49 @@ def rows(items, rel, summaries=True):
     return '<ul class="rlist">' + "".join(out) + "</ul>"
 
 
+def paper_cards(items, rel):
+    out = []
+    for it in items:
+        out.append(f'''<li><a href="{rel}research/{it["slug"]}/"><span class="t">{it["title"]}</span>'''
+                   f'''<span class="d">Paper · {fmt_date(it["date"])}</span><span class="s">{it["summary"]}</span></a></li>''')
+    return '<ul class="rlist rlist--papers">' + "".join(out) + "</ul>"
+
+
+def build_papers(items):
+    for i, it in enumerate(items):
+        path = f"research/{it['slug']}/"
+        rel = "../../"
+        pdf = f"{it['slug']}.pdf"
+        nxt = items[i + 1] if i + 1 < len(items) else None
+        pg = '<nav class="pager" aria-label="More papers">'
+        if i > 0:
+            pg += f'<a href="{rel}research/{items[i - 1]["slug"]}/"><small>Previous paper</small><b>{items[i - 1]["title"]}</b></a>'
+        if nxt:
+            pg += f'<a class="next" href="{rel}research/{nxt["slug"]}/"><small>Next paper</small><b>{nxt["title"]}</b></a>'
+        pg += "</nav>"
+        sub = f'<p class="paper__sub">{it["subtitle"]}</p>' if it.get("subtitle") else ""
+        body = f'''<article class="article paper"><div class="wrap read">
+  <a class="article__back" href="{rel}research/">← Research</a>
+  <h1>{it["title"]}</h1>
+  {sub}
+  <div class="byline"><span>{fmt_date(it["date"])}</span><span>The Lamport team, ZenEdgeX</span><span>Research paper</span><a class="paper__pdf" href="{pdf}">Download PDF</a></div>
+  <div class="prose">
+{it["body"]}
+  </div>
+  {pg}
+</div></article>'''
+        out = SITE / path / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        desc = it["summary"].replace("<", "").replace(">", "")
+        out.write_text(page(path, it["title"], desc, body, light=True, here="research/"), encoding="utf-8", newline="\n")
+
+
 def build_research():
     rel = "../"
+    items = papers()
+    build_papers(items)
+    paper_group = (f'<div class="rgroup"><h2 class="rgroup__t">Papers</h2>{paper_cards(items, rel)}</div>'
+                   if items else "")
     open_rows = "".join(
         f'<li><a href="{issue(n)}"><span class="t">{t}</span><span class="d">#{n}</span><span class="s">{s}</span></a></li>' for n, t, s in OPEN)
     body = f'''<section class="phead"><div class="wrap" style="max-width:1020px">
@@ -414,7 +471,8 @@ def build_research():
   <p class="lede">What we learn building Lamport: what we tried, what we measured, and what didn't work. Every figure links to the decision record, data and code behind it.</p>
 </div></section>
 <section><div class="wrap" style="max-width:1020px">
-  <div class="rgroup"><h2 class="rgroup__t">Research</h2>{rows(ARTICLES, rel)}</div>
+  {paper_group}
+  <div class="rgroup"><h2 class="rgroup__t">Engineering notes</h2>{rows(ARTICLES, rel)}</div>
   <div class="rgroup"><h2 class="rgroup__t">Announcements</h2>{rows(ANNOUNCEMENTS, rel)}</div>
   <div class="rgroup"><h2 class="rgroup__t">Open problems</h2><ul class="rlist">{open_rows}</ul></div>
   <p class="note" style="margin-top:56px">Want to work on one of these? Every open problem is a GitHub issue with its kill criteria written down before any code. See the {a(f"{GH}/blob/main/CONTRIBUTING.md", "contributing guide")}.</p>

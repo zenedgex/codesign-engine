@@ -1,0 +1,7 @@
+{
+ "title": "Capacity under load: queueing, slot occupancy and prefix caches in one sizing model",
+ "subtitle": "How Lamport turns a plan's step times into a request rate that meets latency targets",
+ "date": "2026-12-31",
+ "summary": "How Lamport sizes prefill queues, colocated batches and prefix caches together, including the hit rate lost to a pool's own queueing wait and the rate that holds with no hits. It covers P99 certification by simulation and states where the model still under-predicts TTFT.",
+ "words": 6270
+}

@@ -278,3 +278,33 @@ a.cell:hover { background: var(--bg-2); }
 .section__head > .eyebrow { align-self: start; }
 .offset { margin-left: calc(220px + 48px); }
 @media (max-width: 860px) { .offset { margin-left: 0; } }
+
+/* Research papers */
+.paper__sub { font-size: 19px; line-height: 1.5; color: var(--text-2); margin: 10px 0 0; }
+.paper__pdf { color: var(--accent-2); text-decoration: underline; text-underline-offset: 3px; }
+.prose .kicker { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin: 36px 0 18px; }
+.prose .abstract { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 18px 22px; margin: 0 0 32px; font-size: 16px; }
+.prose .abstract h2 { font-size: 13px; font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin: 0 0 8px; }
+.prose figure { margin: 32px 0; }
+.prose figure svg.diagram { display: block; width: 100%; height: auto; max-width: 760px; margin: 0 auto; color: var(--text); }
+.prose figcaption { font-size: 14.5px; line-height: 1.55; color: var(--text-2); margin-top: 10px; }
+.prose .tcap { font-size: 14.5px; color: var(--text-2); margin: 24px 0 8px; }
+.prose .eq { font: 400 .95em var(--mono); color: var(--text); }
+.prose ol.refs { font-size: 14.5px; line-height: 1.55; padding-left: 26px; }
+.prose ol.refs li { margin: 8px 0; }
+.rlist--papers .t { font-size: 1.05em; }
+@media print {
+  header, footer, nav, .article__back, .pager, .paper__pdf, .skip { display: none !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .wrap.read { max-width: none !important; padding: 0 !important; }
+  .article, .article.paper { padding-top: 0 !important; margin-top: 0 !important; }
+  main, .page { padding-top: 0 !important; }
+  .prose { font-size: 10.5pt; line-height: 1.5; color: #111; }
+  .prose h2 { font-size: 15pt; margin: 22pt 0 6pt; break-after: avoid; }
+  .prose h3 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; }
+  .prose figure, .prose table, .prose pre { break-inside: avoid; }
+  .prose a { color: #111; text-decoration: none; }
+  .prose figure svg.diagram { color: #111; max-width: 100%; }
+  .prose .abstract, .prose pre, .prose code, .prose th { background: #f4f4f2 !important; }
+  @page { size: A4; margin: 18mm 16mm; }
+}

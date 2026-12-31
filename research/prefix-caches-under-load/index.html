@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=4b3cd6225f">
+<link rel="stylesheet" href="../../assets/site.css?v=1f54cac852">
 </head>
 <body class="light">
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 <article class="article"><div class="wrap read">
   <a class="article__back" href="../../research/">← Research</a>
   <h1>Prefix caches under load: why a cached rate can collapse, and how to plan for it</h1>
-  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team</span><span>White paper</span></div>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team</span><span>Technical note</span></div>
   <div class="prose">
 <p class="lead">A prefix cache lets an engine skip prefill for tokens it has seen before. A plan that counts on those skips has two exposures. First, queueing stretches the gap between a session's turns, so an LRU cache has evicted more by the time the next turn arrives. The hit rate depends on the load the hit rate was used to size. Second, a rate that is only sustainable with hits can lose them after a burst and not get them back. We measured the first effect on a public agent trace. In model estimates for one setup, it lowered planned capacity by 13-16% at a 10 s time-to-first-token (TTFT) target and by 4-5% at 4 s. For the second, Lamport reports each cached pool's <em>all-miss rate</em> and flags plans above it. Our held-out test of the absolute hit level missed its 5-point gate (up to 5.3-5.5 points), so no shipped workload uses these session curves yet. The boundary and the feedback mechanism are published work by others. This note is measurement and engineering.</p>
 <p><strong>What to take away:</strong> know what your pool sustains if nothing hits; measure hit curves with the engine's lookup and release order; do not assume a TTL cache model fits a trace with daily load swings; expect the cost of waiting to matter most at loose TTFT targets.</p>

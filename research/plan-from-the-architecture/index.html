@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=4b3cd6225f">
+<link rel="stylesheet" href="../../assets/site.css?v=1f54cac852">
 </head>
 <body class="light">
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 <article class="article"><div class="wrap read">
   <a class="article__back" href="../../research/">← Research</a>
   <h1>Plan from the architecture: what a model config tells you about how to serve it</h1>
-  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team</span><span>White paper</span></div>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team</span><span>Technical note</span></div>
   <div class="prose">
 <p class="lead">A model config says more than parameter count. It says which caches grow with prompt length and which do not, how tokens scatter across experts, what a speculative step costs, and which components can run apart from the language model. Each of these can change the best deployment plan.</p>
 <p><a href="https://github.com/inferphysics/lamport">Lamport</a> is an open-source (Apache-2.0) LLM deployment planner. It already reads Hugging Face configs into a per-layer inventory and uses much of it. We checked where a fact is read but then dropped when a decision is priced, and found two places:</p>

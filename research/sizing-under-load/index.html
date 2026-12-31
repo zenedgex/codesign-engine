@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How Lamport sizes prefill queues, colocated batches and prefix caches together, including the hit rate lost to a pool&#x27;s own queueing wait and the rate that holds with no hits. It covers P99 certification by simulation and states where the model still under-predicts TTFT.">
+<meta property="og:title" content="Capacity under load: queueing, slot occupancy and prefix caches in one sizing model · ZenEdgeX">
+<meta property="og:description" content="How Lamport sizes prefill queues, colocated batches and prefix caches together, including the hit rate lost to a pool&#x27;s own queueing wait and the rate that holds with no hits. It covers P99 certification by simulation and states where the model still under-predicts TTFT.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/sizing-under-load/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/sizing-under-load/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Capacity under load: queueing, slot occupancy and prefix caches in one sizing model · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1f54cac852">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article paper"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Capacity under load: queueing, slot occupancy and prefix caches in one sizing model</h1>
+  <p class="paper__sub">How Lamport turns a plan's step times into a request rate that meets latency targets</p>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team, ZenEdgeX</span><span>Research paper</span><a class="paper__pdf" href="sizing-under-load.pdf">Download PDF</a></div>
+  <div class="prose">
+<p class="kicker">Lamport research paper · December 2026</p>
+
+<section class="abstract"><h2>Abstract</h2><p>A capacity plan needs a request rate, not only a step time. We describe how Lamport, an open-source LLM deployment planner and sizer, turns predicted step times into a rate that meets latency targets. A prefill instance is an M/G/1 queue sized from its TTFT slack. A colocated instance is priced at the batch it actually runs, solved as a fixed point, with token-budget packing and an M/G/c wait for batch slots. When prompts reuse prefixes, rate and cache hit rate are solved together, and with session traces each pool reads its hit rate at its own queueing wait. Lamport also reports the rate a pool sustains with no hits, and can certify P99 targets by replicated simulation. Colocated sizing agreed with our simulator within 10% in 16 of 21 cases. In uncalibrated estimates on one agent trace, reading hits at each pool's wait lowered capacity by 13.2% to 16.4% at a 10 s TTFT target and by 3.5% to 4.6% at 4 s. The held-out hit level missed its gate, and calibrated TTFT under load is still under-predicted on several GPUs. The underlying methods are mostly known.</p></section>
+
+<h2>1. Introduction</h2>
+
+<p>A cost model says how long one engine step takes. An operator asks a different question: how many requests per second can this deployment serve while time to first token (TTFT) and time per output token (TPOT) stay within targets? The answer depends on queueing, on how many batch slots are really occupied, and on how much of each prompt the engine finds in its prefix cache. These depend on one another. A higher rate fills the batch and slows the step. It also leaves the cache fewer seconds of history, so less of each prompt is skipped.</p>
+
+<p><a href="https://github.com/inferphysics/lamport">Lamport</a> is an Apache-2.0 planner and sizer for LLM serving. Given a model, a machine file, a workload and targets, it searches parallelism and memory placement, then sizes colocated and prefill/decode (disaggregated) layouts. This paper covers the second half: from step times to a rate. The plan search is outside its scope.</p>
+
+<h3>1.1 What the paper contains</h3>
+<ul>
+<li>The closed-form prefill rate under a mean TTFT budget (section 3).</li>
+<li>Colocated sizing: the occupied batch as a fixed point, chunk packing into the token budget, a slot wait and a prefill wait (section 4).</li>
+<li>Prefix reuse: curves in seconds of traffic, the joint solve of rate and cache, eviction policy, block size and cache tiers (section 5).</li>
+<li>Session-aware curves, a hit rate read at the pool's own wait, and an all-miss guardrail (section 6).</li>
+<li>P99 certification by replicated simulation (section 7).</li>
+<li>Measurements of each part against our simulator or a trace replay, and the places where they fail (section 8).</li>
+</ul>
+
+<p>Most of these methods are known. M/G/1 and M/G/c formulas are textbook queueing theory. The feedback between queueing and cache reuse, and the all-miss boundary, are published by others. What Lamport provides is a specific, inspectable combination of them inside an offline sizer, with each step tied to the plan's own step times and free memory. We do not claim a new method.</p>
+
+<h2>2. Background and problem model</h2>
+
+<h3>2.1 Inputs</h3>
+<p>The sizer takes five things. The model gives shapes and layer kinds. The machine file gives devices, memory tiers and links. The workload gives prompt and output lengths, and optionally a description of prefix reuse. The targets are a TTFT bound and a TPOT bound. An optional calibration file fits bandwidths, efficiencies and overheads to measurements.</p>
+
+<p>Lamport draws prompt and output lengths from the workload with a seeded sampler. Prompts are summarised by 64 equal-mass quantiles (<a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/disagg.py">disagg.py</a>). Every expectation over prompt length below is an average over those 64 points.</p>
+
+<h3>2.2 Step times</h3>
+<p>The cost model prices one engine step for a given plan and state: the contexts of the requests decoding, and optionally a chunk of prefill tokens attending to a given amount of earlier context (<a href="https://github.com/inferphysics/lamport/blob/main/docs/design/cost-model.md">cost model</a>). A prompt's prefill time is the sum of its chunk steps. A prefill instance uses 8,192-token chunks by default. A colocated instance has a per-step token budget of 2,048 by default.</p>
+
+<h3>2.3 Layouts</h3>
+<p>A <em>colocated</em> instance prefills and decodes. A <em>disaggregated</em> layout has prefill instances that hand each prompt's KV to decode instances. Lamport evaluates both and reports disaggregation only when it wins by more than a 10% tie band.</p>
+
+<p>A decode instance in a disaggregated layout runs a full batch of <code>b</code> requests by design. Its rate is <span class="eq">b / (TPOT · E[O])</span>, where <code>E[O]</code> is the mean output length. The sizer keeps the batch with the highest such rate that meets the TPOT target. A layout of <code>n<sub>p</sub></code> prefill and <code>n<sub>d</sub></code> decode instances then sustains the smaller of the two pools' totals:</p>
+<p><span class="eq">rate = min(n<sub>p</sub> · λ<sub>prefill</sub>, n<sub>d</sub> · λ<sub>decode</sub>)</span></p>
+
+<h3>2.4 What "sustains" means</h3>
+<p>Unless stated otherwise, targets in this paper are mean targets under Poisson arrivals. Section 7 treats P99 targets. Rates are per instance until multiplied by the instance count. All are model estimates unless labelled as measured.</p>
+
+<h2>3. Prefill under a TTFT budget</h2>
+
+<h3>3.1 The slack equation</h3>
+<p>A prefill instance serves one prompt at a time. We model it as an M/G/1 queue: Poisson arrivals at rate <code>λ</code>, a general service time <code>S</code> (the prompt's prefill time), one server. The Pollaczek-Khinchine formula gives the mean wait <a href="#ref-1">[1]</a>:</p>
+<p><span class="eq">W = ρ · E[S²] / (2 · E[S] · (1 − ρ)),&nbsp;&nbsp;ρ = λ · E[S]</span></p>
+
+<p>Besides waiting and prefill, a request's first token may wait for the KV hand-off to decode (<code>x</code>) and for cached KV to be read back from a lower memory tier (<code>r</code>). With a mean TTFT target <code>T</code>, the time left for queueing is the slack:</p>
+<p><span class="eq">s = T − E[S] − x − r</span></p>
+
+<p>Setting <code>W = s</code> and solving for utilisation gives a closed form:</p>
+<p><span class="eq">ρ* = s / (s + E[S²] / (2 · E[S])),&nbsp;&nbsp;λ* = ρ* / E[S]</span></p>
+
+<p>If <code>s ≤ 0</code>, no rate meets the target and the layout is dropped. The second moment matters. A workload with a few very long prompts has a large <code>E[S²]</code>, so it reaches the same wait at a lower utilisation. This is why the sizer keeps the distribution of prompt lengths and does not use the mean length alone. Kingman's heavy-traffic approximation generalises the same shape to non-Poisson arrivals <a href="#ref-2">[2]</a>; Lamport's analytic path uses Poisson.</p>
+
+<figure id="fig-1"><svg viewBox="0 0 720 250" role="img" aria-label="The TTFT target is split into prefill service time, hand-off, cache restore and slack; the slack is the wait budget that fixes the rate." class="diagram">
+<defs><marker id="arr-sul-1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<text x="40" y="20">mean TTFT target T</text>
+<path d="M40 28V36M40 32H680M680 28V36" stroke="currentColor" fill="none"/>
+<rect x="40" y="44" width="260" height="40" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<rect x="300" y="44" width="70" height="40" fill="none" stroke="currentColor"/>
+<rect x="370" y="44" width="60" height="40" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+<rect x="430" y="44" width="250" height="40" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<text x="170" y="69" text-anchor="middle">service E[S]</text>
+<text x="335" y="69" text-anchor="middle">hand-off x</text>
+<text x="400" y="69" text-anchor="middle">restore r</text>
+<text x="555" y="69" text-anchor="middle">slack s = allowed mean wait</text>
+<path d="M555 86V122" stroke="currentColor" fill="none" marker-end="url(#arr-sul-1)"/>
+<text x="565" y="108">set W = s</text>
+<path d="M40 170H118" stroke="currentColor" marker-end="url(#arr-sul-1)"/>
+<text x="40" y="160">arrivals λ</text>
+<g fill="none" stroke="currentColor"><rect x="124" y="150" width="34" height="40"/><rect x="158" y="150" width="34" height="40"/><rect x="192" y="150" width="34" height="40"/></g>
+<text x="175" y="208" text-anchor="middle">queue, wait W</text>
+<path d="M226 170H268" stroke="currentColor" marker-end="url(#arr-sul-1)"/>
+<circle cx="298" cy="170" r="26" fill="none" stroke="currentColor"/>
+<text x="298" y="174" text-anchor="middle">S</text>
+<text x="298" y="214" text-anchor="middle">one prompt at a time</text>
+<path d="M324 170H398" stroke="currentColor" marker-end="url(#arr-sul-1)"/>
+<text x="361" y="160" text-anchor="middle">first token</text>
+<rect x="420" y="132" width="260" height="76" fill="none" stroke="currentColor"/>
+<text x="550" y="156" text-anchor="middle">ρ* = s / (s + E[S²] / 2E[S])</text>
+<text x="550" y="178" text-anchor="middle">λ* = ρ* / E[S]</text>
+<text x="550" y="198" text-anchor="middle">larger E[S²] lowers λ*</text>
+<text x="360" y="240" text-anchor="middle">s ≤ 0: no rate meets the target</text>
+</g></svg>
+<figcaption><b>Figure 1.</b> A prefill instance's mean TTFT budget. What is left after service, hand-off and restore is the allowed queueing wait, and the Pollaczek-Khinchine formula turns it into a rate.</figcaption></figure>
+
+<h3>3.2 The hand-off</h3>
+<p>The hand-off time is bytes of KV over the link between the instances, plus latency and any fixed connector cost. Across two machines, the sizer can also model re-blocking and layer-wise streaming. In the analytic path the hand-off is a delay added to TTFT. It is not queued. The simulator, when used, shares link bandwidth max-min fairly between transfers in flight (<a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/simulate.py">simulate.py</a>).</p>
+
+<h2>4. Colocated instances</h2>
+
+<p>A colocated step carries decode tokens for every running request and a piece of some prompt. Each prefill slows the decodes, and the number of decodes changes how long prefill takes. A sizer that prices every step at the full batch is wrong in both directions. Lamport did this before <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0021-colocated-occupancy.md">decision 0021</a>. Against the simulator, the old analytic rate was too high at batch 8, where the simulator sustained as little as 0.76 of it, and too low by up to 28% at batch 128.</p>
+
+<h3>4.1 Occupancy as a fixed point</h3>
+<p>By Little's law <a href="#ref-3">[3]</a>, the mean number of requests decoding is arrival rate times time spent decoding:</p>
+<p><span class="eq">n = λ · E[O] · TPOT</span></p>
+
+<p>TPOT itself depends on <code>n</code>, because the decode step grows with the batch. It also depends on prefill. Every step gives each decode one token, whatever prefill it carries. If prefill's own work takes a fraction <code>λ · E[work]</code> of the time, decodes see the pure decode step stretched by the remainder:</p>
+<p><span class="eq">TPOT(n) = T<sub>dec</sub>(n) / (1 − λ · E[work](n))</span></p>
+
+<p>Here <code>T<sub>dec</sub>(n)</code> is the time per output token of a step with <code>n</code> decodes and no prefill, and <code>work</code> is a prompt's prefill time less the decode cost of the steps it rode in. For a trial rate <code>λ</code>, the sizer solves <span class="eq">n = λ · E[O] · TPOT(n)</span> on <code>[0, b]</code> by bisection. If even a full batch cannot satisfy it, the rate is rejected. Step costs are computed at powers of two up to <code>b</code> and interpolated linearly between them. The plan is still the one searched for batch <code>b</code>.</p>
+
+<p>The decision record calls <code>n</code> the least fixed point. The code bisects, which returns that point when there is only one crossing. We have not proved that there is only one.</p>
+
+<figure id="fig-2"><svg viewBox="0 0 720 300" role="img" aria-label="Arrival rate, occupancy and TPOT depend on each other; the sizer solves the occupancy as the point where lambda times output length times TPOT of n equals n." class="diagram">
+<defs><marker id="arr-sul-2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor"><rect x="110" y="20" width="130" height="44"/><rect x="200" y="186" width="130" height="44"/><rect x="20" y="186" width="130" height="44"/></g>
+<text x="175" y="47" text-anchor="middle">trial rate λ</text>
+<text x="85" y="206" text-anchor="middle">occupancy n</text>
+<text x="85" y="222" text-anchor="middle">decoding, ≤ b</text>
+<text x="265" y="213" text-anchor="middle">TPOT(n)</text>
+<path d="M135 64L90 182" stroke="currentColor" fill="none" marker-end="url(#arr-sul-2)"/>
+<text x="102" y="122" text-anchor="end">× E[O] · TPOT</text>
+<path d="M215 64L260 182" stroke="currentColor" fill="none" marker-end="url(#arr-sul-2)"/>
+<text x="248" y="122">prefill share λ·E[work]</text>
+<path d="M150 196H196" stroke="currentColor" fill="none" marker-end="url(#arr-sul-2)"/>
+<path d="M200 220H154" stroke="currentColor" fill="none" marker-end="url(#arr-sul-2)"/>
+<text x="175" y="248" text-anchor="middle">step grows with n; n grows with TPOT</text>
+<path d="M440 250H700" stroke="currentColor" marker-end="url(#arr-sul-2)"/>
+<path d="M440 250V26" stroke="currentColor" marker-end="url(#arr-sul-2)"/>
+<text x="700" y="268" text-anchor="end">assumed n</text>
+<text x="448" y="32">implied n</text>
+<path d="M440 250L660 40" stroke="currentColor" stroke-dasharray="4 3" fill="none"/>
+<text x="655" y="34" text-anchor="end">implied = assumed</text>
+<path d="M440 196C500 188 560 172 680 118" stroke="currentColor" stroke-width="1.8" fill="none"/>
+<text x="652" y="196" text-anchor="end">λ · E[O] · TPOT(n)</text>
+<circle cx="508" cy="185" r="6" fill="#2f7d6b"/>
+<path d="M508 191V250" stroke="#2f7d6b" stroke-dasharray="3 3"/>
+<text x="508" y="268" text-anchor="middle">solved n</text>
+<path d="M660 250V40" stroke="currentColor" stroke-opacity="0.4"/>
+<text x="660" y="282" text-anchor="middle">b slots</text>
+</g></svg>
+<figcaption><b>Figure 2.</b> The colocated fixed point, sketched and not to scale. The rate sets how many requests decode, that number sets the step time, and the sizer finds the occupancy at which the two agree.</figcaption></figure>
+
+<h3>4.2 Packing prompts into the token budget</h3>
+<p>Under load, the scheduler fills each step's token budget from the queue, so one step can carry the end of one prompt and the start of the next. Charging each prompt whole steps of its own would overstate its service time. Let <code>room = budget − n</code> be the prefill tokens a step can carry beside <code>n</code> decodes, and <code>F</code> the step's cost with no prefill. A prompt's prefill service time is its own work plus its tokens' share of that fixed cost:</p>
+<p><span class="eq">S<sub>c</sub> = work + (uncached tokens / room) · F</span></p>
+<p>A prompt's own time to first token is still its prefill alone. <code>S<sub>c</sub></code> is used for server utilisation and waiting.</p>
+
+<h3>4.3 Waiting for a slot</h3>
+<p>A request holds one of the <code>b</code> batch slots while it prefills and decodes, for <span class="eq">h = E[S<sub>c</sub>] + E[O] · TPOT</span> seconds on average. When the slots are full it waits. Lamport prices this as an M/G/c queue with <code>c = b</code>: the Erlang C probability of waiting at offered load <code>a = λ·h</code> <a href="#ref-4">[4]</a>, with the Allen-Cunneen correction for the spread of holding times <a href="#ref-5">[5]</a>:</p>
+<p><span class="eq">W<sub>slot</sub> = C(b, a) · h / (b − a) · (1 + c<sub>s</sub>²) / 2</span></p>
+<p>Here <code>C(b, a)</code> is Erlang C, computed through the Erlang B recursion, and <code>c<sub>s</sub>²</code> is the squared coefficient of variation of the holding time, from the variance of prefill service times and of output lengths.</p>
+
+<h3>4.4 TTFT takes the larger wait</h3>
+<p>Once admitted, a request queues for prefill work only among admitted requests. The M/G/1 wait for the prefill server (<code>W<sub>pre</sub></code>, with <code>S<sub>c</sub></code> as service) and the slot wait therefore do not simply add. Lamport takes the larger:</p>
+<p><span class="eq">TTFT = prefill alone + max(W<sub>pre</sub>, W<sub>slot</sub>) + restore</span></p>
+<p>This is an approximation. When slots bind, few prompts queue behind the admitted ones, so the larger wait governs. An outer bisection then finds the largest <code>λ</code> with <code>TTFT ≤ T</code> and <code>TPOT</code> within its target.</p>
+
+<h2>5. Prefix caches</h2>
+
+<p>vLLM and SGLang keep recent prompts' KV in free KV memory and serve a new prompt's longest cached prefix from it <a href="#ref-6">[6]</a> <a href="#ref-7">[7]</a>. Cached tokens are not prefilled. How much hits depends on the plan, because the cache is whatever memory the plan leaves free.</p>
+
+<h3>5.1 Curves in seconds of traffic</h3>
+<p>A workload states reuse either as a fixed hit rate or as a measured curve (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0019-prefix-reuse-planning-input.md">decision 0019</a>). The curve has 16 bins of prompts, equal in count and ordered by length. For each bin it gives the share of prompt tokens a block cache serves, at a range of cache sizes. Sizes are in <em>seconds of prompt-token traffic</em>: tokens held divided by prompt tokens arriving per second. An instance with <code>C</code> cached tokens, serving <code>r</code> requests per second of mean prompt <code>P</code>, sees</p>
+<p><span class="eq">seconds = C / (r · P)</span></p>
+<p>Between measured sizes, the share is interpolated linearly in log size. A planned prompt is read in the bin of its length <em>rank</em>, not its length. Reading fitted lognormal lengths by value put too many tokens in the long-prompt bins. On the Mooncake tool-and-agent trace it gave 0.15 to 0.43 where the trace gives 0.31 to 0.55, while reading by rank gave 0.30 to 0.54.</p>
+
+<p><code>C</code> is the free bytes of the KV tier on the fullest device, divided by the bytes one token of KV takes there, times the number of data-parallel ranks. It is measured beside one mean prompt for a prefill instance and beside the full batch for a colocated one. The latter is a lower bound when fewer requests decode. At least one token of every prompt is computed. Prefill times with a cached prefix are computed at 16 shares of the prompt and interpolated.</p>
+
+<p>The router is assumed to be prefix-aware, so sessions stay on the instance that holds their prefix. Then <code>k</code> instances of size <code>C</code> behave like one cache of <code>k·C</code>. A replay check found this slightly optimistic: at 8 instances it overstated the hit share by up to 0.013.</p>
+
+<h3>5.2 Solving rate and cache together</h3>
+<p>The rate depends on the hit share, and the hit share depends on the rate through <code>C / (r·P)</code>. <code>solve_rate</code> in <a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/prefix.py">prefix.py</a> resolves this. Let <code>r(s)</code> be the rate the instance sustains if its cache holds <code>s</code> seconds. Call <code>s</code> <em>safe</em> when the rate it allows still leaves at least <code>s</code> seconds of cache:</p>
+<p><span class="eq">safe(s) ⇔ C / (r(s) · P) ≥ s</span></p>
+<p>If <code>r(s)</code> does not fall as <code>s</code> grows, the left side does not rise, so the safe sizes form one interval from 0 up to a crossing. The solver first tries the size at which the curve stops growing. If that is not safe, it bisects in log size to a relative width of 1e-9 and returns the largest safe size. A fixed hit rate skips the solve.</p>
+
+<figure id="fig-3"><svg viewBox="0 0 720 320" role="img" aria-label="The cache left at the sustained rate falls as the assumed cache grows; solve_rate finds where it crosses the assumed size." class="diagram">
+<defs><marker id="arr-sul-3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<rect x="80" y="30" width="280" height="240" fill="currentColor" fill-opacity="0.06"/>
+<path d="M80 270H680" stroke="currentColor" marker-end="url(#arr-sul-3)"/>
+<path d="M80 270V20" stroke="currentColor" marker-end="url(#arr-sul-3)"/>
+<text x="680" y="290" text-anchor="end">assumed cache s (seconds)</text>
+<text x="90" y="22">seconds of cache</text>
+<path d="M80 270L620 40" stroke="currentColor" stroke-dasharray="4 3" fill="none"/>
+<text x="625" y="38">assumed size s</text>
+<path d="M80 60C200 80 260 110 360 151C450 188 540 208 660 214" stroke="currentColor" stroke-width="1.8" fill="none"/>
+<text x="660" y="232" text-anchor="end">left over: C / (r(s) · P)</text>
+<circle cx="360" cy="151" r="6" fill="#2f7d6b"/>
+<path d="M360 157V270" stroke="#2f7d6b" stroke-dasharray="3 3"/>
+<text x="360" y="290" text-anchor="middle">s* returned with r(s*)</text>
+<text x="200" y="250" text-anchor="middle">safe: more cache is left than assumed</text>
+<text x="520" y="250" text-anchor="middle">unsafe: the rate evicts too much</text>
+<path d="M130 312H290" stroke="currentColor" marker-end="url(#arr-sul-3)"/>
+<path d="M540 312H430" stroke="currentColor" marker-end="url(#arr-sul-3)"/>
+<text x="360" y="316" text-anchor="middle">bisect in log s</text>
+</g></svg>
+<figcaption><b>Figure 3.</b> The rate and cache coupling, sketched. A larger assumed cache allows a higher rate, which leaves fewer seconds of history, and the solver returns the largest size that is consistent.</figcaption></figure>
+
+<p>The monotonicity assumption is used, not proved for every case. With a lower cache tier, more assumed seconds can also mean more KV to restore. A prefill instance's hit share is taken at the most it could serve alone, without the hand-off. Its planned load is lower, so the estimate is on the low side for hits.</p>
+
+<h3>5.3 Eviction policy and block size</h3>
+<p>Engines differ. These settings were read from source at pinned versions (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0024-prefix-cache-engine-settings.md">decision 0024</a>).</p>
+
+<p class="tcap">Table 1. Prefix-cache settings at pinned engine versions.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Engine</th><th>Block or page</th><th>Eviction</th></tr></thead>
+<tbody>
+<tr><td>vLLM v0.36.0</td><td>64 tokens by default; the attention backend may choose another</td><td>LRU; a request's blocks are freed tail first</td></tr>
+<tr><td>SGLang v1.0.1</td><td>1 token when unset on most backends; 64 on some attention backends and platforms</td><td>LRU by default; also LFU, SLRU, priority, TLRU and others; only radix-tree leaves are evicted</td></tr>
+<tr><td>LMCache v0.5.9</td><td>256-token chunks</td><td>None by default; LRU, ARC and others can be set; at 80% usage, 20% of held keys are evicted</td></tr>
+</tbody>
+</table></div>
+
+<p><a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/eviction.py">eviction.py</a> implements LRU, LFU, SLRU (protected after two storing requests) and ARC <a href="#ref-8">[8]</a> in LMCache's form, with an optional batch-eviction watermark. LRU curves are measured in one pass with Mattson's stack distances <a href="#ref-9">[9]</a>. Other policies are replayed at each size. Some of them can hit less in a bigger cache, so each size takes the lowest share at that size or any larger one. This keeps the curve monotone for <code>solve_rate</code> and errs toward fewer hits. On the Mooncake traces the largest cut was 0.0021.</p>
+
+<p class="tcap">Table 2. Hit share minus LRU's on two Mooncake traces, 512-token blocks, highest and lowest over all cache sizes (trace replay).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Policy</th><th>Conversation</th><th>Tool and agent</th></tr></thead>
+<tbody>
+<tr><td>LFU</td><td>+0.054 / −0.048</td><td>+0.122 / −0.033</td></tr>
+<tr><td>SLRU</td><td>+0.068 / −0.048</td><td>+0.065 / −0.033</td></tr>
+<tr><td>ARC</td><td>+0.018 / −0.025</td><td>+0.121 / −0.015</td></tr>
+<tr><td>LRU with 0.8/0.2 watermark</td><td>0 / −0.048</td><td>0 / −0.034</td></tr>
+</tbody>
+</table></div>
+
+<p>The frequency-aware policies gain at small caches, where shared system prompts outlive one-off turns, and lose at larger ones, where they keep old frequent blocks over recent turns.</p>
+
+<p>Block size cannot be measured below the trace's 512-token hashes. A coarser block is exact and a finer one is refused. An estimate for one reuse pattern, a later prompt continuing an earlier one, adds at most 0.035 (conversation) and 0.044 (tool and agent) at 64-token blocks. It is kept out of plans, so the shipped curves err toward fewer hits.</p>
+
+<h3>5.4 Cache tiers and restore time</h3>
+<p>Engines can extend the cache into host memory or another lower tier. An LRU cache is a stack <a href="#ref-9">[9]</a>, so the split is exact in the model: the share served from the fast tier is the curve at the fast tier's size, and the remaining hits up to the curve at the total size come from the lower tier (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0020-prefix-cache-tiers.md">decision 0020</a>). Each such hit costs its read time:</p>
+<p><span class="eq">restore = lower-tier tokens × KV bytes per token / tier read bandwidth</span></p>
+<p>The restore time delays the first token and is not charged as compute. It enters the TTFT budget as <code>r</code> in section 3. Alternative eviction policies are accepted only for a single tier; tiered caches are LRU.</p>
+
+<h2>6. When queueing costs hits</h2>
+
+<h3>6.1 The loop</h3>
+<p>In a session, the next turn is sent only after the previous one completes. A queueing wait therefore moves every later turn of that session. Other sessions keep writing blocks meanwhile, so more of the prefix is gone when the session returns. Misses add prefill work, which lengthens the queue. This loop is described in prior work, including SALT <a href="#ref-10">[10]</a> and analyses of prefix-cache thrashing <a href="#ref-11">[11]</a>.</p>
+
+<h3>6.2 Session-aware curves</h3>
+<p><code>curve_from_sessions</code> measures a curve from a trace that records each request's start, completion, session and block hashes (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0025-session-cache-and-wait.md">decision 0025</a>):</p>
+<ul>
+<li>A request looks its prefix up when it starts, and stops at the first missing block.</li>
+<li>A block held by a running request is shared.</li>
+<li>When a request completes, it frees its blocks tail first, so a prefix's head is evicted last.</li>
+<li>For an added wait <code>W</code>, turn <code>k</code> of a session, counted from 0, starts and completes <code>(k+1)·W</code> later than in the trace.</li>
+</ul>
+<p>One stack-distance pass gives every cache size for one wait, and each wait needs its own pass. The shares are then lowered where needed so that they never rise with the wait or fall with the cache size.</p>
+
+<figure id="fig-4"><svg viewBox="0 0 720 270" role="img" aria-label="A wait of W on each request moves turn k of a session by k plus one times W, so the lookup of each later turn happens after more evictions." class="diagram">
+<defs><marker id="arr-sul-4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<text x="20" y="62">trace</text>
+<text x="20" y="162">with wait W</text>
+<path d="M110 80H700" stroke="currentColor" marker-end="url(#arr-sul-4)"/>
+<path d="M110 180H700" stroke="currentColor" marker-end="url(#arr-sul-4)"/>
+<text x="700" y="200" text-anchor="end">time</text>
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="120" y="50" width="70" height="30"/><rect x="250" y="50" width="70" height="30"/><rect x="380" y="50" width="70" height="30"/>
+<rect x="160" y="150" width="70" height="30"/><rect x="330" y="150" width="70" height="30"/><rect x="500" y="150" width="70" height="30"/>
+</g>
+<g text-anchor="middle"><text x="155" y="69">turn 0</text><text x="285" y="69">turn 1</text><text x="415" y="69">turn 2</text><text x="195" y="169">turn 0</text><text x="365" y="169">turn 1</text><text x="535" y="169">turn 2</text></g>
+<path d="M120 90L160 144" stroke="currentColor" stroke-dasharray="3 3" fill="none" marker-end="url(#arr-sul-4)"/>
+<path d="M250 90L330 144" stroke="currentColor" stroke-dasharray="3 3" fill="none" marker-end="url(#arr-sul-4)"/>
+<path d="M380 90L500 144" stroke="#2f7d6b" stroke-width="2.5" fill="none" marker-end="url(#arr-sul-4)"/>
+<text x="150" y="125">W</text>
+<text x="302" y="118">2W</text>
+<text x="456" y="112">3W = (k+1)·W</text>
+<text x="190" y="40">freed</text>
+<text x="250" y="24" text-anchor="middle">lookup</text>
+<path d="M190 44V50M250 30V46" stroke="currentColor" fill="none"/>
+<path d="M190 200H250M190 195V205M250 195V205" stroke="currentColor" fill="none"/>
+<path d="M230 222H330M230 217V227M330 217V227" stroke="currentColor" fill="none"/>
+<text x="180" y="204" text-anchor="end">gap in trace</text>
+<text x="340" y="226">gap with wait: trace gap + W</text>
+<text x="360" y="255" text-anchor="middle">other sessions keep writing blocks during the longer gap</text>
+</g></svg>
+<figcaption><b>Figure 4.</b> How the replay applies a wait. Turn <i>k</i> moves by (<i>k</i>+1)·W, so the gap between a completion and the next lookup grows by W and more of the prefix may have been evicted.</figcaption></figure>
+
+<h3>6.3 The wait-coupled hit rate</h3>
+<p>With such a curve, each prefill and colocated pool has one more unknown: the wait its own queue produces, which sets the curve it should read. For a trial wait <code>w</code>, the sizer reads the curve at <code>w</code>, runs <code>solve_rate</code>, and computes the mean wait the resulting rate gives. For a prefill pool this is the slack of section 3.1. For a colocated pool it is the larger of the two waits of section 4. It then looks for <code>w = wait(w)</code> by bisection, to 1 ms. The search runs from 0 up to the wait obtained with zero-wait hits.</p>
+
+<p>Waiting longer costs hits, which costs prefill time, which leaves less room to wait. So at a TTFT-bound rate in a single tier, <code>wait(w)</code> falls as <code>w</code> grows and the root is unique. With a lower tier, fewer hits also mean less to restore, which can break this, and bisection then finds one of several roots. Waits between measured values are interpolated. Beyond the longest measured wait the last slope is carried on, and the report says the value is extrapolated.</p>
+
+<p>The result is a steady state. It does not describe what happens after a burst.</p>
+
+<h3>6.4 The all-miss guardrail</h3>
+<p>Define the <em>all-miss rate</em> as the rate a pool keeps up with if no prompt hits, with no latency target. Theorem 1 of <a href="#ref-11">[11]</a> shows that, with Poisson session arrivals, constant aggregate speed, greedy first-come-first-served admission and LRU over private per-session prefixes, a rate above this boundary eventually loses its hits and the queue grows, whatever the cache size. The credit for the boundary is theirs.</p>
+
+<p>Every cached prefill and colocated pool records <code>all_miss_rate</code>. For a prefill pool it is <span class="eq">1 / E[S<sub>miss</sub>]</span>. For a colocated pool the sizer runs the same solve as section 4 with no hits and no targets, requiring only that the prefill server, decode time and slots stay below saturation. If the planned rate is higher, the pool's report line says that the rate relies on hits, which a burst can lose.</p>
+
+<figure id="fig-5"><svg viewBox="0 0 720 320" role="img" aria-label="Rates between the all-miss rate and the planned rate with hits are sustainable only while the cache keeps hitting; after a burst the backlog can grow instead of draining." class="diagram">
+<defs><marker id="arr-sul-5" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<rect x="270" y="44" width="220" height="40" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<rect x="40" y="44" width="230" height="40" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<path d="M40 84H700" stroke="currentColor" marker-end="url(#arr-sul-5)"/>
+<text x="700" y="104" text-anchor="end">request rate</text>
+<text x="155" y="69" text-anchor="middle">keeps up with no hits</text>
+<text x="380" y="69" text-anchor="middle">metastable: needs hits</text>
+<text x="595" y="69" text-anchor="middle">misses the target</text>
+<path d="M270 36V92M490 36V92" stroke="currentColor" fill="none"/>
+<text x="270" y="28" text-anchor="middle">all-miss rate (example 7.04)</text>
+<text x="490" y="28" text-anchor="middle">planned with hits (7.89)</text>
+<path d="M70 280H330" stroke="currentColor" marker-end="url(#arr-sul-5)"/>
+<path d="M70 280V140" stroke="currentColor" marker-end="url(#arr-sul-5)"/>
+<path d="M400 280H680" stroke="currentColor" marker-end="url(#arr-sul-5)"/>
+<path d="M400 280V140" stroke="currentColor" marker-end="url(#arr-sul-5)"/>
+<text x="78" y="140">backlog</text><text x="408" y="140">backlog</text>
+<text x="330" y="298" text-anchor="end">time</text><text x="680" y="298" text-anchor="end">time</text>
+<path d="M70 262L120 262L150 180C180 210 220 260 320 262" stroke="currentColor" stroke-width="1.8" fill="none"/>
+<path d="M400 262L450 262L480 180C510 190 540 215 570 214C610 210 630 170 660 150" stroke="#2f7d6b" stroke-width="2.5" fill="none"/>
+<text x="150" y="170" text-anchor="middle">burst</text><text x="480" y="170" text-anchor="middle">burst</text>
+<text x="190" y="315" text-anchor="middle">below the boundary: drains</text>
+<text x="540" y="315" text-anchor="middle">above it: hits lost, can grow</text>
+</g></svg>
+<figcaption><b>Figure 5.</b> Capacity without hits and with them. The rates are a model estimate for one colocated instance; the backlog curves are schematic, not measured, and draining below the boundary is not guaranteed.</figcaption></figure>
+
+<p>The flag is a risk flag, not a feasibility test. The theorem gives no deadline. Below the boundary there is still no guarantee, because preemption, which vLLM uses, can destabilise a queue. Above it a session cap can hold a rate, as <a href="#ref-11">[11]</a> shows. The all-miss rate counts no hits at all, so for a prefix shared across sessions it is conservative. Lamport does not compute an all-hit capacity, and does not predict how long a flagged plan holds.</p>
+
+<h2>7. Certifying P99 targets</h2>
+
+<p>The analytic sizer targets means, and means hide tails. <code>lamport pd --tail</code> treats the targets as P99 targets and accepts a rate only on simulated evidence (<a href="https://github.com/inferphysics/lamport/blob/main/docs/design/tail.md">tail planning</a>, <a href="https://github.com/inferphysics/lamport/blob/main/python/lamport/tail.py">tail.py</a>).</p>
+
+<h3>7.1 Simulator</h3>
+<p>The simulator runs continuous batching per instance. Each step gives a token to every running decode and fills the rest of the token budget with prefill from the queue. Each step is timed by the same cost model. A request joins a batch only if the batch's KV fits with every request at its final length. Preemption is not modelled. A prefix cache is applied either as the analytic share of each prompt or, for trace replays with block hashes, as a block cache per instance.</p>
+
+<h3>7.2 Acceptance rule</h3>
+<ol>
+<li>The analytic sizer ranks all layouts. The best few of each kind go on. This screen never accepts.</li>
+<li>At a trial rate, run independent replications, by default 8 runs of 1,000 requests. Arrivals are Poisson or gamma, or consecutive windows of a real trace rescaled to the rate with their bursts kept. The first 10% of each run is dropped.</li>
+<li>Each run yields one P99 TTFT and one P99 TPOT. Accept the rate only if every run is stable and the one-sided Student t upper confidence bound on the mean of the runs' P99 values meets each target. The default confidence is 95%, split across the two metrics by Bonferroni.</li>
+<li>Search the rate by doubling or halving from 1.5 times the analytic rate, then bisect. All rates reuse the same random numbers.</li>
+</ol>
+
+<p>The confidence covers sampling noise in the simulated P99s under Lamport's model. It does not cover model error against hardware, simulator approximations, or whether future traffic resembles the arrivals used. In the current code, the analytic cache share used during certification is held at the value solved for the layout's analytic rate and is not recomputed at each trial rate. With a prefix cache, this favours trial rates above the analytic rate and penalises rates below it.</p>
+
+<p>One published example shows the gap between means and tails. The setup is Llama-3.1-8B on 8×H100, P99 TTFT 300 ms and P99 TPOT 8 ms, on the lognormal workload shipped before version 0.5.0.</p>
+
+<p class="tcap">Table 3. Analytic mean-target rates and simulated P99-certified rates, requests per second (model and simulator, not hardware).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Layout</th><th>Analytic, mean targets</th><th>Certified, Poisson</th><th>Certified, Azure code trace</th></tr></thead>
+<tbody>
+<tr><td>Colocated, 4 × 2 GPUs</td><td>126</td><td>14.6</td><td>1.15</td></tr>
+<tr><td>Colocated, 2 × 4 GPUs</td><td>118</td><td>14.0</td><td>0.74</td></tr>
+<tr><td>Disaggregated, 7 prefill + 1 decode (1 GPU each)</td><td>141</td><td>132</td><td>11.4</td></tr>
+<tr><td>Disaggregated, 6 prefill (1 GPU) + 1 decode (2 GPUs)</td><td>135</td><td>128</td><td>9.7</td></tr>
+</tbody>
+</table></div>
+
+<p>Colocated layouts lose most of their mean-target rate to the P99 TPOT target, because prefill chunks interleave with decodes. The trace's bursts cut capacity again by about a factor of twelve against Poisson. Planning to means and Poisson arrivals can therefore be far too optimistic for a latency-tail objective.</p>
+
+<h2>8. Evaluation</h2>
+
+<p>The evidence below is of three kinds: agreement with our own simulator, replays of public traces through simulated caches, and analytic capacity estimates. None of the queueing results in 8.1 to 8.4 is a hardware measurement. Section 8.5 reports what is measured against real serving.</p>
+
+<h3>8.1 Colocated sizing against the simulator</h3>
+<p><a href="https://github.com/inferphysics/lamport/blob/main/experiments/slot_residency/check.py">The check</a> sizes the best colocated layout at a fixed batch and then finds the highest simulated rate that meets the mean targets. It covers Llama-3.1-8B on 8×H100, five workloads, batches 8, 32 and 128, TTFT 2 s, TPOT 50 ms and 4,000 simulated requests: 21 cases with and without caches. The simulator shares the cost model, so this isolates the queueing and batching approximations.</p>
+
+<p class="tcap">Table 4. Simulated rate divided by analytic rate, before and after occupancy pricing (selected rows of decision 0021). Below 1 means the plan promises too much.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Workload, batch</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Tool-and-agent with cache, 8</td><td>0.76</td><td>1.06</td></tr>
+<tr><td>Tool-and-agent with cache, 128</td><td>1.28</td><td>1.07</td></tr>
+<tr><td>Mooncake conversation with cache, 8</td><td>0.80</td><td>0.87</td></tr>
+<tr><td>Mooncake conversation with cache, 128</td><td>0.99</td><td>0.81</td></tr>
+<tr><td>Azure code, 128</td><td>1.16</td><td>0.94</td></tr>
+<tr><td>BurstGPT, 128</td><td>1.22</td><td>1.13</td></tr>
+</tbody>
+</table></div>
+
+<p>Across all 21 cases, 16 are within 10% after the change against 13 before. The worst overstatement moved from 0.76 to 0.81 and the worst understatement from 1.28 to 1.13. One row got worse: Mooncake conversation at batch 128. The simulator's stability check is noisy near capacity on heavy-tailed traces. There the simulated TTFT at the analytic rate was 0.94 of its target, so the rate ratio and the binding metric should be read together.</p>
+
+<h3>8.2 What prefix reuse changes</h3>
+<p class="tcap">Table 5. Best colocated rate without and with the measured LRU curve (8×H100, TTFT 2 s, TPOT 50 ms; analytic, no calibration stated).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Model, trace</th><th>Without cache</th><th>With cache</th><th>Hit share</th></tr></thead>
+<tbody>
+<tr><td>Llama-3.1-8B, tool and agent</td><td>23.92 req/s</td><td>31.55 req/s (+32%)</td><td>35%</td></tr>
+<tr><td>Llama-3.1-70B, tool and agent</td><td>1.99 req/s</td><td>2.99 req/s (+50%)</td><td>41%</td></tr>
+<tr><td>Llama-3.1-8B, conversation</td><td>13.44 req/s</td><td>13.80 req/s (+3%)</td><td>5%</td></tr>
+<tr><td>Llama-3.1-70B, conversation</td><td>1.09 req/s</td><td>1.27 req/s (+16%)</td><td>14%</td></tr>
+</tbody>
+</table></div>
+
+<p>On the lower tier, a calibrated estimate for Llama-3.1-70B on 8×H100 (tool-and-agent trace, TTFT 2 s, TPOT 30 ms) gives 1.87 requests per second with GPU memory alone and 2.36 with host memory added (+26%). The hit share rises from 41% to 57%, the trace's ceiling, with a mean read-back of 2.7 ms.</p>
+
+<h3>8.3 The cost of waiting on a session trace</h3>
+<p>The session results use the FreeInference agent trace <a href="#ref-12">[12]</a>: 7 days and 327,548 requests. Of its block accesses, 78% reuse the session's own blocks. The median gap from a turn's completion to the session's next arrival is 1.26 s, about the size of a TTFT budget.</p>
+
+<p>Two findings shaped the method. First, a characteristic-time approximation of LRU <a href="#ref-13">[13]</a> overstated hits by up to 0.69 (0.88 against 0.54 at a 16 s cache), since the trace's load swings daily. Curves are therefore measured exactly. Second, the engine's order matters. With lookup at start and release at completion, the hit share at a 16 s cache is 0.80, against 0.54 when each request uses its blocks at one instant (16-token blocks, 0.5% block sample).</p>
+
+<p>At 512-token blocks on days 0 to 4, a 1 s wait costs 1.4 points of hit share at an 8 s cache and a 2 s wait costs 2.8. On days 4 to 7 the figures are 1.7 and 3.7. A sampled run at 16-token blocks gave about 5 and 10 points. Figure 6 shows the days 0 to 4 curve for the longer half of prompts, where long waits bite hardest.</p>
+
+<figure id="fig-6"><svg viewBox="0 0 720 340" role="img" aria-label="On the FreeInference days 0 to 4 curve, added waits lower hit share at mid-sized caches and not at large ones." class="diagram">
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<path d="M70 290H700M70 290V30" stroke="currentColor" fill="none"/>
+<path d="M70 227.5H690M70 165H690M70 102.5H690M70 40H690" stroke="currentColor" stroke-opacity="0.15" fill="none"/>
+<g text-anchor="end"><text x="62" y="294">0</text><text x="62" y="231">0.2</text><text x="62" y="169">0.4</text><text x="62" y="106">0.6</text><text x="62" y="44">0.8</text></g>
+<g text-anchor="middle"><text x="70" y="308">1</text><text x="132" y="308">2</text><text x="194" y="308">4</text><text x="256" y="308">8</text><text x="318" y="308">16</text><text x="380" y="308">32</text><text x="442" y="308">64</text><text x="504" y="308">128</text><text x="566" y="308">256</text><text x="628" y="308">512</text><text x="690" y="308">1024</text></g>
+<text x="380" y="330" text-anchor="middle">cache size, seconds of prompt-token traffic (log scale)</text>
+<text x="70" y="20">hit share, prompt-length bins 9 to 16</text>
+<polyline points="70,194.2 132,168 194,135.7 256,100.2 318,69.6 380,51.4 442,43.2 504,40.6 566,39.6 628,39.1 690,38.9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+<polyline points="70,215.4 132,192.3 194,165.6 256,130.8 318,86.6 380,54.8 442,43.5 504,40.7 566,39.7 628,39.1 690,38.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 4"/>
+<polyline points="70,229.2 132,219.1 194,205.2 256,181.2 318,136.7 380,79.4 442,46.2 504,40.8 566,39.7 628,39.1 690,38.9" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<text x="248" y="94" text-anchor="end">no added wait</text>
+<text x="244" y="128" text-anchor="end">4 s</text>
+<text x="325" y="152">16 s added wait</text>
+<path d="M256 101V180" stroke="currentColor" stroke-dasharray="2 3"/>
+<text x="262" y="200">8 s cache: 0.61, 0.51, 0.35</text>
+</g></svg>
+<figcaption><b>Figure 6.</b> Replay of FreeInference days 0 to 4 (512-token blocks): the unweighted mean of the curve's eight longest-prompt bins, from the fitted curve <a href="https://github.com/inferphysics/lamport/blob/main/experiments/prefix_cache/freeinference_days0-4.json"><code>experiments/prefix_cache/freeinference_days0-4.json</code></a>. It is not a token-weighted hit rate, and waits cost little once the cache holds minutes of traffic.</figcaption></figure>
+
+<p><strong>The held-out test failed.</strong> The gate was set in advance: fit on days 0 to 4, test on days 4 to 7, agree within 5 points. The token-averaged hit share differed by up to 5.3 to 5.5 points at every wait, because the later days reuse more. The cost of waiting transferred within 0.3 to 0.9 points; the level did not. No shipped workload uses a session curve.</p>
+
+<h3>8.4 Capacity and the all-miss flag</h3>
+<p>The capacity comparison is <strong>uncalibrated</strong>: Qwen3-Next-80B-A3B on 8×H200, TPOT 50 ms, FreeInference days 0 to 4 with the trace's own lengths, waits measured up to 16 s. "Zero wait" reads each pool's curve at the trace's own timing. "Own wait" applies section 6.3.</p>
+
+<p class="tcap">Table 6. Capacity with hits read at zero wait and at the pool's own wait (analytic, uncalibrated).</p>
+<div class="tablewrap"><table>
+<thead><tr><th>TTFT target</th><th>Layout</th><th>Zero wait, req/s</th><th>Own wait, req/s</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>10 s</td><td>Colocated</td><td>28.04</td><td>24.35</td><td>−13.2%</td></tr>
+<tr><td>10 s</td><td>Disaggregated</td><td>23.54</td><td>19.69</td><td>−16.4%</td></tr>
+<tr><td>4 s</td><td>Colocated</td><td>27.91</td><td>26.63</td><td>−4.6%</td></tr>
+<tr><td>4 s</td><td>Disaggregated</td><td>23.54</td><td>22.72</td><td>−3.5%</td></tr>
+</tbody>
+</table></div>
+
+<p>At 10 s the prefill pool waits 9.9 s and its estimated hit share falls from 86% to 75%. At 4 s it waits 3.9 s. The project's threshold for a material effect was a 10% change in capacity; it is passed at 10 s and not at 4 s. These plans spend nearly the whole TTFT budget waiting, which is where the effect is largest. The script <a href="https://github.com/inferphysics/lamport/blob/main/experiments/prefix_cache/session_capacity.py"><code>experiments/prefix_cache/session_capacity.py</code></a> reproduces the comparison, with its results in <a href="https://github.com/inferphysics/lamport/blob/main/experiments/prefix_cache/session_capacity.json"><code>session_capacity.json</code></a>.</p>
+
+<p>The all-miss flag fires often, again in model estimates. With the shipped Mooncake curves (Llama-3.1-8B on 8×H100 and 8×A100, TTFT 2 s, TPOT 50 ms), four of eight pools are planned above their all-miss rate, by up to 26%. On FreeInference with the setup above, pools are planned at about 5.6 times it.</p>
+
+<h3>8.5 TTFT against measured serving</h3>
+<p>The <a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md">accuracy statement</a> is the reference here, and it limits everything above. On 192 published runs with 32 to 256 clients, calibrated and replayed through the serving simulator, median absolute throughput error per GPU is 6% to 12% across machines, against 55% to 113% uncalibrated. With a fitted serving overhead, median absolute TTFT error is 14% to 29%.</p>
+
+<p><strong>Predicted TTFT under load is still low on several machines.</strong> Median signed errors are −2% on H100, −16% on H200, −27% on B200 and −13% on MI355X. MI300X is 1% low and MI325X 2% high. TTFT-bound capacity is therefore optimistic. Two further points apply to this paper. The serving overhead (19 to 33 ms per request for vLLM) is added in the public replay and left out by the planner. And the replay tests the simulator and the cost model, not the analytic M/G/1 and M/G/c expressions of sections 3 and 4.</p>
+
+<p>Uncalibrated, predicted decode times are 40% to 57% too optimistic against 734 published vLLM measurements. The uncalibrated capacity figures in Table 6 are for comparing two analyses of one setup, not for provisioning.</p>
+
+<h2>9. Limitations</h2>
+
+<p><strong>Queueing model</strong></p>
+<ul>
+<li>Analytic sizing assumes Poisson arrivals and mean targets. Real traces are burstier, and Table 3 shows how much that can matter.</li>
+<li>The colocated TTFT takes the larger of two waits. This is a heuristic, not a derived result.</li>
+<li>Uniqueness of the occupancy fixed point, and monotonicity of feasibility in the rate, are assumed by the bisections and not proved.</li>
+<li>Little's law uses per-token mean TPOT. Benchmarks report a per-request mean, which on BurstGPT was 21.8 ms against 11.7 ms at the analytic rate. A short-output plan bound by TPOT may be optimistic.</li>
+<li>Packed steps are not full steps. On BurstGPT at batch 128, a 13% understatement remains open.</li>
+<li>Link contention is not queued in the analytic path. Preemption is modelled nowhere.</li>
+</ul>
+
+<p><strong>Prefix caches</strong></p>
+<ul>
+<li>Session results come from one trace, and its held-out hit level failed.</li>
+<li>The delay model shifts every turn by one mean wait. It ignores wait variance, service-time changes and preemption.</li>
+<li>The solve gives a steady state. It does not predict collapse or recovery after a burst.</li>
+<li>Prefix-aware routing is assumed. Random routing is not modelled.</li>
+<li>A curve assumes that more traffic comes from more sessions with the same reuse pattern.</li>
+<li>Curves measured on the Mooncake traces have no completion times, so they understate hits when latencies are long.</li>
+<li>Hit curves have not been validated against an engine or hardware.</li>
+</ul>
+
+<p><strong>Availability</strong></p>
+<p>Session curves and the all-miss rate are on the main branch and listed as unreleased in the <a href="https://github.com/inferphysics/lamport/blob/main/CHANGELOG.md">changelog</a>. The 0.5.0 release predates them.</p>
+
+<h2>10. Related work</h2>
+
+<p><strong>Disaggregated serving.</strong> DistServe <a href="#ref-14">[14]</a> searches per-phase parallel configurations for goodput under latency objectives. Splitwise <a href="#ref-15">[15]</a> provisions separate prompt and token machines with a simulator. Both motivate the colocated-or-disaggregated comparison that Lamport makes. Sarathi-Serve <a href="#ref-16">[16]</a> introduced the stall-free chunked scheduling whose token budget section 4 prices. Mooncake <a href="#ref-17">[17]</a> organises serving around a distributed KV cache.</p>
+
+<p><strong>Prefix caching.</strong> SGLang's RadixAttention <a href="#ref-7">[7]</a> and vLLM's automatic prefix caching <a href="#ref-6">[6]</a> are the runtime mechanisms Lamport plans for. Lamport does not route or cache requests. KVSET <a href="#ref-18">[18]</a> computes hit rate against capacity in one pass with stack distances, as Lamport's LRU curves do. A mean-field model of LRU hit ratios for multi-turn conversations <a href="#ref-19">[19]</a> treats inter-turn times as independent of delay.</p>
+
+<p><strong>Queueing and cache feedback.</strong> The all-miss boundary used here is Theorem 1 of <a href="#ref-11">[11]</a>, which also gives a session-cap result and bounds on trapping and recovery. SALT <a href="#ref-10">[10]</a> states that queueing lengthens inter-turn gaps and gates sessions online. RampMeter <a href="#ref-20">[20]</a> studies KV-capacity metastability and admits work on expected KV demand. A fluid model with a measured hit curve <a href="#ref-21">[21]</a> analyses equilibria and drain times. Sizing a host cache tier for agents from queue-stretched reuse distances, before deployment, is the subject of <a href="#ref-22">[22]</a> and is close to section 6. These works address runtime control or theory in more depth than we do. Lamport's part is to read each planned pool's wait against curves measured on a session trace, and to print the all-miss rate beside the plan.</p>
+
+<p><strong>Classical queueing.</strong> The prefill formula is Pollaczek-Khinchine <a href="#ref-1">[1]</a>, the slot wait is Erlang C <a href="#ref-4">[4]</a> with the Allen-Cunneen approximation <a href="#ref-5">[5]</a>, and Kingman's bound <a href="#ref-2">[2]</a> is the natural extension for bursty arrivals that the analytic path does not yet use.</p>
+
+<h2>11. Conclusion</h2>
+
+<p>A request rate is the result of several coupled solves. Lamport computes a prefill rate from TTFT slack, a colocated rate at the occupancy that rate creates, and a cache size consistent with the rate that uses it. With session traces it also reads hits at the wait each pool produces. It states the rate that survives with no hits, and can re-check a layout against P99 targets by simulation.</p>
+
+<p>For operators, three practices follow. Compare the planned rate with the all-miss rate, and decide whether relying on hits is acceptable. Treat loose TTFT targets on agent traffic with care, because time spent in the queue can cost hits. Verify TTFT-bound plans on the target engine, since calibrated predictions are still low on several GPUs. The next steps are measured serving runs at large batch, hit curves checked against engines, a second session trace, and a simulated burst-recovery test.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li id="ref-1">F. Pollaczek, "Über eine Aufgabe der Wahrscheinlichkeitstheorie", Mathematische Zeitschrift, 1930; A. Y. Khinchin, "Mathematical theory of a stationary queue", Matematicheskii Sbornik, 1932.</li>
+<li id="ref-2">J. F. C. Kingman, "The single server queue in heavy traffic", Proceedings of the Cambridge Philosophical Society 57, 1961.</li>
+<li id="ref-3">J. D. C. Little, "A proof for the queuing formula L = λW", Operations Research 9(3), 1961.</li>
+<li id="ref-4">A. K. Erlang, "Solution of some problems in the theory of probabilities of significance in automatic telephone exchanges", 1917.</li>
+<li id="ref-5">A. O. Allen, Probability, Statistics, and Queueing Theory with Computer Science Applications, 2nd ed., Academic Press, 1990.</li>
+<li id="ref-6">W. Kwon et al., "Efficient memory management for large language model serving with PagedAttention", SOSP 2023, <a href="https://arxiv.org/abs/2309.06180">arXiv:2309.06180</a>; vLLM documentation, <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/">Automatic Prefix Caching</a>.</li>
+<li id="ref-7">L. Zheng et al., "SGLang: Efficient execution of structured language model programs", <a href="https://arxiv.org/abs/2312.07104">arXiv:2312.07104</a>.</li>
+<li id="ref-8">N. Megiddo and D. S. Modha, "ARC: A self-tuning, low overhead replacement cache", FAST 2003.</li>
+<li id="ref-9">R. L. Mattson, J. Gecsei, D. R. Slutz and I. L. Traiger, "Evaluation techniques for storage hierarchies", IBM Systems Journal 9(2), 1970.</li>
+<li id="ref-10">SALT: Fail-fast session admission for prefix-cached LLM serving under overload, <a href="https://arxiv.org/abs/2612.11196">arXiv:2612.11196</a>.</li>
+<li id="ref-11">Prefix-cache thrashing: stability limits and admission control in LLM agent serving, <a href="https://arxiv.org/abs/2612.29390">arXiv:2612.29390</a>.</li>
+<li id="ref-12">harvardMadsys, <a href="https://huggingface.co/datasets/harvardMadsys/2026_prefixcache">2026_prefixcache</a> dataset (FreeInference trace), CC-BY-4.0.</li>
+<li id="ref-13">H. Che, Y. Tung and Z. Wang, "Hierarchical web caching systems: modeling, design and experimental results", IEEE Journal on Selected Areas in Communications 20(7), 2002.</li>
+<li id="ref-14">Y. Zhong et al., "DistServe: Disaggregating prefill and decoding for goodput-optimized large language model serving", <a href="https://arxiv.org/abs/2401.09670">arXiv:2401.09670</a>.</li>
+<li id="ref-15">P. Patel et al., "Splitwise: Efficient generative LLM inference using phase splitting", ISCA 2024, <a href="https://arxiv.org/abs/2311.18677">arXiv:2311.18677</a>.</li>
+<li id="ref-16">A. Agrawal et al., "Taming throughput-latency tradeoff in LLM inference with Sarathi-Serve", <a href="https://arxiv.org/abs/2403.02310">arXiv:2403.02310</a>.</li>
+<li id="ref-17">R. Qin et al., "Mooncake: A KVCache-centric disaggregated architecture for LLM serving", <a href="https://arxiv.org/abs/2407.00079">arXiv:2407.00079</a>.</li>
+<li id="ref-18">The KV cache working set: online capacity planning for LLM inference systems, <a href="https://arxiv.org/abs/2609.27746">arXiv:2609.27746</a>.</li>
+<li id="ref-19">Improving hit ratios in LLM serving: from descriptive characterization to prescriptive optimization, <a href="https://arxiv.org/abs/2609.02027">arXiv:2609.02027</a>.</li>
+<li id="ref-20">Understanding and preventing KV capacity driven metastability in agentic LLM serving, <a href="https://arxiv.org/abs/2612.38927">arXiv:2612.38927</a>.</li>
+<li id="ref-21">When cache pressure becomes a trap: metastability in agent serving, <a href="https://arxiv.org/abs/2611.02543">arXiv:2611.02543</a>.</li>
+<li id="ref-22">EfficientAgent: What makes KV cache offloading work for concurrent agents?, <a href="https://arxiv.org/abs/2609.33762">arXiv:2609.33762</a>.</li>
+</ol>
+
+  </div>
+  <nav class="pager" aria-label="More papers"><a href="../../research/exact-search-and-placement/"><small>Previous paper</small><b>Exact split search and canonical memory placement for LLM deployment</b></a><a class="next" href="../../research/heterogeneous-fleets/"><small>Next paper</small><b>Planning mixed-vendor LLM fleets: prefill/decode pairing, links and an exact fleet solve</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>

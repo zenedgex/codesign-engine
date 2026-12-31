@@ -1,0 +1,7 @@
+{
+ "title": "Exact split search and canonical memory placement for LLM deployment",
+ "subtitle": "How Lamport enumerates, bounds, places and breaks ties",
+ "date": "2026-12-31",
+ "summary": "How Lamport searches parallel splits with valid lower bounds and places tensors across memory tiers with a per-stage MILP. A canonical lexicographic solve makes placements independent of the solver path, and was the main solve-time cost in a local profile.",
+ "words": 5644
+}

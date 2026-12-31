@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="How Lamport searches parallel splits with valid lower bounds and places tensors across memory tiers with a per-stage MILP. A canonical lexicographic solve makes placements independent of the solver path, and was the main solve-time cost in a local profile.">
+<meta property="og:title" content="Exact split search and canonical memory placement for LLM deployment · ZenEdgeX">
+<meta property="og:description" content="How Lamport searches parallel splits with valid lower bounds and places tensors across memory tiers with a per-stage MILP. A canonical lexicographic solve makes placements independent of the solver path, and was the main solve-time cost in a local profile.">
+<meta property="og:image" content="https://zenedgex.in/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zenedgex.in/research/exact-search-and-placement/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://zenedgex.in/og-image.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://zenedgex.in/research/exact-search-and-placement/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<title>Exact split search and canonical memory placement for LLM deployment · ZenEdgeX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="../../assets/site.css?v=1f54cac852">
+</head>
+<body class="light">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top__row">
+    <a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lg)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+    <nav class="nav" aria-label="Main"><a href="../../lamport/">Lamport</a><a href="../../research/" aria-current="page">Research</a><a href="../../lamport/hackathon/">Hackathon</a><a href="../../lamport/docs/">Docs</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a></nav>
+    <div class="top__cta"><a class="btn btn--sm" href="https://github.com/inferphysics/lamport"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a></div>
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<main id="main">
+<article class="article paper"><div class="wrap read">
+  <a class="article__back" href="../../research/">← Research</a>
+  <h1>Exact split search and canonical memory placement for LLM deployment</h1>
+  <p class="paper__sub">How Lamport enumerates, bounds, places and breaks ties</p>
+  <div class="byline"><span>31 Dec 2026</span><span>The Lamport team, ZenEdgeX</span><span>Research paper</span><a class="paper__pdf" href="exact-search-and-placement.pdf">Download PDF</a></div>
+  <div class="prose">
+<p class="kicker">Lamport research paper · December 2026</p>
+
+<section class="abstract"><h2>Abstract</h2><p>Lamport is an open-source planner that chooses how to split a language model over devices and which memory tier holds each tensor. This paper describes its search-and-solve core closely enough to reimplement. The search enumerates a declared space of tensor, data, pipeline and expert parallel splits, orders candidates by a closed-form lower bound, and prunes with a capacity bound and a certified LP bound. Each surviving split is placed by a mixed-integer linear programme per pipeline stage. Many placements tie on predicted time, so the solve is lexicographic: minimum time, then a fixed secondary weight, with the final vertex recomputed from the problem's own coefficients. We describe uneven stage partitioning, the node limit and gap reporting, and two process-level caches. Tests check pruned search against full enumeration, exact stages against brute force, and identical placements across four solver settings. A local profile of 32 SN40L-8 searches shows the canonical MILP taking 84% of placement solver time. That is the main open cost. The individual methods are known; we report how they fit together and where their guarantees stop.</p></section>
+
+<h2>1. Introduction</h2>
+<p>A serving deployment has two coupled choices. The first is the split: how many devices share each layer's matrices (tensor parallelism, TP), how many replicas or data-parallel groups run (DP), how many pipeline stages there are (PP), and whether mixture-of-experts (MoE) experts are spread over devices (expert parallelism, EP). The second is placement: which memory tier holds each layer's weights, expert weights and key-value (KV) cache.</p>
+<p>On a single large memory, placement is nearly trivial. On a machine with on-chip SRAM, HBM and DDR, or with GPU HBM and host memory, it is not. The split changes how many bytes each device holds, and the bytes decide what spills to a slower tier. A split cannot be ranked without its placement.</p>
+<p>Lamport (<a href="https://github.com/inferphysics/lamport">github.com/inferphysics/lamport</a>, Apache-2.0) solves both together. It predicts time per output token (TPOT) from a cost model and returns the plan with the lowest predicted TPOT in a declared space. Three properties shape the design.</p>
+<ul>
+<li><b>Exactness inside a stated space.</b> Pruning uses lower bounds, so it should not change the answer. Each placement is solved with a zero MIP gap, or reports its gap.</li>
+<li><b>Determinism.</b> The same model, machine and workload should give the same placement, whatever path the solver takes.</li>
+<li><b>Tractability.</b> Sizing asks for hundreds of searches, so bounds, decomposition and caches matter.</li>
+</ul>
+<p>"Exact" here refers to the cost model. It says nothing about how well the model predicts hardware. Predictions are uncalibrated by default, and measured errors are in the <a href="https://github.com/inferphysics/lamport/blob/main/docs/accuracy.md">accuracy statement</a>.</p>
+<h3>1.1 Contributions</h3>
+<ul>
+<li>A precise statement of the split space and of each lower bound used to prune it, with the reason each is valid (Sections 3 and 4).</li>
+<li>Two treatments of uneven pipeline stages: a cheap rebalancing pass and an exact lazy partition search (Section 5).</li>
+<li>The placement MILP, its variables, rows and objective, and the reductions that keep it small (Section 6).</li>
+<li>A canonical lexicographic solve that makes placements independent of the solver path, and its limits (Section 7).</li>
+<li>Node limits, gap reporting and caching, with test evidence and a time profile (Sections 8 to 10).</li>
+</ul>
+<p>We do not claim new optimisation methods. Branch-and-bound, LP relaxation, safe dual bounds <a href="#ref-8">[8]</a>, dynamic programming over contiguous stages and lexicographic optimisation <a href="#ref-9">[9]</a> are established.</p>
+
+<h2>2. Problem model</h2>
+<h3>2.1 Inputs</h3>
+<p>The planner takes a model inventory, a machine description, a plan template and a state. The inventory lists, per layer, the tensors with their parameter counts and sharding rules, KV elements per token, FLOP counts and, for MoE layers, expert shape. The machine lists an ordered set of memory tiers, fastest first. Each tier has a capacity, a permitted use (weights, KV or both) and a read path. Each path has a bandwidth and a start-up latency, and may cross shared nodes such as a host link shared by several devices. A tier may have a bandwidth below its path's, never above it. The state is the set of concurrent requests with their context lengths.</p>
+<h3>2.2 Time</h3>
+<p>A layer's time is the larger of its compute time and its read time, plus synchronisation and fixed overhead. Read time is per path: the sum of bytes over bandwidth for the tiers on that path, plus the path's latency if it is used. Paths read concurrently, so a layer's read time is the slowest path. A shared node adds a second limit. A stage's time is the sum of its layers, plus the embedding, norms and output head it holds.</p>
+<p>With <code>G</code> request groups in flight over <code>PP</code> stages, the step cycle is</p>
+<p><span class="eq">cycle = max( G · (max<sub>s</sub> t<sub>s</sub> + c), G · t<sub>cpu</sub>, Σ<sub>s</sub> t<sub>s</sub> + hops + t<sub>cpu</sub> + (PP − 1) · c )</span></p>
+<p>where <code>c</code> is the engine's fixed per-stage overhead and <code>t_cpu</code> is host time per step. TPOT is the cycle divided by output tokens per step. The overhead <code>c</code> is charged in engine mode on non-dataflow machines only (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0013-pp-stage-engine-overhead.md">decision 0013</a>, code in <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/step.rs"><code>step.rs</code></a>). It was added after measurements on 4× H100 showed pipeline plans predicted far too fast: PP4 on Gemma-3-1B was predicted at 2.90 ms per token and measured at 12.15 to 12.66 ms; with the term the prediction is 6.51 ms. The term is still optimistic.</p>
+<h3>2.3 Two modes</h3>
+<p>In HAL mode, placement fractions are taken as realisable: a tensor class can be split between tiers in any proportion. In engine mode (vLLM, SGLang), weights and experts move in whole layers, and active KV stays off host tiers unless the machine can decode from host memory.</p>
+<h3>2.4 The pipeline</h3>
+<p>Figure 1 shows the whole search. The expensive step is placement. Everything before it exists to avoid running it.</p>
+
+<figure id="fig-1"><svg viewBox="0 0 720 300" role="img" aria-label="Candidates are enumerated, bounded, pruned against the incumbent, placed by MILP, then ranked" class="diagram">
+<defs><marker id="arr-exact-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor" text-anchor="middle">
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="10" y="70" width="112" height="70" rx="4"/><rect x="160" y="70" width="112" height="70" rx="4"/><rect x="310" y="70" width="112" height="70" rx="4"/><rect x="460" y="70" width="112" height="70" rx="4" stroke="#2f7d6b" stroke-width="2.5"/><rect x="610" y="70" width="100" height="70" rx="4"/>
+</g>
+<text x="66" y="98" font-size="13">Enumerate</text><text x="66" y="118">legal splits</text>
+<text x="216" y="98" font-size="13">Bound</text><text x="216" y="118">closed form, sort</text>
+<text x="366" y="98" font-size="13">Prune</text><text x="366" y="118">capacity, then LP</text>
+<text x="516" y="98" font-size="13">Place</text><text x="516" y="118">MILP per stage</text>
+<text x="660" y="98" font-size="13">Rank</text><text x="660" y="118">best + ties</text>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-exact-1)">
+<path d="M122,105 H158"/><path d="M272,105 H308"/><path d="M422,105 H458"/><path d="M572,105 H608"/>
+<path d="M516,140 V210 H366 V142"/>
+<path d="M366,70 V30 H258"/>
+</g>
+<text x="140" y="62">splits</text><text x="290" y="62">sorted</text><text x="440" y="62">survivors</text><text x="590" y="62">TPOT</text>
+<text x="441" y="230">new incumbent tightens the cutoff</text>
+<text x="170" y="34">discarded: bound ≥ cutoff</text>
+<text x="360" y="270">cutoff = best TPOT × (1 + tie band)</text>
+</g></svg>
+<figcaption><b>Figure 1.</b> The search. Cheap bounds order and filter candidates; only survivors reach the MILP, and each better plan found lowers the cutoff applied to the rest.</figcaption></figure>
+
+<h2>3. The split space</h2>
+<h3>3.1 Enumeration</h3>
+<p><code>candidates()</code> in <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/search.rs"><code>search.rs</code></a> enumerates every split that uses all <code>N</code> devices of the declared space:</p>
+<ul>
+<li><code>TP</code> over the divisors of <code>N</code>.</li>
+<li><code>DP</code> over the divisors of <code>N / TP</code>, or 1 if DP is disabled.</li>
+<li><code>PP = N / (TP · DP)</code>, kept only if it does not exceed the layer count or an optional maximum.</li>
+<li>EP on or off, for MoE models with <code>TP · DP &gt; 1</code>.</li>
+<li>Groups in flight <code>G</code> from a declared list, only when <code>PP &gt; 1</code>, with <code>G ≤ PP</code> and <code>G</code> dividing the batch.</li>
+<li>For EP splits, redundant expert replicas per EP device from a declared list, kept only when the slots divide evenly.</li>
+</ul>
+<p>Sizing over device counts happens above this function: each call fixes <code>N</code>.</p>
+<p>DP means different things for the two model families. For MoE models it is attention data parallelism inside one engine, with EP over <code>TP · DP</code> devices. For dense models it means independent replicas, each holding all weights. <a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0012-dense-replicas-in-search.md">Decision 0012</a> records why dense replicas matter. On 4× H100 SXM with vLLM 0.32.0 and 64 closed-loop clients, Gemma-3-1B measured 3.02 to 3.03 ms per token as four replicas against 5.11 to 5.19 ms as TP4. Llama-3.1-8B went the other way: 8.30 to 8.35 ms for TP4 against 9.54 to 9.58 ms for four replicas. Before dense DP was in the search, Lamport chose PP4 for Gemma-3-1B, which measured 2.4× slower than the default.</p>
+<h3>3.2 Legality</h3>
+<p>Two filters remove splits no engine can launch. First, TP must divide every whole-unit dimension of every layer group: query heads, KV heads, linear-attention heads, and MLP and expert intermediates. KV heads may instead be replicated, so TP may be a multiple of their count. Expert intermediates are exempt under EP, because whole experts are then placed on ranks. Second, when the user names target engines, a split must pass each engine profile's refusal rules.</p>
+<p>A split that passes both filters can still fail on a particular machine, for example by needing more devices than a level holds. That raises a plan error and skips the candidate. A solver failure raises a different error, which the search propagates. The distinction matters: before PR <a href="https://github.com/inferphysics/lamport/pull/403">#403</a>, a solver time-out was read as "this split is infeasible", and a busy machine could silently drop the best candidate.</p>
+
+<h2>4. Lower bounds and pruning</h2>
+<p>Placement is exact but slow. The search therefore uses three lower bounds of increasing cost and tightness. All omit only non-negative terms or relax constraints.</p>
+<h3>4.1 The closed-form split bound</h3>
+<p>For each layer, ignore capacity and let every path read at once:</p>
+<p><span class="eq">lb<sub>l</sub> = max( t<sub>comp,l</sub>, bytes<sub>l</sub> / Σ<sub>p</sub> bw<sub>p</sub> ) + t<sub>const,l</sub></span></p>
+<p><b>Why it holds.</b> A layer's read time is at least the slowest path, <code>max_p (bytes_p / bw_p)</code>. The maximum of ratios is at least the ratio of the sums, <code>Σ bytes_p / Σ bw_p</code>. No tier reads faster than its path, and latency is non-negative. So no placement reads faster. On in-memory-compute machines whose resident weights have no read cost, only KV bytes are counted. The stage bounds are summed with the embedding, norm and head bounds, and passed through the cycle formula. That formula is non-decreasing in every stage time. The per-stage overhead <code>c</code> is left out, which only lowers the bound.</p>
+<p>Candidates are sorted by this bound, ties broken by enumeration order. Once the next bound reaches the cutoff in a scored-order scan, all remaining candidates can be discarded at once.</p>
+<h3>4.2 The capacity bound</h3>
+<p>The split bound can be far too low when fast memory is small. The capacity bound adds that, still without a solver. Pick a path bandwidth threshold. Total stored bytes minus the capacity of the tiers on paths at or above the threshold cannot fit in fast memory, so they must be read over slower paths. Choose those bytes to be as cheap as possible: the ones with the fewest reads per stored byte, taken fractionally. Their read bytes, divided by the summed bandwidth of the slower paths, bound the stage time from below. The largest such value over all thresholds, or the roofline sum if larger, is the stage's bound.</p>
+<p><b>Why it holds.</b> It is a fractional knapsack relaxation: any real placement moves at least the excess to slow paths, and its reads are at least those of the cheapest excess. All arithmetic is rounded downward, and capacities upward, so rounding cannot push the bound above the true value. The same pre-check rejects splits that cannot fit even fractionally.</p>
+<h3>4.3 The certified LP bound</h3>
+<p>The third bound is the placement programme of Section 6 with every integer relaxed. Within a stage, identical layer types are aggregated into one block with a count. Because the relaxation is convex and identical layers are symmetric, averaging their solutions preserves feasibility and does not raise the objective.</p>
+<p>A floating-point LP solver returns an objective that may sit slightly above the true optimum. Lamport does not trust it as a bound. It takes the solver's row duals and recomputes a lower bound in directed-rounded arithmetic, following Neumaier and Shcherbina <a href="#ref-8">[8]</a>. Duals with the wrong sign are zeroed, duals feeding unbounded time columns are scaled until dual feasible, and the value is accumulated rounding down. The result is also capped by the reported objective. For pipelines, the slowest stage is bounded below by the mean stage, <code>total / PP</code>.</p>
+<h3>4.4 Order of search</h3>
+<p>With even stages, the search is best-first on the LP bound. It keeps a heap of candidates whose LP bound is computed, and pulls new candidates from the sorted list only while their split bound is below the heap's best. After the search, the placed candidates are replayed in the original sorted order, so ties resolve as a plain ordered scan would. With rebalanced or exact stages, the search scans in sorted order, because an even-stage LP does not bound a placement with other stage sizes. In the rebalanced mode, pruning still uses the even-stage bounds, so its guarantee covers even stages only (Section 5.1).</p>
+<p>The result records counts of candidates, placed splits and pruned splits. Plans within a tie band of the best are returned too; the default band is 10%, and pruning compares against <code>best × (1 + band)</code> so ties are not skipped.</p>
+<h3>4.5 A floor for callers</h3>
+<p><code>tpot_floor</code> returns the smallest per-candidate bound over the whole split space, with no solver call (PR <a href="https://github.com/inferphysics/lamport/pull/407">#407</a>). The same helper computes the bound inside the search, so the two cannot drift. Every plan the search can return is one of those candidates, and each candidate's TPOT is at least its bound, so the floor is at most the search's answer. A decode-pool sizer uses this to skip batch sizes: if the floor already misses the TPOT target, or if <code>batch / (floor · output length)</code> cannot beat the best rate found, no search is needed. A skipped batch could at most tie, and a tie never replaces the earlier pick. On Llama-3.1-8B, the CHANGELOG records that an SN40L-8's four decode pools need 17 of 28 searches, with time falling from 204 s to 69 s <a href="#ref-12">[12]</a>.</p>
+
+<h2>5. Uneven pipeline stages</h2>
+<h3>5.1 Rebalancing</h3>
+<p>By default the command-line planner rebalances pipeline plans. It places the even split, reads the per-layer times, and finds the contiguous partition that minimises the slowest stage, with the output head's time on the last stage. This is <code>balance_stages</code>, a dynamic programme in <code>O(PP · L)</code> for non-negative times. It then places the new partition, keeps it only if TPOT drops, and repeats up to three rounds. It is a refinement, not an optimum: layer times depend on where tensors sit, and pruned splits are never refined. The <a href="https://github.com/inferphysics/lamport/blob/main/docs/design/cost-model.md">cost-model design note</a> reports that on six measured cells the partition moved by a layer or two and gained under 0.1%.</p>
+<h3>5.2 Exact stages</h3>
+<p><code>--exact-stages</code> searches every contiguous partition jointly with placement. The number of partitions is large, but the number of distinct stages is small, for two reasons. Stages share no tier capacity and no placement rows, so a stage's optimum is a one-stage placement of its own layers. Stages with the same sequence of layer types and the same end roles (first, last) have the same cost.</p>
+<p>The search is lazy.</p>
+<ol>
+<li>Give every possible stage a lower bound: its roofline sum, or the capacity-forced read bound if larger. The forced-read bound applies to dense weights that the tiers off a path cannot hold.</li>
+<li>Find the best partition under the current costs by dynamic programming. With one group this is a min-sum programme in <code>O(PP · L²)</code>. With <code>G</code> groups, each distinct stage cost is tried as the largest allowed.</li>
+<li>Place the stages that partition uses that are still bounds, and replace their bounds with exact costs.</li>
+<li>Repeat until the best partition uses exact costs only, or its cost reaches the incumbent.</li>
+</ol>
+<p>When the loop stops, the chosen partition's cost is exact and every other partition's lower bound is at least as large. Each round places at most <code>PP</code> stages. Candidate pruning in this mode uses a partition-free bound, with the slowest stage replaced by the mean.</p>
+<p>A test compares this search with brute force over every partition, for Llama-3.1-8B on two Corsair cards in HAL mode, at four splits with one and two groups, to a relative 10<sup>−6</sup>. At least one case prefers an uneven split <a href="#ref-13">[13]</a>. One gap follows from reading the code: the partition programme's cost omits the per-stage overhead <code>c</code>. With one group this does not change the ranking. In engine mode with several groups, <code>c</code> enters the slowest-stage term, and the test does not cover that case.</p>
+
+<h2>6. The placement programme</h2>
+<h3>6.1 Variables</h3>
+<p>Placement is solved per stage (<a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/placement.rs"><code>placement.rs</code></a>). Each layer has three tensor classes: dense weights, expert weights and KV. For layer <code>l</code>, class <code>c</code> and tier <code>t</code>:</p>
+<ul>
+<li><code>x[l,c,t]</code> in [0, 1] is the fraction of class <code>c</code> on tier <code>t</code>. Its upper bound is 0 if the tier may not hold that class.</li>
+<li><code>u[l,p]</code> in {0, 1} says layer <code>l</code> reads over path <code>p</code>.</li>
+<li><code>z[l]</code> ≥ 0 is the layer's time.</li>
+<li>The output head, the embedding and an optional speculative drafter have their own fraction columns, and the head and drafter their own time columns.</li>
+</ul>
+<p>In engine mode, the weight and expert fractions, and the head, embedding and drafter fractions, are binary. KV fractions stay continuous.</p>
+<h3>6.2 Rows and objective</h3>
+<p>The time objective is <code>minimise Σ_l z[l] + z_head + z_draft</code>, subject to:</p>
+<p class="tcap">Table 1. Rows of the per-stage placement programme.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Row</th><th>Form</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Assignment</td><td><code>Σ_t x[l,c,t] = 1</code></td><td>every class is placed</td></tr>
+<tr><td>Compute roofline</td><td><code>z[l] ≥ t_comp[l]</code></td><td>no faster than compute</td></tr>
+<tr><td>Path</td><td><code>z[l] ≥ Σ_{c, t on p} read[l,c]/bw[t] · x[l,c,t] + lat[p] · u[l,p]</code></td><td>slowest path</td></tr>
+<tr><td>Indicator</td><td><code>u[l,p] ≥ x[l,c,t]</code> for <code>t</code> on <code>p</code></td><td>using a path pays its latency</td></tr>
+<tr><td>Shared node</td><td><code>z[l] ≥ sharers/bw[n] · Σ_{c, t via n} read[l,c] · x[l,c,t]</code></td><td>devices contend for a link</td></tr>
+<tr><td>Capacity</td><td><code>Σ_{l,c} stored[l,c]/cap[t] · x[l,c,t] + head, embedding, drafter ≤ 1 − 10<sup>−6</sup></code></td><td>stored bytes fit</td></tr>
+</tbody></table></div>
+<p>Times are in microseconds and capacity rows are divided by the tier limit. The code notes that byte-scaled rows next to microsecond rows break the solver's numerics. Figure 2 shows the structure.</p>
+
+<figure id="fig-2"><svg viewBox="0 0 720 330" role="img" aria-label="Each tensor class is divided over memory tiers, tiers read over paths, and the slowest path or compute sets layer time" class="diagram">
+<defs><marker id="arr-exact-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor" text-anchor="middle">
+<text x="190" y="22">weights</text><text x="280" y="22">experts</text><text x="370" y="22">KV</text><text x="440" y="22">capacity</text>
+<text x="80" y="62">SRAM (fast)</text><text x="80" y="132">HBM</text><text x="80" y="202">DDR (large)</text>
+<g stroke="currentColor" fill="currentColor" fill-opacity="0.06">
+<rect x="145" y="35" width="90" height="45"/><rect x="235" y="35" width="90" height="45"/><rect x="325" y="35" width="90" height="45"/>
+<rect x="145" y="105" width="90" height="45"/><rect x="235" y="105" width="90" height="45"/><rect x="325" y="105" width="90" height="45"/>
+<rect x="145" y="175" width="90" height="45"/><rect x="235" y="175" width="90" height="45"/><rect x="325" y="175" width="90" height="45"/>
+</g>
+<text x="190" y="62">x = 0.7</text><text x="280" y="62">0</text><text x="370" y="62">0</text>
+<text x="190" y="132">x = 0.3</text><text x="280" y="132">1</text><text x="370" y="132">0.4</text>
+<text x="190" y="202">0</text><text x="280" y="202">0</text><text x="370" y="202">0.6</text>
+<text x="440" y="62">≤ cap</text><text x="440" y="132">≤ cap</text><text x="440" y="202">≤ cap</text>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-exact-2)">
+<path d="M465,58 H560"/><path d="M465,128 H560"/><path d="M465,198 H560"/><path d="M145,270 H560"/>
+</g>
+<text x="512" y="50">path 1</text><text x="512" y="120">path 2 + lat</text><text x="512" y="190">path 3 + lat</text><text x="340" y="262">compute time</text>
+<rect x="565" y="35" width="70" height="255" fill="none" stroke="#2f7d6b" stroke-width="2.5"/>
+<text x="600" y="155" font-size="13">z = max</text><text x="600" y="175">of the four</text>
+<text x="360" y="310">each column sums to 1; one z per layer; the objective is Σ z</text>
+</g></svg>
+<figcaption><b>Figure 2.</b> Placement as tiers by tensor classes, with illustrative fractions. Each tier reads over its path, paths run concurrently, and the layer's time is the slowest of the paths and compute.</figcaption></figure>
+
+<h3>6.3 Decomposition and aggregation</h3>
+<p>Stages share nothing, so the joint programme splits into independent per-stage problems with the same optimum. Stages with identical layer-type sequences and end roles are solved once. A test compares the decomposed solve with a single joint MILP <a href="#ref-13">[13]</a>.</p>
+<p>In HAL mode, many layers of a stage are identical. Layers of one type that use the same set of latency-bearing paths face the same convex feasible set, so their fractions can be averaged without raising the objective. Lamport therefore replaces per-layer binaries with one integer per type and path mask, <code>m[k, mask]</code>: the number of type-<code>k</code> layers using that mask. Fractions sum to <code>m</code> rather than 1, the compute row is <code>z ≥ t_comp · m</code>, and the latency term is <code>lat · m</code>. A mask bit is needed only for a path with non-zero latency, so there are at most 2<sup>paths</sup> integers per type instead of layers × paths binaries. Above five such paths the code falls back to the per-layer model. Engine mode solves the per-layer model directly, with ordering rows that break the symmetry between identical layers.</p>
+<h3>6.4 The LP shortcut</h3>
+<p>Two shortcuts avoid branch and bound. The first is general: solve the LP relaxation first, and if every integer column is already integral, it is the MILP optimum.</p>
+<p>The second applies to the aggregated HAL model (PR <a href="https://github.com/inferphysics/lamport/pull/392">#392</a>). A lower bound on time per layer comes from compute and from the cheapest total read time divided by the number of paths. If that bound covers every path's start-up latency for every type, then opening all paths costs nothing in time, and all layers of a type can be merged into its full mask. The secondary objective of Section 7 may still prefer other masks. So the shortcut fixes a candidate set of counts and then proves, with a few more LPs and dual-based bounds, that every other integer assignment is strictly worse on the secondary objective within the held time. Any tie, inconclusive bound or failed auxiliary solve falls back to the MILP. The proof relies on HiGHS's infeasibility decisions and on floating-point tolerances.</p>
+
+<h2>7. The canonical solve</h2>
+<h3>7.1 Why ties need a rule</h3>
+<p>A split usually has many placements with the same predicted time. A compute-bound layer has slack: moving some bytes to a slower tier does not slow it. Identical layers are interchangeable. Classes with no bytes can sit anywhere. Which of these a MILP solver returns depends on presolve, random seed and version.</p>
+<p>This had visible effects (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0017-canonical-placement.md">decision 0017</a>). One sweep found 1,276 cases placing bytes differently at equal cost, and 6 plans slower, one by 28%, because stage rebalancing started from different per-layer times. So the launch flags, and sometimes the speed, depended on the solver.</p>
+<h3>7.2 The rule</h3>
+<p>Among time-optimal placements, Lamport minimises a fixed secondary weight. For each class on each tier the weight is its read time, plus 10<sup>−3</sup> µs per tier rank (so unread bytes settle on the fastest tier allowed), with a relative premium of 10<sup>−7</sup> per layer of distance from the stage's last layer (so later layers spill first). Each latency path a layer uses costs another 10<sup>−3</sup> µs.</p>
+<p><span class="eq">w[l,c,t] = (read[l,c] / bw[t] + 0.001 · rank(t)) · (1 + 10<sup>−7</sup> · (L − 1 − l))</span></p>
+<p>This is lexicographic optimisation with two levels <a href="#ref-9">[9]</a><a href="#ref-10">[10]</a>. A single weighted sum would need a weight small enough never to trade time for tidiness, and large enough to be visible above solver tolerances. Solving in stages avoids that conflict between the two objectives.</p>
+<h3>7.3 Four stages</h3>
+<figure id="fig-3"><svg viewBox="0 0 720 290" role="img" aria-label="Time MILP, then canonical MILP with time held, then the optimal face from duals, then exact vertex recomputation" class="diagram">
+<defs><marker id="arr-exact-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor" text-anchor="middle">
+<g fill="currentColor" fill-opacity="0.06" stroke="currentColor">
+<rect x="10" y="60" width="140" height="100" rx="4"/><rect x="200" y="60" width="140" height="100" rx="4"/><rect x="390" y="60" width="140" height="100" rx="4"/><rect x="580" y="60" width="130" height="100" rx="4" stroke="#2f7d6b" stroke-width="2.5"/>
+</g>
+<text x="80" y="84" font-size="13">1. Time MILP</text><text x="80" y="108">min Σ z</text><text x="80" y="128">zero MIP gap</text>
+<text x="270" y="84" font-size="13">2. Canonical MILP</text><text x="270" y="108">min Σ w·x</text><text x="270" y="128">Σ z ≤ T* held</text><text x="270" y="148">integers only</text>
+<text x="460" y="84" font-size="13">3. Face + LP</text><text x="460" y="108">fix integers</text><text x="460" y="128">pin by duals</text><text x="460" y="148">min Σ w·x</text>
+<text x="645" y="84" font-size="13">4. Exact vertex</text><text x="645" y="108">solve tight rows</text><text x="645" y="128">by elimination</text>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-exact-3)"><path d="M150,110 H198"/><path d="M340,110 H388"/><path d="M530,110 H578"/></g>
+<text x="174" y="50">T*, start</text><text x="364" y="50">integers</text><text x="554" y="50">tight set</text>
+<path d="M80,160 V215 H460 V162" fill="none" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#arr-exact-3)"/>
+<text x="270" y="232">no integer columns: go straight to the face</text>
+<text x="360" y="270">the solver picks discrete choices; the fractions come from the problem's coefficients</text>
+</g></svg>
+<figcaption><b>Figure 3.</b> The canonical solve. Each stage's output is a set of discrete decisions, and the final numbers are recomputed from the problem data rather than taken from the solver.</figcaption></figure>
+
+<ol>
+<li><b>Time.</b> Solve the MILP for minimum time <code>T*</code> with <code>mip_rel_gap = 0</code> and <code>mip_abs_gap = 0</code>.</li>
+<li><b>Integers.</b> If there are integer columns, add the row <code>time ≤ max(T*, T_round) · (1 + 10<sup>−9</sup>) + 10<sup>−6</sup> µs</code> and minimise the canonical weight, warm-started from stage 1. <code>T_round</code> is the time with integer columns rounded, because a solution within tolerance of integral can report slightly less than any integral one reaches.</li>
+<li><b>Face.</b> Fix the integers and solve the time LP. By complementary slackness, every optimal solution holds each row with a non-zero dual, and each column with a non-zero reduced cost, at the same bound. Pinning those (threshold 10<sup>−6</sup> µs per unit) gives the face of time-optimal solutions without using the objective value as a constraint. Then minimise the canonical weight over that face.</li>
+<li><b>Exact vertex.</b> Snap columns within 10<sup>−6</sup> of a bound to it. Solve the remaining columns from the rows tight at the vertex, in row order, by Gaussian elimination with a fixed pivot rule, skipping dependent rows. Check the result against every row and bound. If the tight rows do not determine the columns, the solver's values are used; the determinism test requires that this never happens on its cases.</li>
+</ol>
+<p>In engine mode, a final pass also sorts whole-layer assignments within groups that share a layer type and integer tiers, because the positional premium can be too small for the MILP to separate them.</p>
+<h3>7.4 Why the answer does not depend on the path</h3>
+<p>Each stage removes a source of freedom. <code>T*</code> is a property of the problem, not of the search for it. The face is defined by the problem: any optimal dual solution gives the same face. The canonical weight picks a point of that face. The recomputation removes solver round-off, which is around 10<sup>−7</sup>, from the reported fractions. Figure 4 shows the second and third steps in two dimensions.</p>
+
+<figure id="fig-4"><svg viewBox="0 0 720 400" role="img" aria-label="All points in the shaded face have equal minimum time; the canonical weight selects a single vertex" class="diagram">
+<defs><marker id="arr-exact-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor">
+<g stroke="currentColor" fill="none" marker-end="url(#arr-exact-4)"><path d="M120,340 H430"/><path d="M120,340 V40"/></g>
+<text x="275" y="380" text-anchor="middle">x₁: earlier layer's KV fraction on the slow tier</text>
+<text x="112" y="30" text-anchor="middle">x₂: later layer</text>
+<text x="288" y="358" text-anchor="middle">c</text><text x="108" y="176" text-anchor="end">c</text>
+<text x="120" y="358" text-anchor="middle">0</text><text x="400" y="358" text-anchor="middle">1</text><text x="108" y="64" text-anchor="end">1</text>
+<polygon points="176,172 288,172 288,284" fill="currentColor" fill-opacity="0.12" stroke="currentColor"/>
+<path d="M148,144 L316,312" stroke="currentColor" fill="none"/>
+<path d="M120,130 H288 L330,172 V340" stroke="currentColor" fill="none" stroke-dasharray="5 4"/>
+<circle cx="176" cy="172" r="7" fill="#2f7d6b"/>
+<g stroke="currentColor" fill="none" marker-end="url(#arr-exact-4)"><path d="M262,210 L235,237"/><path d="M460,95 L282,180"/><path d="M460,175 L334,230"/><path d="M460,265 L312,304"/><path d="M186,105 L177,160"/></g>
+<text x="466" y="90">time-optimal face:</text><text x="466" y="107">Σz is at its minimum</text>
+<text x="466" y="170">level set of a higher</text><text x="466" y="187">time (dashed)</text>
+<text x="466" y="260">capacity: x₁ + x₂ ≥ s</text>
+<text x="178" y="292">canonical weight falls</text>
+<text x="190" y="96">chosen vertex</text>
+</g></svg>
+<figcaption><b>Figure 4.</b> An illustration with two identical compute-bound layers. Capacity forces a total spill of at least <i>s</i>, and spilling up to <i>c</i> per layer is hidden under compute, so the whole triangle ties on time. The canonical weight moves to the capacity edge, then toward spilling the later layer.</figcaption></figure>
+
+<h3>7.5 What the guarantee rests on</h3>
+<p>Three points limit the claim. First, uniqueness of the canonical optimum is a design property of the weights, not a theorem; two distinct vertices of equal weight would leave the choice to the solver. Second, the face and the tight set are identified with numerical tolerances. Third, a solve stopped at the node limit (Section 8) is not proven optimal. We therefore test the property directly: <code>placement_does_not_depend_on_solver_path</code> solves cases where capacity binds under four settings (presolve on or off, seeds 0, 7 and 12345), in both modes. It requires identical layer and head placements, bit-identical TPOT and objective, and no vertex falling back to solver values <a href="#ref-13">[13]</a>.</p>
+<p>The Rust planner and an independent NumPy reference build the same per-stage problems and take the same steps. The parity test requires fractions to agree within 10<sup>−9</sup> and objective and TPOT within a relative 2 · 10<sup>−6</sup>.</p>
+
+<h2>8. Solver limits, failures and gaps</h2>
+<h3>8.1 A work limit, not a clock</h3>
+<p>Lamport solves with HiGHS <a href="#ref-7">[7]</a> through the <code>highs</code> crate on one thread (<a href="https://github.com/inferphysics/lamport/blob/main/docs/decisions/0008-milp-solver.md">decision 0008</a>). The placement MILP once had a 60 s wall-clock limit. Reaching it was treated as infeasibility. The CHANGELOG records the result: Llama-3.1-70B FP8 on one design returned TP4 × PP2 instead of TP8 when the TP8 placement, about 13 s alone at 14,989 nodes, ran past 60 s under load <a href="#ref-12">[12]</a>.</p>
+<p>The limit is now 20,000 branch-and-bound nodes (#396). With one thread and a fixed seed, it stops at the same place every time. Across the test suite's 18,314 placement MIPs, 12 hit the old limit, and the largest that proved optimality took 14,989 nodes. The 12 that never closed a zero gap were within 2.8 · 10<sup>−7</sup> of their bound from the root node.</p>
+<h3>8.2 What happens at the limit</h3>
+<p>A feasible incumbent at the limit is kept (#416). If its relative gap is at most 10<sup>−6</sup> it counts as proven. A larger gap in the time MILP is carried into the plan as <code>provenance.bound.placement_mip_gap</code>, and <code>lamport plan</code> prints that the placement is not proven optimal. A canonical MILP stopped at the limit is kept whatever its gap, because time is already held at its optimum; it only chooses among time-optimal placements. A limit with no feasible incumbent is a solver error, never "infeasible". The deployment-graph solve above the planner still refuses any unproven answer.</p>
+<p>One test runs searches from inputs that used to fail at the limit and requires a plan with a gap below 1% <a href="#ref-13">[13]</a>. It is marked ignored by default because it takes minutes.</p>
+<h3>8.3 Numerical failures</h3>
+<p>If HiGHS ends in a solver error, Lamport retries with presolve off, then the primal simplex, then interior point with crossover, and returns an error if all fail (#384). Answers should not depend on which path succeeded, for the reasons in Section 7.4.</p>
+
+<h2>9. Reuse</h2>
+<h3>9.1 Within a search</h3>
+<p>Layer terms are computed once per distinct layer type, stage LPs once per distinct stage, and stage MILPs once per distinct stage across rebalancing rounds. When pruning a rebalanced search with a tie band, a small pool of helper threads places upcoming candidates speculatively; only the caller prunes, in sorted order. HiGHS itself stays single-threaded.</p>
+<h3>9.2 The plan cache</h3>
+<p>Sizing repeats searches across batch sizes, instance counts and request mixes. <code>CostModel.plan</code> in the Python binding keeps results for the life of the process (#463). The key is a hash of the loaded machine, the calibration, the model and every search argument. Entries are bounded at 4,096 and 256 MiB, oldest first. Errors are not cached. This is sound only because a search is a function of those inputs, which is what Section 7 provides. In two of the slowest test files, 1,021 searches held 540 distinct ones, and repeats were 71% of search time <a href="#ref-12">[12]</a>.</p>
+<h3>9.3 Stage-solve reuse</h3>
+<p>Changing a network link or tie band may change the winning split while leaving the per-stage problems unchanged. A second cache therefore stores finished stage solves (#473, <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/placement/cache.rs"><code>placement/cache.rs</code></a>). The key is the exact solver input: both objectives, bounds, integrality, ordered sparse rows and mask data, compared word for word, including floating-point bits. Hashing only chooses a bucket. It stores certified LP bounds and placement vectors with zero reported gap, never plans or solver objects. It holds at most 2,048 entries and 32 MiB of key and value data. A busy bucket is a miss, and no solver runs under a lock. A hit still reconstructs and scores the plan against the caller's machine and state. <code>LAMPORT_PLAN_CACHE=0</code> disables both caches. Both are listed as unreleased changes after version 0.5.0.</p>
+
+<h2>10. Evaluation</h2>
+<h3>10.1 Correctness checks</h3>
+<p class="tcap">Table 2. Tests that check the claims of this paper. These are checks against the model, not against hardware.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Claim</th><th>Check</th><th>Scope</th></tr></thead>
+<tbody>
+<tr><td>Bounds are valid; pruning keeps the optimum</td><td><code>test_search.py</code>: split and LP bounds at most each placed TPOT; pruned equals full enumeration to 10<sup>−9</sup></td><td>3 cases, reference implementation</td></tr>
+<tr><td><code>tpot_floor</code> is a floor</td><td><code>tpot_floor_bounds_every_search</code></td><td>all three stage modes, batches 1, 2, 8, 32, synthetic model, HAL</td></tr>
+<tr><td>Exact stages are exact</td><td>brute force over every partition (<code>stages.rs</code>)</td><td>Llama-3.1-8B, 2 Corsair cards, HAL</td></tr>
+<tr><td>Decomposition is exact</td><td><code>stage_decomposed_placement_matches_monolithic_milp</code></td><td>test cases in <code>placement.rs</code></td></tr>
+<tr><td>Path independence</td><td>four solver settings, bit-equal results</td><td>spilling cases, both modes</td></tr>
+<tr><td>Two implementations agree</td><td><code>test_placement_parity.py</code></td><td>Rust and NumPy reference</td></tr>
+</tbody></table></div>
+<h3>10.2 Cost of canonicality</h3>
+<p>Canonical exactness is not free. Decision 0017 measured the search benchmark on one laptop.</p>
+<p class="tcap">Table 3. Search time from decision 0017. "Aggregation" is the faster solver of #255, whose answers were near-optimal and path-dependent. Later changes (#392 and others) are not reflected.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Benchmark</th><th>Before aggregation</th><th>With aggregation</th><th>Canonical</th></tr></thead>
+<tbody>
+<tr><td>405B on 64 × H100</td><td>1.19 s</td><td>15.8 ms</td><td>194 ms</td></tr>
+<tr><td>405B on 64 × SN40L</td><td>6.56 s</td><td>30.3 ms</td><td>369 ms</td></tr>
+<tr><td>1T MoE on 1,024 × H100</td><td>258 ms</td><td>12.1 ms</td><td>47 ms</td></tr>
+</tbody></table></div>
+<p>The extra time is the second MILP and two LPs per stage.</p>
+<h3>10.3 Where the solver time goes</h3>
+<p>We profiled 32 SN40L-8 decode searches for Llama-3.1-8B on 31 December 2026, on a Windows laptop with single-threaded HiGHS. This is a profile, not a benchmark. Wall times vary by 2 to 4 times between runs, so only the shares are meaningful. The canonical MILP took 276.6 s of 331 s of placement solver time (84%), the time MILP 51.2 s (15%), and LPs about 1%. Every MILP reached proven optimality. In one of these searches there were 3 candidates: 2 were pruned by a bound and 1 was placed.</p>
+
+<figure id="fig-5"><svg viewBox="0 0 720 170" role="img" aria-label="The canonical MILP takes 84 percent of placement solver time, the time MILP 15 percent, LPs about 1 percent" class="diagram">
+<g font-family="Inter, sans-serif" font-size="12" fill="currentColor" text-anchor="middle">
+<rect x="60" y="50" width="504" height="46" fill="#2f7d6b" fill-opacity="0.45" stroke="#2f7d6b" stroke-width="2"/>
+<rect x="564" y="50" width="90" height="46" fill="currentColor" fill-opacity="0.06" stroke="currentColor"/>
+<rect x="654" y="50" width="6" height="46" fill="currentColor" stroke="currentColor"/>
+<text x="312" y="78" font-size="13">canonical MILP 84%</text>
+<text x="609" y="78">time 15%</text>
+<text x="657" y="35">LPs ~1%</text>
+<path d="M60,112 H660" stroke="currentColor" fill="none"/>
+<path d="M60,108 V116 M360,108 V116 M660,108 V116" stroke="currentColor"/>
+<text x="60" y="134">0%</text><text x="360" y="134">50%</text><text x="660" y="134">100%</text>
+<text x="360" y="156">share of placement solver time (32 searches, one laptop)</text>
+</g></svg>
+<figcaption><b>Figure 5.</b> Local solver time shares for SN40L-8 decode searches. The secondary objective, not the time optimum, dominates.</figcaption></figure>
+
+<p>The canonical step is the open cost, tracked under issue <a href="https://github.com/inferphysics/lamport/issues/365">#365</a>. PR <a href="https://github.com/inferphysics/lamport/pull/463">#463</a> reports the same pattern: one engine-mode SN40L-8 search for Llama-3.1-8B took about 23 s against 0.17 s in HAL mode, with the canonical second pass of the per-layer integer programme dominating. It also reports that a stronger symmetry-breaking row helped some batch sizes and hurt others, so it was not adopted. The structural option named there is to aggregate identical engine-mode layers into counts, as HAL mode does. That is not implemented.</p>
+
+<h2>11. Limitations</h2>
+<ul>
+<li><b>Model, not hardware.</b> Every optimality statement is about predicted TPOT. A plan can be optimal under the model and wrong on a machine.</li>
+<li><b>Declared space.</b> Splits outside the enumeration, such as per-layer TP degrees or non-contiguous stages, are not considered. Exactness is relative to that space.</li>
+<li><b>Heuristic rebalancing.</b> The default rebalanced mode is exact over even stages only. Exact stages cost seconds on dense models and minutes on large MoE models.</li>
+<li><b>Exact stages with several groups in engine mode.</b> The partition cost omits the per-stage overhead (Section 5.2).</li>
+<li><b>Tolerances.</b> The LP bounds used for pruning are certified with directed rounding. The MILP solves, the face identification and the #392 shortcut depend on solver tolerances. Pruning also applies a relative 10<sup>−9</sup> margin.</li>
+<li><b>Node limit.</b> A stopped solve is reproducible for one build of the solver, but not proven optimal, and a different HiGHS version may stop at a different incumbent.</li>
+<li><b>Canonical is a convention.</b> The secondary weight prefers less reading, faster tiers, fewer paths and later spills. It is stable, not shown to be better on hardware.</li>
+<li><b>Solve time.</b> Engine-mode placement on three-tier machines remains slow.</li>
+</ul>
+
+<h2>12. Related work</h2>
+<p><b>Training auto-parallelisers.</b> Alpa splits parallelism into inter-operator and intra-operator levels and derives a plan for each with compiler passes, including an integer programme for operator sharding <a href="#ref-1">[1]</a>. Galvatron prunes a hybrid-parallelism space with a decision tree and selects plans by dynamic programming <a href="#ref-2">[2]</a>. Mist co-optimises memory reduction and parallelism, treating inter-stage imbalance as a MILP <a href="#ref-6">[6]</a>. Lamport shares the ideas of a structured space, contiguous-stage dynamic programming and integer programming, applied to inference with tiered memory.</p>
+<p><b>Serving planners.</b> HexGen schedules asymmetric tensor and pipeline parallel work over mixed GPUs with constrained optimisation <a href="#ref-3">[3]</a>. LLM-PQ chooses per-layer precision, phase-aware partitioning and micro-batch size for heterogeneous clusters <a href="#ref-4">[4]</a>. Both treat heterogeneity across devices more deeply than the per-split search described here. AIConfigurator predicts performance from analytical operator decomposition and a calibrated kernel database and searches serving configurations in about 30 seconds on average <a href="#ref-5">[5]</a>. Its measured kernel database is a different route to accuracy from Lamport's roofline-style model; this paper does not compare the two.</p>
+<p><b>Optimisation.</b> Lexicographic linear programming is long established <a href="#ref-9">[9]</a>, and lexicographic optimality is a standard topic in multicriteria optimisation <a href="#ref-10">[10]</a>. The safe dual bound is due to Neumaier and Shcherbina <a href="#ref-8">[8]</a>. The LP and MILP solving is done by HiGHS, an open-source MIT-licensed solver <a href="#ref-7">[7]</a><a href="#ref-11">[11]</a>. We credit HiGHS for that work.</p>
+
+<h2>13. Conclusion</h2>
+<p>Lamport searches a declared space of splits, prunes with three lower bounds, and places each survivor with a per-stage MILP. The decisions that made this dependable are modest: bound with rounding in the safe direction; limit solver work rather than time; report a gap rather than hide it; and break ties with an explicit second objective, recomputed from the problem data. That last decision makes plans reproducible and caching sound. It also costs the most: in our profile the canonical MILP is 84% of placement solver time. Reducing it without giving up identical answers is the next problem.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li id="ref-1">L. Zheng, Z. Li, H. Zhang, et al. Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning. OSDI 2022. <a href="https://arxiv.org/abs/2201.12023">arXiv:2201.12023</a>.</li>
+<li id="ref-2">X. Miao, Y. Wang, Y. Jiang, et al. Galvatron: Efficient Transformer Training over Multiple GPUs Using Automatic Parallelism. VLDB 2023. <a href="https://arxiv.org/abs/2211.13878">arXiv:2211.13878</a>.</li>
+<li id="ref-3">Y. Jiang, R. Yan, X. Yao, et al. HexGen: Generative Inference of Large Language Model over Heterogeneous Environment. ICML 2024. <a href="https://arxiv.org/abs/2311.11514">arXiv:2311.11514</a>.</li>
+<li id="ref-4">J. Zhao, B. Wan, Y. Peng, H. Lin, C. Wu. LLM-PQ: Serving LLM on Heterogeneous Clusters with Phase-Aware Partition and Adaptive Quantization. <a href="https://arxiv.org/abs/2403.01136">arXiv:2403.01136</a>, 2024.</li>
+<li id="ref-5">T. Xu, Y. Liu, X. Lu, et al. AIConfigurator: Lightning-Fast Configuration Optimization for Multi-Framework LLM Serving. <a href="https://arxiv.org/abs/2601.06288">arXiv:2601.06288</a>, 2026.</li>
+<li id="ref-6">Z. Zhu, C. Giannoula, M. Andoorveedu, et al. Mist: Efficient Distributed Training of Large Language Models via Memory-Parallelism Co-Optimization. EuroSys 2025. <a href="https://arxiv.org/abs/2503.19050">arXiv:2503.19050</a>.</li>
+<li id="ref-7">Q. Huangfu, J. A. J. Hall. Parallelizing the dual revised simplex method. Mathematical Programming Computation 10, 119–142, 2018. <a href="https://doi.org/10.1007/s12532-017-0130-5">doi:10.1007/s12532-017-0130-5</a>.</li>
+<li id="ref-8">A. Neumaier, O. Shcherbina. Safe bounds in linear and mixed-integer linear programming. Mathematical Programming 99, 283–296, 2004. <a href="https://doi.org/10.1007/s10107-003-0433-3">doi:10.1007/s10107-003-0433-3</a>.</li>
+<li id="ref-9">H. Isermann. Linear lexicographic optimization. OR Spektrum 4, 223–228, 1982. <a href="https://doi.org/10.1007/BF01782758">doi:10.1007/BF01782758</a>.</li>
+<li id="ref-10">M. Ehrgott. Multicriteria Optimization, 2nd edition. Springer, 2005. <a href="https://doi.org/10.1007/3-540-27659-9">doi:10.1007/3-540-27659-9</a>.</li>
+<li id="ref-11">HiGHS: high performance software for linear optimization. <a href="https://highs.dev">highs.dev</a>.</li>
+<li id="ref-12">Lamport <a href="https://github.com/inferphysics/lamport/blob/main/CHANGELOG.md">CHANGELOG</a> (entries for #365, #384, #396, #416, #461, #473).</li>
+<li id="ref-13">Lamport tests: <a href="https://github.com/inferphysics/lamport/blob/main/tests/python/test_search.py"><code>test_search.py</code></a>, <a href="https://github.com/inferphysics/lamport/blob/main/tests/python/test_placement_parity.py"><code>test_placement_parity.py</code></a>, <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/tests/stages.rs"><code>stages.rs</code></a>, <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/tests/node_limit.rs"><code>node_limit.rs</code></a>, and unit tests in <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/placement.rs"><code>placement.rs</code></a> and <a href="https://github.com/inferphysics/lamport/blob/main/crates/lamport-core/src/cost/search.rs"><code>search.rs</code></a>.</li>
+</ol>
+
+  </div>
+  <nav class="pager" aria-label="More papers"><a href="../../research/lamport-system/"><small>Previous paper</small><b>Lamport: exact, auditable deployment planning for LLM serving</b></a><a class="next" href="../../research/sizing-under-load/"><small>Next paper</small><b>Capacity under load: queueing, slot occupancy and prefix caches in one sizing model</b></a></nav>
+</div></article>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <div><a class="brand" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgf" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6A9A2C"/><stop offset="1" stop-color="#A9CC72"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="15" fill="#F3F5EF"/><rect x="10.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26.9" y="10.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42" y="10" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="10.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="26" y="26" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="42.9" y="26.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="10" y="42" width="12" height="12" rx="2.5" fill="url(#lgf)"/><rect x="26.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/><rect x="42.9" y="42.9" width="10.2" height="10.2" rx="2" fill="none" stroke="#C3C9D1" stroke-width="1.8"/></svg><span>ZenEdgeX</span></a>
+        <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
+      <div><h4>Lamport</h4><ul>
+        <li><a href="../../lamport/">Overview</a></li><li><a href="../../lamport/docs/">Documentation</a></li>
+        <li><a href="../../lamport/hackathon/">Hackathon</a></li><li><a href="https://github.com/inferphysics/lamport">GitHub</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="../../research/">Research</a></li><li><a href="../../labs/">Labs</a></li>
+        <li><a href="../../contact/">Contact</a></li></ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://discord.gg/d2A7356kfC">Discord</a></li>
+        <li><a href="https://github.com/inferphysics/lamport/discussions">Discussions</a></li><li><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 ZenEdgeX</span><span>Lamport is Apache-2.0</span></div>
+  </div>
+</footer>
+<script src="../../assets/site.js?v=ae263f2bcc" defer></script>
+</body>
+</html>
