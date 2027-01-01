@@ -3017,7 +3017,7 @@
 
 
 <h1 id="worked-guide-qwen3-30b-a3b-on-2-h100-with-calibration-public">Worked guide: Qwen3-30B-A3B on 2× H100 with <code>--calibration public</code><a class="headerlink" href="#worked-guide-qwen3-30b-a3b-on-2-h100-with-calibration-public" title="Permanent link">&para;</a></h1>
-<p>A complete walkthrough from model config to A/B verification: plan <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/models/qwen3-30b-a3b/config.json">Qwen3-30B-A3B</a> on two H100 SXM5 GPUs using Lamport's shipped public calibration, read what the predicted numbers and accuracy bounds mean, inspect the vLLM launch command, and check the plan on real GPUs with <code>lamport bench ab</code>.</p>
+<p>A complete walkthrough from model config to A/B verification: plan <a href="https://github.com/inferphysics/lamport/blob/main/models/qwen3-30b-a3b/config.json">Qwen3-30B-A3B</a> on two H100 SXM5 GPUs using Lamport's shipped public calibration, read what the predicted numbers and accuracy bounds mean, inspect the vLLM launch command, and check the plan on real GPUs with <code>lamport bench ab</code>.</p>
 <p>Everything in sections 1–4 runs on a laptop CPU with no GPU or network access. Section 5 runs on the 2× H100 host itself.</p>
 <table>
 <thead>
@@ -3073,7 +3073,7 @@
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>--calibration<span class="w"> </span>public<span class="w"> </span>--engine<span class="w"> </span>vllm<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-o<span class="w"> </span>qwen3-2xh100.json
 </code></pre></div>
-<p>The <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/tests/python/test_public_calibration.py">current regression test</a> checks the same command after accounting for <a href="../design/public-calibration/#predicting-a-published-number">replacement prompts</a>. With <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/experiments/public_calibration/README.md#which-positions-reach-the-vocabulary-projection">selected vocabulary projections and TP collectives</a> in the 17 December fit it gives <strong>16.343 ms/token</strong> (3,916 tok/s). The split and the 1.038× tie hold. The figures below use the older v0.3.1 fit.</p>
+<p>The <a href="https://github.com/inferphysics/lamport/blob/main/tests/python/test_public_calibration.py">current regression test</a> checks the same command after accounting for <a href="../design/public-calibration/#predicting-a-published-number">replacement prompts</a>. With <a href="https://github.com/inferphysics/lamport/blob/main/experiments/public_calibration/README.md#which-positions-reach-the-vocabulary-projection">selected vocabulary projections and TP collectives</a> in the 17 December fit it gives <strong>16.225 ms/token</strong> (3,945 tok/s). The split and the 1.038× tie hold. The figures below use the older v0.3.1 fit.</p>
 <p>Output (v0.3.1):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>public calibration for h100x8-nvlink (vllm): TPOT median error 5% on held-out benchmark runs, 9% on a held-out model, 10% against NVIDIA NIM (never fitted); fitted to published results, not your deployment
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  TTFT: prefill left at the model's default (a fitted value didn't beat it on held-out data)
@@ -3106,7 +3106,7 @@
 <li><code>tp=1 dp=2 pp=1 ep=True</code> (<code>1.039×</code> slower, ~17.4 ms/token): attention runs replicated with data parallelism (32 sequences per rank), while experts are sharded across the 2 GPUs with expert parallelism.</li>
 <li><code>tp=2 dp=1 pp=1 ep=True</code> (<code>1.083×</code> slower, ~18.1 ms/token): tensor-parallel attention plus expert-parallel routing.</li>
 </ul>
-<p>Lamport lists them as <strong>ties</strong> rather than claiming TP=2 beats them. Across 1,255 measured GPU pairs in <a href="../design/public-calibration/#ranking-and-choices">the public calibration evaluation</a>, pairs predicted within 10% were ordered correctly only 67% of the time (against 98.7% when predicted more than 10% apart). If you care about the last few percent between <code>tp=2</code> and <code>tp=1 dp=2 ep=True</code>, measure both on your GPUs (<a href="#comparing-a-tied-split">section 5</a>).</p>
+<p>Lamport lists them as <strong>ties</strong> rather than claiming TP=2 beats them. Across 1,280 measured GPU pairs in <a href="../design/public-calibration/#ranking-and-choices">the public calibration evaluation</a>, pairs predicted within 10% were ordered correctly only 79% of the time (against 98.9% when predicted more than 10% apart). If you care about the last few percent between <code>tp=2</code> and <code>tp=1 dp=2 ep=True</code>, measure both on your GPUs (<a href="#comparing-a-tied-split">section 5</a>).</p>
 <h3 id="what-calibration-public-changed">What <code>--calibration public</code> changed<a class="headerlink" href="#what-calibration-public-changed" title="Permanent link">&para;</a></h3>
 <p><code>calibrations/public/h100x8-nvlink.vllm.calib.yaml</code> replaces three machine assumptions with values fitted to published vLLM runs (with cluster-robust 95% intervals):</p>
 <table>
@@ -3317,7 +3317,7 @@
 <a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>-o<span class="w"> </span>ab-qwen3-ep-vs-tp.json
 </code></pre></div>
 <p>Here <code>--max-num-seqs 32</code> is per attention-DP rank (<code>64 / 2 = 32</code>), matching how Lamport maps <code>dp=2, ep=True</code> for vLLM. Both arms serve the exact same seeded requests on the same two GPUs, so the 95% confidence interval tells you whether the tie breaks in favour of TP=2 or DP=2+EP on your vLLM build.</p>
-<p>If you run <code>lamport bench ab</code> on real GPUs and want to share the measurement, <code>python experiments/hackathon/score.py bench ab-qwen3-2xh100.json</code> checks the result file and formats a summary row (see <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/HACKATHON.md#1-measure-it-for-real">HACKATHON.md</a>).</p>
+<p>If you run <code>lamport bench ab</code> on real GPUs and want to share the measurement, <code>python experiments/hackathon/score.py bench ab-qwen3-2xh100.json</code> checks the result file and formats a summary row (see <a href="https://github.com/inferphysics/lamport/blob/main/HACKATHON.md#1-measure-it-for-real">HACKATHON.md</a>).</p>
 
 
 

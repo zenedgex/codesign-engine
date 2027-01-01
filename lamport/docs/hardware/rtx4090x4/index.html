@@ -2710,10 +2710,10 @@
 <p>4x RTX 4090 24GB over PCIe Gen4, shared host DRAM</p>
 <ul>
 <li><strong>Devices:</strong> 4 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> assumed: 3, vendor_doc: 4</li>
+<li><strong>Figures by confidence:</strong> assumed: 4, vendor_doc: 3</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/rtx4090x4.yaml"><code>machines/rtx4090x4.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/rtx4090x4.yaml"><code>machines/rtx4090x4.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/rtx4090x4.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2750,7 +2750,7 @@
 <tr>
 <td>Peak compute per device</td>
 <td>bf16 165.2 TFLOP/s, fp16 165.2 TFLOP/s</td>
-<td>Ada whitepaper v2.1 App. A, dense tensor with FP32 accumulate. FP8 omitted until checked against the PDF · <em>vendor_doc</em></td>
+<td>Ada whitepaper v2.1 App. A, dense tensor with FP32 accumulate. FP8 omitted until checked against the PDF. Block marked assumed because the decode/prefill/attention efficiencies are uncalibrated defaults; the peaks are from the vendor document. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>node</code> (4 units)</td>

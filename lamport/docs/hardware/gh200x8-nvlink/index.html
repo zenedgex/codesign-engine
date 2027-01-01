@@ -2710,10 +2710,10 @@
 <p>8-superchip slice of the GH200 NVLink Switch System (96GB HBM3 + 480GB LPDDR5X each)</p>
 <ul>
 <li><strong>Devices:</strong> 8 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> vendor_doc: 6</li>
+<li><strong>Figures by confidence:</strong> assumed: 1, vendor_doc: 5</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/gh200x8-nvlink.yaml"><code>machines/gh200x8-nvlink.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/gh200x8-nvlink.yaml"><code>machines/gh200x8-nvlink.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/gh200x8-nvlink.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2750,7 +2750,7 @@
 <tr>
 <td>Peak compute per device</td>
 <td>bf16 990 TFLOP/s, fp16 990 TFLOP/s, fp8 1.979 PFLOP/s</td>
-<td>NVIDIA GH200 Grace Hopper Superchip datasheet ("Read the Datasheet" on the GH200 product page), spec table: dense (without sparsity) BFLOAT16 and FP16 Tensor Core 990 teraFLOPS, FP8 1,979 teraFLOPS. Efficiencies are defaults until calibrated · <em>vendor_doc</em></td>
+<td>NVIDIA GH200 Grace Hopper Superchip datasheet ("Read the Datasheet" on the GH200 product page), spec table: dense (without sparsity) BFLOAT16 and FP16 Tensor Core 990 teraFLOPS, FP8 1,979 teraFLOPS. Efficiencies are defaults until calibrated. Block marked assumed because the decode/prefill/attention efficiencies are uncalibrated defaults; the peaks are from the vendor document. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>nvlink</code> (8 units)</td>

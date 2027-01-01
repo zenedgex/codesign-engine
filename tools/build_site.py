@@ -34,7 +34,7 @@ ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 GITHUB = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>'
 MENU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
-NAV = [("lamport/", "Lamport"), ("research/", "Research"), ("lamport/hackathon/", "Hackathon"),
+NAV = [("lamport/", "Lamport"), ("research/", "Research"),
        ("lamport/docs/", "Docs"), ("labs/", "Labs"), ("contact/", "Contact")]
 
 
@@ -98,7 +98,7 @@ def footer(rel):
         <p style="margin:16px 0 0;max-width:300px">We build Lamport, an open-source planner for LLM inference on GPUs and accelerators.</p></div>
       <div><h4>Lamport</h4><ul>
         <li><a href="{rel}lamport/">Overview</a></li><li><a href="{rel}lamport/docs/">Documentation</a></li>
-        <li><a href="{rel}lamport/hackathon/">Hackathon</a></li><li><a href="{GH}">GitHub</a></li></ul></div>
+        <li><a href="{GH}">GitHub</a></li></ul></div>
       <div><h4>Company</h4><ul>
         <li><a href="{rel}research/">Research</a></li><li><a href="{rel}labs/">Labs</a></li>
         <li><a href="{rel}contact/">Contact</a></li></ul></div>
@@ -138,8 +138,6 @@ def pr(n):
 ANNOUNCEMENTS = [
     {"title": "Lamport v0.5.0: mixed-vendor deployments", "date": "2026-12-28", "href": f"{GH}/releases/tag/v0.5.0",
      "summary": "Deployment graphs across machine types with one exact solve, export to Dynamo and llm-d, prefix caching in sizing, pooled calibration for unmeasured GPUs, and work from about 50 contributor pull requests."},
-    {"title": "The Lamport hackathon: nine challenges, ₹5,00,000 in prizes", "date": "2026-12-13",
-     "href": "lamport/hackathon/", "summary": "Measure Lamport's plans on your own hardware, grow the calibration corpus, or design the cheapest chip that meets a latency target. Open until 10 January 2027."},
     {"title": "Lamport v0.4.0", "date": "2026-12-15", "href": f"{GH}/releases/tag/v0.4.0",
      "summary": "Prebuilt wheels for Linux and Windows, public calibrations for six GPU nodes, and the accuracy statement."},
 ]
@@ -620,15 +618,6 @@ vllm (realisable; verified against vLLM v0.34.0 (62d4bc3c)), 1 x 8 devices:
 <section class="section"><div class="wrap">
   <div class="section__head"><span class="eyebrow">Research</span><div><h2 class="h2">What we tried, and what we measured.</h2></div></div>
   <div class="rv offset">{latest}<p class="note"><a href="research/">All research →</a></p></div>
-</div></section>
-
-<section class="section"><div class="wrap">
-  <div class="banner rv">
-    <div><span class="eyebrow">Hackathon · until 10 January 2027</span>
-      <h2 class="h2" style="margin-top:18px">Prove Lamport wrong on your hardware.</h2>
-      <p>Nine scored challenges: measure plans against engine defaults, grow the calibration corpus, speed up the planner, or design the cheapest chip that meets a latency target.</p></div>
-    <div class="banner__end"><span class="banner__big">₹5,00,000</span><a class="btn btn--primary" href="lamport/hackathon/">Join the hackathon {ARROW}</a></div>
-  </div>
 </div></section>
 
 <section class="section"><div class="wrap">

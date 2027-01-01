@@ -2849,7 +2849,7 @@
 <li><strong>Context:</strong> with one group in flight, <code>cost-model.md</code> §5's loop term sums the stage times, adds the hops and charges the engine's fixed step overhead <code>c0</code> (in <code>t_cpu</code>) once. Engines don't work that way. In vLLM v1 every pipeline-parallel rank is a separate worker: each runs its own <code>model_runner.execute_model</code> for every step, and ranks after the first wait on <code>irecv_tensor_dict</code> for the previous stage's output (<code>vllm/v1/worker/gpu_worker.py</code> and <code>vllm/v1/worker/gpu_model_runner.py</code> at v0.32.0). With one batch in flight, a token pays every stage's fixed overhead in series.</li>
 </ul>
 <h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
-<p>4× H100 SXM (NVLink), vLLM 0.32.0, Gemma-3-1B, 64 closed-loop clients on <code>workloads/azure-conv-2023.yaml</code>. Each configuration was run twice in mirrored order, 320 measured requests per run, no errors. Run summaries with exact flags: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/experiments/hardware/2026-12-13-h100.json"><code>experiments/hardware/2026-12-13-h100.json</code></a>.</p>
+<p>4× H100 SXM (NVLink), vLLM 0.32.0, Gemma-3-1B, 64 closed-loop clients on <code>workloads/azure-conv-2023.yaml</code>. Each configuration was run twice in mirrored order, 320 measured requests per run, no errors. Run summaries with exact flags: <a href="https://github.com/inferphysics/lamport/blob/main/experiments/hardware/2026-12-13-h100.json"><code>experiments/hardware/2026-12-13-h100.json</code></a>.</p>
 <table>
 <thead>
 <tr>

@@ -2827,7 +2827,7 @@
 <li><strong>Context:</strong> the split search enumerated data parallelism only for MoE models, where it means attention data parallel inside one engine instance. For dense models <code>dp</code> was always 1. The cost model already prices dense <code>dp</code> as independent replicas: <code>rank_contexts</code> deals requests round-robin, each replica holds the full weights, and the step is the busiest replica's. <code>engine.rs</code> already launches dense <code>dp</code> as <code>dp</code> engine replicas. Only the search left it out, and nothing documented why.</li>
 </ul>
 <h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
-<p>Measured on 4× H100 SXM (NVLink), vLLM 0.32.0, 64 closed-loop clients on <code>workloads/azure-conv-2023.yaml</code>. Arms were alternated A-B-B-A, with 320 measured requests per run and no errors. Run summaries with exact flags: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/experiments/hardware/2026-12-13-h100.json"><code>experiments/hardware/2026-12-13-h100.json</code></a>.</p>
+<p>Measured on 4× H100 SXM (NVLink), vLLM 0.32.0, 64 closed-loop clients on <code>workloads/azure-conv-2023.yaml</code>. Arms were alternated A-B-B-A, with 320 measured requests per run and no errors. Run summaries with exact flags: <a href="https://github.com/inferphysics/lamport/blob/main/experiments/hardware/2026-12-13-h100.json"><code>experiments/hardware/2026-12-13-h100.json</code></a>.</p>
 <table>
 <thead>
 <tr>

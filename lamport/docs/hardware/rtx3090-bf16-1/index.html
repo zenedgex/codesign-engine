@@ -2699,10 +2699,10 @@
 <p>GeForce RTX 3090, one card, resident BF16 (measured on a rented single-GPU host, driver 620.70.06)</p>
 <ul>
 <li><strong>Devices:</strong> 1 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> measured: 4, vendor_doc: 1</li>
+<li><strong>Figures by confidence:</strong> assumed: 1, measured: 4</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/rtx3090-bf16-1.yaml"><code>machines/rtx3090-bf16-1.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/rtx3090-bf16-1.yaml"><code>machines/rtx3090-bf16-1.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/rtx3090-bf16-1.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2729,7 +2729,7 @@
 <tr>
 <td>Peak compute per device</td>
 <td>bf16 71 TFLOP/s, fp16 71 TFLOP/s</td>
-<td>NVIDIA Ampere GA102 GPU architecture whitepaper v2.1, Table 7: peak BF16 and FP16 tensor TFLOPS with FP32 accumulate 71 dense (142 with sparsity); the dense figure is used. Efficiencies are the schema defaults until calibrated; this file makes no measured-compute claim. · <em>vendor_doc</em></td>
+<td>NVIDIA Ampere GA102 GPU architecture whitepaper v2.1, Table 7: peak BF16 and FP16 tensor TFLOPS with FP32 accumulate 71 dense (142 with sparsity); the dense figure is used. Efficiencies are the schema defaults until calibrated; this file makes no measured-compute claim. Block marked assumed because the decode/prefill/attention efficiencies are uncalibrated defaults; the peaks are from the vendor document. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>node</code> (1 units)</td>

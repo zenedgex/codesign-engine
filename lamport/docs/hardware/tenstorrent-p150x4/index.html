@@ -2710,10 +2710,10 @@
 <p>4x Tenstorrent Blackhole p150 (1 chip per card), QSFP-DD Ethernet, run as a (1, 4) line</p>
 <ul>
 <li><strong>Devices:</strong> 4 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> measured: 1, vendor_claim: 1, vendor_doc: 4</li>
+<li><strong>Figures by confidence:</strong> assumed: 1, measured: 1, vendor_claim: 1, vendor_doc: 3</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/tenstorrent-p150x4.yaml"><code>machines/tenstorrent-p150x4.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/tenstorrent-p150x4.yaml"><code>machines/tenstorrent-p150x4.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/tenstorrent-p150x4.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2750,7 +2750,7 @@
 <tr>
 <td>Peak compute per device</td>
 <td>mxint8 664 TFLOP/s</td>
-<td>664 TFLOPS BLOCKFP8 per chip (docs.tenstorrent.com/aibs/blackhole/); dense/sparse not stated; no other per-format peak published. Efficiencies are defaults until calibrated · <em>vendor_doc</em></td>
+<td>664 TFLOPS BLOCKFP8 per chip (docs.tenstorrent.com/aibs/blackhole/); dense/sparse not stated; no other per-format peak published. Efficiencies are defaults until calibrated. Block marked assumed because the decode/prefill/attention efficiencies are uncalibrated defaults; the peaks are from the vendor document. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>card</code> (4 units)</td>

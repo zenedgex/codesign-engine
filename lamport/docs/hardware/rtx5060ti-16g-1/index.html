@@ -2702,7 +2702,7 @@
 <li><strong>Figures by confidence:</strong> assumed: 2, vendor_doc: 4</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/rtx5060ti-16g-1.yaml"><code>machines/rtx5060ti-16g-1.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/rtx5060ti-16g-1.yaml"><code>machines/rtx5060ti-16g-1.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/rtx5060ti-16g-1.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2728,8 +2728,8 @@
 </tr>
 <tr>
 <td>Peak compute per device</td>
-<td>bf16 47.4 TFLOP/s, fp16 47.4 TFLOP/s, fp8 94.9 TFLOP/s, fp4 379.5 TFLOP/s</td>
-<td>Derived: NVIDIA's 759 AI TOPS scaled by the RTX 5090's ratios (3,352 AI TOPS to 209.5, 419 and 1,676 TFLOPS dense FP32-accumulate, RTX Blackwell whitepaper Table 3). Efficiencies as rtx4090x4.yaml. · <em>assumed</em></td>
+<td>bf16 47.2 TFLOP/s, fp16 47.2 TFLOP/s, fp8 94.5 TFLOP/s, fp4 373 TFLOP/s</td>
+<td>Dense MMA rates with FP32 accumulation, measured on one card at about 2.86 GHz as 52.5, 52.5, 105, 413 TFLOP/s (fp16, bf16, fp8, fp4) and rescaled to the 2.57 GHz boost clock. Samples in experiments/rtx5060ti_16g/run-0.json to run-4.json. Efficiencies are unchanged assumptions from rtx4090x4.yaml. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>node</code> (1 units)</td>

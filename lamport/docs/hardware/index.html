@@ -2701,7 +2701,7 @@
 <tr>
 <td><a href="a100x8-nvlink/">a100x8-nvlink</a></td>
 <td>8x A100 80GB SXM4, NVLink 3 through NVSwitch (generated from datasheet figures by lamport detect's machine builder)</td>
-<td>no</td>
+<td>yes</td>
 </tr>
 <tr>
 <td><a href="arc-pro-b60-1/">arc-pro-b60-1</a></td>
@@ -2749,6 +2749,11 @@
 <td>no</td>
 </tr>
 <tr>
+<td><a href="gb300-nvl72/">gb300-nvl72</a></td>
+<td>NVIDIA DGX GB300 NVL72 (72x Blackwell Ultra GPUs and 36x Grace CPUs across 18 compute trays), single 72-GPU NVLink 5 domain</td>
+<td>no</td>
+</tr>
+<tr>
 <td><a href="gh200/">gh200</a></td>
 <td>1x GH200 Grace Hopper Superchip: 96GB HBM3 + 480GB LPDDR5X over NVLink-C2C</td>
 <td>no</td>
@@ -2761,6 +2766,11 @@
 <tr>
 <td><a href="groqrack-64/">groqrack-64</a></td>
 <td>GroqRack (64x GroqChip1 / TSP v1 across 8x 8-card GroqNode servers), RealScale Dragonfly interconnect</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="gtx1080ti-fp32-1/">gtx1080ti-fp32-1</a></td>
+<td>One NVIDIA GeForce GTX 1080 Ti. Resident FP32 projections and grouped-query attention.</td>
 <td>no</td>
 </tr>
 <tr>
@@ -2789,13 +2799,43 @@
 <td>no</td>
 </tr>
 <tr>
+<td><a href="iris-xe-96-fp16-1/">iris-xe-96-fp16-1</a></td>
+<td>Intel Iris Xe, 96 EUs on Core i7-1185G7. Resident FP16, shared DDR4.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="l40sx2-pcie/">l40sx2-pcie</a></td>
+<td>Two NVIDIA L40S, PCIe through the host, no GPU peer access. See experiments/l40s_sessions.</td>
+<td>yes</td>
+</tr>
+<tr>
 <td><a href="l40sx8-pcie/">l40sx8-pcie</a></td>
 <td>8x L40S 48GB, PCIe Gen4 x16 (generated from datasheet figures by lamport detect's machine builder)</td>
 <td>no</td>
 </tr>
 <tr>
+<td><a href="m4-8-bf16/">m4-8-bf16</a></td>
+<td>Apple M4, 8 GPU cores, 16 GiB unified memory. MLX BF16 resident working set.</td>
+<td>no</td>
+</tr>
+<tr>
 <td><a href="m4-pro-20-bf16/">m4-pro-20-bf16</a></td>
 <td>Apple M4 Pro, 20 GPU cores, 48 GiB unified memory. MLX BF16 resident working set.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="m5-pro-20-fp16/">m5-pro-20-fp16</a></td>
+<td>Apple M5 Pro, 20 GPU cores, 48 GiB unified memory. Resident Metal/MPS FP16.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="m5-ultra-80/">m5-ultra-80</a></td>
+<td>One Apple M5 Ultra 80-core GPU, 96 GiB unified, resident BF16.</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="m6-12-bf16/">m6-12-bf16</a></td>
+<td>Apple M6, 12 GPU cores, 24 GiB unified memory. MLX BF16 resident working set.</td>
 <td>no</td>
 </tr>
 <tr>
@@ -2881,6 +2921,16 @@
 <tr>
 <td><a href="sn40l-8/">sn40l-8</a></td>
 <td>SambaNova SN40L, 8 sockets</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="sn50-16/">sn50-16</a></td>
+<td>SambaNova SN50, 16 RDUs (one SambaRack, two nodes)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><a href="sn50-8/">sn50-8</a></td>
+<td>SambaNova SN50, 8 RDUs (one node)</td>
 <td>no</td>
 </tr>
 <tr>

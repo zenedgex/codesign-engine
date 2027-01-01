@@ -3200,12 +3200,11 @@
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>                        the shipped public calibration of this machine
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>  --ffn-calibration FFN_CALIBRATION
 <a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>                        calibration for --ffn-machine (a file, or 'public[:engine]')
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>                        write the result as JSON
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>  --deployment DEPLOYMENT
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>                        write the recommended AFD layout as a deployment-v2 record (attention and
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>                        ffn roles, each half's plan, the activations links), when the verdict is
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>                        to disaggregate
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>  -o, --output OUTPUT   write the result as JSON
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>  --deployment DEPLOYMENT
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>                        write the recommended AFD layout as a deployment-v2 record (attention and
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>                        ffn roles, each half's plan, the activations links), when the verdict is
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>                        to disaggregate
 </code></pre></div>
 <h2 id="bench"><code>bench</code><a class="headerlink" href="#bench" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>usage: lamport bench [-h] [--model MODEL] [--url URL] [--api-key API_KEY] [--workload WORKLOAD]
@@ -3242,8 +3241,7 @@
 <a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>  --port PORT           ab: port of replica 0
 <a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>  --startup-timeout STARTUP_TIMEOUT
 <a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>                        ab: seconds
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>                        write the result JSON here
+<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>  -o, --output OUTPUT   write the result JSON here
 </code></pre></div>
 <h2 id="calibrate"><code>calibrate</code><a class="headerlink" href="#calibrate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>usage: lamport calibrate [-h] [-o OUTPUT] [--list] [--machine MACHINE] [--engine ENGINE]
@@ -3260,35 +3258,34 @@
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>options:
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  -h, --help            show this help message and exit
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>                        write here instead of stdout
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  --list                public: list shipped public calibrations and their measured accuracy
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  --machine MACHINE     public, pooled: machine file stem under machines/
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  --engine ENGINE       public: fit this engine's points (default vllm)
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>  --params PARAMS       public: parameters to fit, from bw, hop, c0, layer, decode, prefill
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>                        (default bw,hop,c0: the set that holds up on held-out models)
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  --prefill             public: also fit prefill efficiency from TTFT (decode held); it beat the
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>                        default on held-out data for B200 and MI300X/MI355X, not on H100/H200
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  --held-out            public: also report leave-one-source-out error
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  --json                public: print fit estimates, 95% intervals and errors as JSON on stdout
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>  --root ROOT           public: repository root (machines/, models/)
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  --from SOURCE         import: results format (furiosa-perf, tt-inference-server)
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>  --device DEVICE       import, tt-inference-server: hardware key, e.g. p300x2
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>  --spec SPEC           import, tt-inference-server: release_model_spec.json, for each run's data-
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>                        parallel layout
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>  --model-map HF_ID=DIR
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>                        import: models/ directory for a Hugging Face model ID
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>  --weights WEIGHTS     import: weight format (default: from the model name for furiosa-perf, BF16
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>                        for tt-inference-server)
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>  --kv KV               import: KV-cache format (not in the records)
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>  --source-url SOURCE_URL
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>                        import: where the results are published
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>  --claim-tok-s CLAIM_TOK_S
-<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>                        pooled: a vendor headline, tokens/s per user, as a lower bound on the best
-<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>                        predicted speed (with --model, --isl, --osl)
-<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>  --model MODEL         pooled: the claim's model (under models/)
-<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>  --isl ISL             pooled: the claim's prompt tokens
-<a id="__codelineno-2-43" name="__codelineno-2-43" href="#__codelineno-2-43"></a>  --osl OSL             pooled: the claim's output tokens
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  -o, --output OUTPUT   write here instead of stdout
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>  --list                public: list shipped public calibrations and their measured accuracy
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  --machine MACHINE     public, pooled: machine file stem under machines/
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>  --engine ENGINE       public: fit this engine's points (default vllm)
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>  --params PARAMS       public: parameters to fit, from bw, hop, c0, layer, decode, prefill
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>                        (default bw,hop,c0: the set that holds up on held-out models)
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>  --prefill             public: also fit prefill efficiency from TTFT (decode held); it beat the
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>                        default on held-out data for B200 and MI300X/MI355X, not on H100/H200
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>  --held-out            public: also report leave-one-source-out error
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>  --json                public: print fit estimates, 95% intervals and errors as JSON on stdout
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>  --root ROOT           public: repository root (machines/, models/)
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>  --from SOURCE         import: results format (furiosa-perf, tt-inference-server)
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>  --device DEVICE       import, tt-inference-server: hardware key, e.g. p300x2
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>  --spec SPEC           import, tt-inference-server: release_model_spec.json, for each run's data-
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>                        parallel layout
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>  --model-map HF_ID=DIR
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>                        import: models/ directory for a Hugging Face model ID
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>  --weights WEIGHTS     import: weight format (default: from the model name for furiosa-perf, BF16
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>                        for tt-inference-server)
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>  --kv KV               import: KV-cache format (not in the records)
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>  --source-url SOURCE_URL
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>                        import: where the results are published
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>  --claim-tok-s CLAIM_TOK_S
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>                        pooled: a vendor headline, tokens/s per user, as a lower bound on the best
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a>                        predicted speed (with --model, --isl, --osl)
+<a id="__codelineno-2-40" name="__codelineno-2-40" href="#__codelineno-2-40"></a>  --model MODEL         pooled: the claim's model (under models/)
+<a id="__codelineno-2-41" name="__codelineno-2-41" href="#__codelineno-2-41"></a>  --isl ISL             pooled: the claim's prompt tokens
+<a id="__codelineno-2-42" name="__codelineno-2-42" href="#__codelineno-2-42"></a>  --osl OSL             pooled: the claim's output tokens
 </code></pre></div>
 <h2 id="check"><code>check</code><a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>usage: lamport check [-h] files [files ...]
@@ -3305,16 +3302,15 @@
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>options:
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  -h, --help            show this help message and exit
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>                        write the machine file here and validate it
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  --name NAME           machine name
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  --from GPUS TOPOLOGY  saved outputs from a remote host: NVIDIA 'nvidia-smi --query-
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>                        gpu=index,name,memory.total,pcie.link.gen.max,pcie.link.width.max
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>                        --format=csv,noheader,nounits' and 'nvidia-smi topo -m', or AMD 'amd-smi
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>                        static --asic --bus --vram --json' and 'amd-smi topology --json'
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  --gpu GPU             datasheet entry to use when the reported name isn't listed
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>  --host-memory-bytes HOST_MEMORY_BYTES
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>                        host memory (with --from)
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  -o, --output OUTPUT   write the machine file here and validate it
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  --name NAME           machine name
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  --from GPUS TOPOLOGY  saved outputs from a remote host: NVIDIA 'nvidia-smi --query-
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>                        gpu=index,name,memory.total,pcie.link.gen.max,pcie.link.width.max
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>                        --format=csv,noheader,nounits' and 'nvidia-smi topo -m', or AMD 'amd-smi
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>                        static --asic --bus --vram --json' and 'amd-smi topology --json'
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  --gpu GPU             datasheet entry to use when the reported name isn't listed
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  --host-memory-bytes HOST_MEMORY_BYTES
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>                        host memory (with --from)
 </code></pre></div>
 <h2 id="export"><code>export</code><a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>usage: lamport export [-h] --to {dynamo,llm-d} --model MODEL -o OUTPUT [--name NAME]
@@ -3329,31 +3325,29 @@
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>  -h, --help            show this help message and exit
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>  --to {dynamo,llm-d}   orchestrator
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>  --model MODEL         model id the workers serve (Hugging Face id or a path in the image)
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>                        dynamo: the DynamoGraphDeployment file; llm-d: a directory
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  --name NAME           resource name (default lamport-pd)
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>  --image ROLE=IMAGE    container image per role: prefill, decode, frontend (Dynamo), sidecar
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>                        (llm-d's routing sidecar); placeholders otherwise
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>  --node-selector ROLE=KEY=VALUE
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                        pin a role to nodes with this label, e.g.
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>                        decode=nvidia.com/gpu.product=NVIDIA-H200 (repeatable)
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>  --gpu-resource ROLE=NAME
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>                        accelerator resource per role (default nvidia.com/gpu; e.g. amd.com/gpu)
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>  -o, --output OUTPUT   dynamo: the DynamoGraphDeployment file; llm-d: a directory
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>  --name NAME           resource name (default lamport-pd)
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>  --image ROLE=IMAGE    container image per role: prefill, decode, frontend (Dynamo), sidecar
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>                        (llm-d's routing sidecar); placeholders otherwise
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>  --node-selector ROLE=KEY=VALUE
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>                        pin a role to nodes with this label, e.g.
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>                        decode=nvidia.com/gpu.product=NVIDIA-H200 (repeatable)
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>  --gpu-resource ROLE=NAME
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>                        accelerator resource per role (default nvidia.com/gpu; e.g. amd.com/gpu)
 </code></pre></div>
 <h2 id="hal-conformance"><code>hal-conformance</code><a class="headerlink" href="#hal-conformance" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>usage: lamport hal-conformance [-h] [--remote] [--connect ADDRESS] [-o OUTPUT] [fixture]
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>positional arguments:
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  fixture               module:function returning the fixture, e.g. lamport.hal.sim:fixture
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  fixture              module:function returning the fixture, e.g. lamport.hal.sim:fixture
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>options:
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  -h, --help            show this help message and exit
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  --remote              serve the fixture's backend from a child process and test it through the
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>                        HAL socket
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  --connect ADDRESS     test a running 'lamport hal-serve' (unix:PATH or tcp:127.0.0.1:PORT; token
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>                        from LAMPORT_HAL_TOKEN)
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>                        write the results as JSON
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>  -h, --help           show this help message and exit
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  --remote             serve the fixture's backend from a child process and test it through the
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>                       HAL socket
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  --connect ADDRESS    test a running 'lamport hal-serve' (unix:PATH or tcp:127.0.0.1:PORT; token
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>                       from LAMPORT_HAL_TOKEN)
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  -o, --output OUTPUT  write the results as JSON
 </code></pre></div>
 <h2 id="hal-serve"><code>hal-serve</code><a class="headerlink" href="#hal-serve" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>usage: lamport hal-serve [-h] [--listen LISTEN] [--token-file TOKEN_FILE] fixture
@@ -3385,122 +3379,122 @@
 <a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>  --json                print the legality-v1 document
 </code></pre></div>
 <h2 id="pd"><code>pd</code><a class="headerlink" href="#pd" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>usage: lamport pd [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG] --model
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>                  MODEL [--machine MACHINE] [--deployment-graph FILE] [--exact] [--robust-pick]
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>                  [--decode-machine DECODE_MACHINE] [--decode-engine {vllm,sglang}]
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>                  [--deployment FILE] [--target-rps TARGET_RPS] [--prices PRICES]
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>                  [--decode-prices DECODE_PRICES] [--link-overhead-us LINK_OVERHEAD_US]
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>                  [--kv-relayout] [--kv-layerwise] [--decode-weights DECODE_WEIGHTS]
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>                  [--decode-kv DECODE_KV] [--decode-experts DECODE_EXPERTS]
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>                  [--decode-calibration DECODE_CALIBRATION] [--link-bytes-per-s LINK_BYTES_PER_S]
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>                  [--available AVAILABLE] [--decode-available DECODE_AVAILABLE]
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>                  [--link-capacity-bytes-per-s LINK_CAPACITY_BYTES_PER_S]
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>                  [--link-latency-us LINK_LATENCY_US] --workload WORKLOAD
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>                  [--calibration CALIBRATION] [--ttft-target-ms TTFT_TARGET_MS]
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>                  [--tpot-target-ms TPOT_TARGET_MS] [--weights WEIGHTS] [--experts EXPERTS]
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>                  [--state STATE] [--max-loras N] [--max-lora-rank R] [--kv KV] [--chunk CHUNK]
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>                  [--budget BUDGET] [--max-model-len MAX_MODEL_LEN] [--no-prefix-cache]
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>                  [--prefix-cache-tier TIER] [--decode-prefix-cache-tier TIER] [--mix MODEL=SHARE]
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>                  [--reconfig-ms RECONFIG_MS] [--simulate N] [--engine {vllm,sglang}] [--tail]
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>                  [--confidence CONFIDENCE] [--replications REPLICATIONS] [--requests REQUESTS]
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>                  [--warmup WARMUP] [--iterations ITERATIONS] [--candidates CANDIDATES] [--cv CV]
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>                  [--seed SEED] [--trace TRACE] [-o OUTPUT]
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>options:
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>  -h, --help            show this help message and exit
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>  --model MODEL         HF config.json or its directory
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>  --machine MACHINE     machine file (prefill, or both pools)
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>  --deployment-graph FILE
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>                        a deployment-graph-v1 file instead of --machine: machine pools (each a
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>                        count of one machine file), the links between them and what each may run;
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>                        the outer solve picks how many machines run prefill, decode or whole
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>                        requests, and where the KV goes
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>  --exact               with --deployment-graph: solve over every pool and decode target exactly,
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>                        not only those the LP relaxation uses most (slower above 5 pools or 6
-<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>                        decode targets)
-<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>  --robust-pick         with --deployment-graph: also solve at slower and faster TPOT scenarios
-<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>                        (held-out model error on the public corpus) and report the plan with the
-<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>                        smallest worst-case shortfall; it cut missed TPOT targets from 14% to 1%
-<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>                        on held-out models, about 4x the solve time (#361)
-<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>  --decode-machine DECODE_MACHINE
-<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>                        machine file for the decode instances, if different: pair the two machines
-<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>                        or run each separately
-<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>  --decode-engine {vllm,sglang}
-<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>                        with --decode-machine and --deployment: the engine that runs the decode
-<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>                        machine (repeatable); without it the decode role is plan-only. --engine is
-<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>                        the prefill machine's
-<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a>  --deployment FILE     write the recommended layout as a deployment-v2 record (each role's
-<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>                        machine, plan and instances, and the link between them); with
-<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>                        --deployment-graph, the highest-rate deployment, or the cheapest at one
-<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a>                        --target-rps rate
-<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a>  --target-rps TARGET_RPS
-<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a>                        with --decode-machine: target request rates, comma-separated; sizes the
-<a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a>                        cheapest count of each machine for each (needs --prices and --decode-
-<a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a>                        prices)
-<a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a>  --prices PRICES       with --target-rps: prices-v1 or silicon-v1 file, prefill machine
-<a id="__codelineno-9-54" name="__codelineno-9-54" href="#__codelineno-9-54"></a>  --decode-prices DECODE_PRICES
-<a id="__codelineno-9-55" name="__codelineno-9-55" href="#__codelineno-9-55"></a>                        with --target-rps: price file for --decode-machine
-<a id="__codelineno-9-56" name="__codelineno-9-56" href="#__codelineno-9-56"></a>  --link-overhead-us LINK_OVERHEAD_US
-<a id="__codelineno-9-57" name="__codelineno-9-57" href="#__codelineno-9-57"></a>                        with --decode-machine: the KV connector's fixed cost per request, measured
-<a id="__codelineno-9-58" name="__codelineno-9-58" href="#__codelineno-9-58"></a>                        (default 0, not modelled)
-<a id="__codelineno-9-59" name="__codelineno-9-59" href="#__codelineno-9-59"></a>  --kv-relayout         with --decode-machine: the decode side re-blocks the KV (page size or head
-<a id="__codelineno-9-60" name="__codelineno-9-60" href="#__codelineno-9-60"></a>                        layout differ): one more read and write of it on arrival
-<a id="__codelineno-9-61" name="__codelineno-9-61" href="#__codelineno-9-61"></a>  --kv-layerwise        with --decode-machine: the KV streams layer by layer during prefill
-<a id="__codelineno-9-62" name="__codelineno-9-62" href="#__codelineno-9-62"></a>                        (LMCache, Mooncake), so most of it is hidden; vLLM's NIXL connector sends
-<a id="__codelineno-9-63" name="__codelineno-9-63" href="#__codelineno-9-63"></a>                        after prefill
-<a id="__codelineno-9-64" name="__codelineno-9-64" href="#__codelineno-9-64"></a>  --decode-weights DECODE_WEIGHTS
-<a id="__codelineno-9-65" name="__codelineno-9-65" href="#__codelineno-9-65"></a>                        with --decode-machine: its weight format
-<a id="__codelineno-9-66" name="__codelineno-9-66" href="#__codelineno-9-66"></a>  --decode-kv DECODE_KV
-<a id="__codelineno-9-67" name="__codelineno-9-67" href="#__codelineno-9-67"></a>                        with --decode-machine: its KV format (converted on arrival)
-<a id="__codelineno-9-68" name="__codelineno-9-68" href="#__codelineno-9-68"></a>  --decode-experts DECODE_EXPERTS
-<a id="__codelineno-9-69" name="__codelineno-9-69" href="#__codelineno-9-69"></a>                        with --decode-machine: its routed-expert format
-<a id="__codelineno-9-70" name="__codelineno-9-70" href="#__codelineno-9-70"></a>  --decode-calibration DECODE_CALIBRATION
-<a id="__codelineno-9-71" name="__codelineno-9-71" href="#__codelineno-9-71"></a>                        calibration for --decode-machine (a file, or 'public[:engine]')
-<a id="__codelineno-9-72" name="__codelineno-9-72" href="#__codelineno-9-72"></a>  --link-bytes-per-s LINK_BYTES_PER_S
-<a id="__codelineno-9-73" name="__codelineno-9-73" href="#__codelineno-9-73"></a>                        with --decode-machine: per-device bandwidth between the machines, e.g.
-<a id="__codelineno-9-74" name="__codelineno-9-74" href="#__codelineno-9-74"></a>                        50GB/s
-<a id="__codelineno-9-75" name="__codelineno-9-75" href="#__codelineno-9-75"></a>  --available AVAILABLE
-<a id="__codelineno-9-76" name="__codelineno-9-76" href="#__codelineno-9-76"></a>                        with --target-rps: machine copies of --machine that can be had (default:
-<a id="__codelineno-9-77" name="__codelineno-9-77" href="#__codelineno-9-77"></a>                        no limit)
-<a id="__codelineno-9-78" name="__codelineno-9-78" href="#__codelineno-9-78"></a>  --decode-available DECODE_AVAILABLE
-<a id="__codelineno-9-79" name="__codelineno-9-79" href="#__codelineno-9-79"></a>                        with --target-rps: machine copies of --decode-machine that can be had
-<a id="__codelineno-9-80" name="__codelineno-9-80" href="#__codelineno-9-80"></a>  --link-capacity-bytes-per-s LINK_CAPACITY_BYTES_PER_S
-<a id="__codelineno-9-81" name="__codelineno-9-81" href="#__codelineno-9-81"></a>                        with --decode-machine: the whole link's bandwidth, e.g. 400GB/s; every
-<a id="__codelineno-9-82" name="__codelineno-9-82" href="#__codelineno-9-82"></a>                        request's KV must fit it (default: the per-device bandwidth times the
-<a id="__codelineno-9-83" name="__codelineno-9-83" href="#__codelineno-9-83"></a>                        smaller side's devices)
-<a id="__codelineno-9-84" name="__codelineno-9-84" href="#__codelineno-9-84"></a>  --link-latency-us LINK_LATENCY_US
-<a id="__codelineno-9-85" name="__codelineno-9-85" href="#__codelineno-9-85"></a>                        with --decode-machine: latency between them (default 10)
-<a id="__codelineno-9-86" name="__codelineno-9-86" href="#__codelineno-9-86"></a>  --workload WORKLOAD   workload-v1 file
-<a id="__codelineno-9-87" name="__codelineno-9-87" href="#__codelineno-9-87"></a>  --calibration CALIBRATION
-<a id="__codelineno-9-88" name="__codelineno-9-88" href="#__codelineno-9-88"></a>                        &lt;name&gt;.calib.yaml from 'lamport calibrate fit', or 'public[:engine]' for
-<a id="__codelineno-9-89" name="__codelineno-9-89" href="#__codelineno-9-89"></a>                        the shipped public calibration of this machine
-<a id="__codelineno-9-90" name="__codelineno-9-90" href="#__codelineno-9-90"></a>  --ttft-target-ms TTFT_TARGET_MS
-<a id="__codelineno-9-91" name="__codelineno-9-91" href="#__codelineno-9-91"></a>                        mean TTFT target, P99 with --tail (or in the workload)
-<a id="__codelineno-9-92" name="__codelineno-9-92" href="#__codelineno-9-92"></a>  --tpot-target-ms TPOT_TARGET_MS
-<a id="__codelineno-9-93" name="__codelineno-9-93" href="#__codelineno-9-93"></a>                        TPOT target, P99 with --tail (or in the workload)
-<a id="__codelineno-9-94" name="__codelineno-9-94" href="#__codelineno-9-94"></a>  --weights WEIGHTS
-<a id="__codelineno-9-95" name="__codelineno-9-95" href="#__codelineno-9-95"></a>  --experts EXPERTS     routed-expert weight format if different
-<a id="__codelineno-9-96" name="__codelineno-9-96" href="#__codelineno-9-96"></a>  --state STATE         recurrent-state format of linear-attention layers (default bf16)
-<a id="__codelineno-9-97" name="__codelineno-9-97" href="#__codelineno-9-97"></a>  --max-loras N         LoRA adapter slots to keep loaded (with --max-lora-rank)
-<a id="__codelineno-9-98" name="__codelineno-9-98" href="#__codelineno-9-98"></a>  --max-lora-rank R     maximum LoRA rank
-<a id="__codelineno-9-99" name="__codelineno-9-99" href="#__codelineno-9-99"></a>  --kv KV
-<a id="__codelineno-9-100" name="__codelineno-9-100" href="#__codelineno-9-100"></a>  --chunk CHUNK         prefill-instance chunk, tokens
-<a id="__codelineno-9-101" name="__codelineno-9-101" href="#__codelineno-9-101"></a>  --budget BUDGET       colocated token budget per step (vLLM max-num-batched-tokens)
-<a id="__codelineno-9-102" name="__codelineno-9-102" href="#__codelineno-9-102"></a>  --max-model-len MAX_MODEL_LEN
-<a id="__codelineno-9-103" name="__codelineno-9-103" href="#__codelineno-9-103"></a>                        drop requests longer than this
-<a id="__codelineno-9-104" name="__codelineno-9-104" href="#__codelineno-9-104"></a>  --no-prefix-cache     ignore the workload's prefix_cache (engines run with prefix caching off)
-<a id="__codelineno-9-105" name="__codelineno-9-105" href="#__codelineno-9-105"></a>  --prefix-cache-tier TIER
-<a id="__codelineno-9-106" name="__codelineno-9-106" href="#__codelineno-9-106"></a>                        extend the prefix cache into this lower tier of --machine (e.g. host), as
-<a id="__codelineno-9-107" name="__codelineno-9-107" href="#__codelineno-9-107"></a>                        KV offloading does; hits from it wait for their KV to be read back
-<a id="__codelineno-9-108" name="__codelineno-9-108" href="#__codelineno-9-108"></a>  --decode-prefix-cache-tier TIER
-<a id="__codelineno-9-109" name="__codelineno-9-109" href="#__codelineno-9-109"></a>                        the same for --decode-machine (e.g. ddr on SN40L)
-<a id="__codelineno-9-110" name="__codelineno-9-110" href="#__codelineno-9-110"></a>  --simulate N          check both layouts by simulating N requests (verdict from the simulated
-<a id="__codelineno-9-111" name="__codelineno-9-111" href="#__codelineno-9-111"></a>                        rates)
-<a id="__codelineno-9-112" name="__codelineno-9-112" href="#__codelineno-9-112"></a>  --engine {vllm,sglang}
-<a id="__codelineno-9-113" name="__codelineno-9-113" href="#__codelineno-9-113"></a>                        write launch settings for the recommended layout:
-<a id="__codelineno-9-114" name="__codelineno-9-114" href="#__codelineno-9-114"></a>                        &lt;output&gt;.&lt;pool&gt;.&lt;engine&gt;.json
-<a id="__codelineno-9-115" name="__codelineno-9-115" href="#__codelineno-9-115"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-9-116" name="__codelineno-9-116" href="#__codelineno-9-116"></a>                        write the result as JSON
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>usage: lamport pd [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG]
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>                  --model MODEL [--machine MACHINE] [--deployment-graph FILE] [--exact]
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>                  [--robust-pick] [--decode-machine DECODE_MACHINE]
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>                  [--decode-engine {vllm,sglang}] [--deployment FILE] [--target-rps TARGET_RPS]
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>                  [--prices PRICES] [--decode-prices DECODE_PRICES]
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>                  [--link-overhead-us LINK_OVERHEAD_US] [--kv-relayout] [--kv-layerwise]
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>                  [--decode-weights DECODE_WEIGHTS] [--decode-kv DECODE_KV]
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>                  [--decode-experts DECODE_EXPERTS] [--decode-calibration DECODE_CALIBRATION]
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>                  [--link-bytes-per-s LINK_BYTES_PER_S] [--available AVAILABLE]
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>                  [--decode-available DECODE_AVAILABLE]
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>                  [--link-capacity-bytes-per-s LINK_CAPACITY_BYTES_PER_S]
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>                  [--link-latency-us LINK_LATENCY_US] --workload WORKLOAD
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>                  [--calibration CALIBRATION] [--ttft-target-ms TTFT_TARGET_MS]
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>                  [--tpot-target-ms TPOT_TARGET_MS] [--weights WEIGHTS] [--experts EXPERTS]
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>                  [--state STATE] [--max-loras N] [--max-lora-rank R] [--kv KV] [--chunk CHUNK]
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>                  [--budget BUDGET] [--max-model-len MAX_MODEL_LEN] [--no-prefix-cache]
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>                  [--prefix-cache-tier TIER] [--decode-prefix-cache-tier TIER] [--mix MODEL=SHARE]
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>                  [--reconfig-ms RECONFIG_MS] [--simulate N] [--engine {vllm,sglang}] [--tail]
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>                  [--confidence CONFIDENCE] [--replications REPLICATIONS] [--requests REQUESTS]
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>                  [--warmup WARMUP] [--iterations ITERATIONS] [--candidates CANDIDATES] [--cv CV]
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>                  [--seed SEED] [--trace TRACE] [-o OUTPUT]
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>options:
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>  -h, --help            show this help message and exit
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a>  --model MODEL         HF config.json or its directory
+<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a>  --machine MACHINE     machine file (prefill, or both pools)
+<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a>  --deployment-graph FILE
+<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a>                        a deployment-graph-v1 file instead of --machine: machine pools (each a
+<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a>                        count of one machine file), the links between them and what each may run;
+<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a>                        the outer solve picks how many machines run prefill, decode or whole
+<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a>                        requests, and where the KV goes
+<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a>  --exact               with --deployment-graph: solve over every pool and decode target exactly,
+<a id="__codelineno-9-33" name="__codelineno-9-33" href="#__codelineno-9-33"></a>                        not only those the LP relaxation uses most (slower above 5 pools or 6
+<a id="__codelineno-9-34" name="__codelineno-9-34" href="#__codelineno-9-34"></a>                        decode targets)
+<a id="__codelineno-9-35" name="__codelineno-9-35" href="#__codelineno-9-35"></a>  --robust-pick         with --deployment-graph: also solve at slower and faster TPOT scenarios
+<a id="__codelineno-9-36" name="__codelineno-9-36" href="#__codelineno-9-36"></a>                        (held-out model error on the public corpus) and report the plan with the
+<a id="__codelineno-9-37" name="__codelineno-9-37" href="#__codelineno-9-37"></a>                        smallest worst-case shortfall; it cut missed TPOT targets from 14% to 1%
+<a id="__codelineno-9-38" name="__codelineno-9-38" href="#__codelineno-9-38"></a>                        on held-out models, about 4x the solve time (#361)
+<a id="__codelineno-9-39" name="__codelineno-9-39" href="#__codelineno-9-39"></a>  --decode-machine DECODE_MACHINE
+<a id="__codelineno-9-40" name="__codelineno-9-40" href="#__codelineno-9-40"></a>                        machine file for the decode instances, if different: pair the two machines
+<a id="__codelineno-9-41" name="__codelineno-9-41" href="#__codelineno-9-41"></a>                        or run each separately
+<a id="__codelineno-9-42" name="__codelineno-9-42" href="#__codelineno-9-42"></a>  --decode-engine {vllm,sglang}
+<a id="__codelineno-9-43" name="__codelineno-9-43" href="#__codelineno-9-43"></a>                        with --decode-machine and --deployment: the engine that runs the decode
+<a id="__codelineno-9-44" name="__codelineno-9-44" href="#__codelineno-9-44"></a>                        machine (repeatable); without it the decode role is plan-only. --engine is
+<a id="__codelineno-9-45" name="__codelineno-9-45" href="#__codelineno-9-45"></a>                        the prefill machine's
+<a id="__codelineno-9-46" name="__codelineno-9-46" href="#__codelineno-9-46"></a>  --deployment FILE     write the recommended layout as a deployment-v2 record (each role's
+<a id="__codelineno-9-47" name="__codelineno-9-47" href="#__codelineno-9-47"></a>                        machine, plan and instances, and the link between them); with
+<a id="__codelineno-9-48" name="__codelineno-9-48" href="#__codelineno-9-48"></a>                        --deployment-graph, the highest-rate deployment, or the cheapest at one
+<a id="__codelineno-9-49" name="__codelineno-9-49" href="#__codelineno-9-49"></a>                        --target-rps rate
+<a id="__codelineno-9-50" name="__codelineno-9-50" href="#__codelineno-9-50"></a>  --target-rps TARGET_RPS
+<a id="__codelineno-9-51" name="__codelineno-9-51" href="#__codelineno-9-51"></a>                        with --decode-machine: target request rates, comma-separated; sizes the
+<a id="__codelineno-9-52" name="__codelineno-9-52" href="#__codelineno-9-52"></a>                        cheapest count of each machine for each (needs --prices and --decode-
+<a id="__codelineno-9-53" name="__codelineno-9-53" href="#__codelineno-9-53"></a>                        prices)
+<a id="__codelineno-9-54" name="__codelineno-9-54" href="#__codelineno-9-54"></a>  --prices PRICES       with --target-rps: prices-v1 or silicon-v1 file, prefill machine
+<a id="__codelineno-9-55" name="__codelineno-9-55" href="#__codelineno-9-55"></a>  --decode-prices DECODE_PRICES
+<a id="__codelineno-9-56" name="__codelineno-9-56" href="#__codelineno-9-56"></a>                        with --target-rps: price file for --decode-machine
+<a id="__codelineno-9-57" name="__codelineno-9-57" href="#__codelineno-9-57"></a>  --link-overhead-us LINK_OVERHEAD_US
+<a id="__codelineno-9-58" name="__codelineno-9-58" href="#__codelineno-9-58"></a>                        with --decode-machine: the KV connector's fixed cost per request, measured
+<a id="__codelineno-9-59" name="__codelineno-9-59" href="#__codelineno-9-59"></a>                        (default 0, not modelled)
+<a id="__codelineno-9-60" name="__codelineno-9-60" href="#__codelineno-9-60"></a>  --kv-relayout         with --decode-machine: the decode side re-blocks the KV (page size or head
+<a id="__codelineno-9-61" name="__codelineno-9-61" href="#__codelineno-9-61"></a>                        layout differ): one more read and write of it on arrival
+<a id="__codelineno-9-62" name="__codelineno-9-62" href="#__codelineno-9-62"></a>  --kv-layerwise        with --decode-machine: the KV streams layer by layer during prefill
+<a id="__codelineno-9-63" name="__codelineno-9-63" href="#__codelineno-9-63"></a>                        (LMCache, Mooncake), so most of it is hidden; vLLM's NIXL connector sends
+<a id="__codelineno-9-64" name="__codelineno-9-64" href="#__codelineno-9-64"></a>                        after prefill
+<a id="__codelineno-9-65" name="__codelineno-9-65" href="#__codelineno-9-65"></a>  --decode-weights DECODE_WEIGHTS
+<a id="__codelineno-9-66" name="__codelineno-9-66" href="#__codelineno-9-66"></a>                        with --decode-machine: its weight format
+<a id="__codelineno-9-67" name="__codelineno-9-67" href="#__codelineno-9-67"></a>  --decode-kv DECODE_KV
+<a id="__codelineno-9-68" name="__codelineno-9-68" href="#__codelineno-9-68"></a>                        with --decode-machine: its KV format (converted on arrival)
+<a id="__codelineno-9-69" name="__codelineno-9-69" href="#__codelineno-9-69"></a>  --decode-experts DECODE_EXPERTS
+<a id="__codelineno-9-70" name="__codelineno-9-70" href="#__codelineno-9-70"></a>                        with --decode-machine: its routed-expert format
+<a id="__codelineno-9-71" name="__codelineno-9-71" href="#__codelineno-9-71"></a>  --decode-calibration DECODE_CALIBRATION
+<a id="__codelineno-9-72" name="__codelineno-9-72" href="#__codelineno-9-72"></a>                        calibration for --decode-machine (a file, or 'public[:engine]')
+<a id="__codelineno-9-73" name="__codelineno-9-73" href="#__codelineno-9-73"></a>  --link-bytes-per-s LINK_BYTES_PER_S
+<a id="__codelineno-9-74" name="__codelineno-9-74" href="#__codelineno-9-74"></a>                        with --decode-machine: per-device bandwidth between the machines, e.g.
+<a id="__codelineno-9-75" name="__codelineno-9-75" href="#__codelineno-9-75"></a>                        50GB/s
+<a id="__codelineno-9-76" name="__codelineno-9-76" href="#__codelineno-9-76"></a>  --available AVAILABLE
+<a id="__codelineno-9-77" name="__codelineno-9-77" href="#__codelineno-9-77"></a>                        with --target-rps: machine copies of --machine that can be had (default:
+<a id="__codelineno-9-78" name="__codelineno-9-78" href="#__codelineno-9-78"></a>                        no limit)
+<a id="__codelineno-9-79" name="__codelineno-9-79" href="#__codelineno-9-79"></a>  --decode-available DECODE_AVAILABLE
+<a id="__codelineno-9-80" name="__codelineno-9-80" href="#__codelineno-9-80"></a>                        with --target-rps: machine copies of --decode-machine that can be had
+<a id="__codelineno-9-81" name="__codelineno-9-81" href="#__codelineno-9-81"></a>  --link-capacity-bytes-per-s LINK_CAPACITY_BYTES_PER_S
+<a id="__codelineno-9-82" name="__codelineno-9-82" href="#__codelineno-9-82"></a>                        with --decode-machine: the whole link's bandwidth, e.g. 400GB/s; every
+<a id="__codelineno-9-83" name="__codelineno-9-83" href="#__codelineno-9-83"></a>                        request's KV must fit it (default: the per-device bandwidth times the
+<a id="__codelineno-9-84" name="__codelineno-9-84" href="#__codelineno-9-84"></a>                        smaller side's devices)
+<a id="__codelineno-9-85" name="__codelineno-9-85" href="#__codelineno-9-85"></a>  --link-latency-us LINK_LATENCY_US
+<a id="__codelineno-9-86" name="__codelineno-9-86" href="#__codelineno-9-86"></a>                        with --decode-machine: latency between them (default 10)
+<a id="__codelineno-9-87" name="__codelineno-9-87" href="#__codelineno-9-87"></a>  --workload WORKLOAD   workload-v1 file
+<a id="__codelineno-9-88" name="__codelineno-9-88" href="#__codelineno-9-88"></a>  --calibration CALIBRATION
+<a id="__codelineno-9-89" name="__codelineno-9-89" href="#__codelineno-9-89"></a>                        &lt;name&gt;.calib.yaml from 'lamport calibrate fit', or 'public[:engine]' for
+<a id="__codelineno-9-90" name="__codelineno-9-90" href="#__codelineno-9-90"></a>                        the shipped public calibration of this machine
+<a id="__codelineno-9-91" name="__codelineno-9-91" href="#__codelineno-9-91"></a>  --ttft-target-ms TTFT_TARGET_MS
+<a id="__codelineno-9-92" name="__codelineno-9-92" href="#__codelineno-9-92"></a>                        mean TTFT target, P99 with --tail (or in the workload)
+<a id="__codelineno-9-93" name="__codelineno-9-93" href="#__codelineno-9-93"></a>  --tpot-target-ms TPOT_TARGET_MS
+<a id="__codelineno-9-94" name="__codelineno-9-94" href="#__codelineno-9-94"></a>                        TPOT target, P99 with --tail (or in the workload)
+<a id="__codelineno-9-95" name="__codelineno-9-95" href="#__codelineno-9-95"></a>  --weights WEIGHTS
+<a id="__codelineno-9-96" name="__codelineno-9-96" href="#__codelineno-9-96"></a>  --experts EXPERTS     routed-expert weight format if different
+<a id="__codelineno-9-97" name="__codelineno-9-97" href="#__codelineno-9-97"></a>  --state STATE         recurrent-state format of linear-attention layers (default bf16)
+<a id="__codelineno-9-98" name="__codelineno-9-98" href="#__codelineno-9-98"></a>  --max-loras N         LoRA adapter slots to keep loaded (with --max-lora-rank)
+<a id="__codelineno-9-99" name="__codelineno-9-99" href="#__codelineno-9-99"></a>  --max-lora-rank R     maximum LoRA rank
+<a id="__codelineno-9-100" name="__codelineno-9-100" href="#__codelineno-9-100"></a>  --kv KV
+<a id="__codelineno-9-101" name="__codelineno-9-101" href="#__codelineno-9-101"></a>  --chunk CHUNK         prefill-instance chunk, tokens
+<a id="__codelineno-9-102" name="__codelineno-9-102" href="#__codelineno-9-102"></a>  --budget BUDGET       colocated token budget per step (vLLM max-num-batched-tokens)
+<a id="__codelineno-9-103" name="__codelineno-9-103" href="#__codelineno-9-103"></a>  --max-model-len MAX_MODEL_LEN
+<a id="__codelineno-9-104" name="__codelineno-9-104" href="#__codelineno-9-104"></a>                        drop requests longer than this
+<a id="__codelineno-9-105" name="__codelineno-9-105" href="#__codelineno-9-105"></a>  --no-prefix-cache     ignore the workload's prefix_cache (engines run with prefix caching off)
+<a id="__codelineno-9-106" name="__codelineno-9-106" href="#__codelineno-9-106"></a>  --prefix-cache-tier TIER
+<a id="__codelineno-9-107" name="__codelineno-9-107" href="#__codelineno-9-107"></a>                        extend the prefix cache into this lower tier of --machine (e.g. host), as
+<a id="__codelineno-9-108" name="__codelineno-9-108" href="#__codelineno-9-108"></a>                        KV offloading does; hits from it wait for their KV to be read back
+<a id="__codelineno-9-109" name="__codelineno-9-109" href="#__codelineno-9-109"></a>  --decode-prefix-cache-tier TIER
+<a id="__codelineno-9-110" name="__codelineno-9-110" href="#__codelineno-9-110"></a>                        the same for --decode-machine (e.g. ddr on SN40L)
+<a id="__codelineno-9-111" name="__codelineno-9-111" href="#__codelineno-9-111"></a>  --simulate N          check both layouts by simulating N requests (verdict from the simulated
+<a id="__codelineno-9-112" name="__codelineno-9-112" href="#__codelineno-9-112"></a>                        rates)
+<a id="__codelineno-9-113" name="__codelineno-9-113" href="#__codelineno-9-113"></a>  --engine {vllm,sglang}
+<a id="__codelineno-9-114" name="__codelineno-9-114" href="#__codelineno-9-114"></a>                        write launch settings for the recommended layout:
+<a id="__codelineno-9-115" name="__codelineno-9-115" href="#__codelineno-9-115"></a>                        &lt;output&gt;.&lt;pool&gt;.&lt;engine&gt;.json
+<a id="__codelineno-9-116" name="__codelineno-9-116" href="#__codelineno-9-116"></a>  -o, --output OUTPUT   write the result as JSON
 <a id="__codelineno-9-117" name="__codelineno-9-117" href="#__codelineno-9-117"></a>
 <a id="__codelineno-9-118" name="__codelineno-9-118" href="#__codelineno-9-118"></a>speculative decoding:
 <a id="__codelineno-9-119" name="__codelineno-9-119" href="#__codelineno-9-119"></a>  a drafter proposes K tokens, the model verifies them in one step (cost-model.md s5)
@@ -3547,13 +3541,13 @@
 <a id="__codelineno-9-160" name="__codelineno-9-160" href="#__codelineno-9-160"></a>                        (BurstGPT or Azure CSV, Mooncake JSONL)
 </code></pre></div>
 <h2 id="plan"><code>plan</code><a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>usage: lamport plan [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG] --model
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>                    MODEL --machine MACHINE [--concurrency CONCURRENCY] [--context CONTEXT]
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>                    [--workload WORKLOAD] [--sim-requests SIM_REQUESTS] [--devices DEVICES]
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>                    [--weights WEIGHTS] [--experts EXPERTS] [--state STATE] [--max-loras N]
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>                    [--max-lora-rank R] [--kv KV] [--compute COMPUTE] [--groups GROUPS]
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>                    [--mode {hal,engine}] [--tpot-target-ms TPOT_TARGET_MS] [-o OUTPUT]
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>                    [--export EXPORT] [--export-shardy FILE] [--export-dtensor FILE]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>usage: lamport plan [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG]
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>                    --model MODEL --machine MACHINE [--concurrency CONCURRENCY]
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>                    [--context CONTEXT] [--workload WORKLOAD] [--sim-requests SIM_REQUESTS]
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>                    [--devices DEVICES] [--weights WEIGHTS] [--experts EXPERTS] [--state STATE]
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>                    [--max-loras N] [--max-lora-rank R] [--kv KV] [--compute COMPUTE]
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>                    [--groups GROUPS] [--mode {hal,engine}] [--tpot-target-ms TPOT_TARGET_MS]
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>                    [-o OUTPUT] [--export EXPORT] [--export-shardy FILE] [--export-dtensor FILE]
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>                    [--calibration CALIBRATION] [--engine-calibration ENGINE=FILE]
 <a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>                    [--kv-probability KV_PROBABILITY] [--engine {vllm,sglang}] [--knob KNOB]
 <a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>                    [--max-model-len MAX_MODEL_LEN] [--usd-per-device-hour USD_PER_DEVICE_HOUR]
@@ -3580,7 +3574,7 @@
 <a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a>  --groups GROUPS       in-flight groups to consider, e.g. 1,2,4
 <a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a>  --mode {hal,engine}   default: engine with --engine, else hal
 <a id="__codelineno-10-33" name="__codelineno-10-33" href="#__codelineno-10-33"></a>  --tpot-target-ms TPOT_TARGET_MS
-<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>  -o OUTPUT, --output OUTPUT
+<a id="__codelineno-10-34" name="__codelineno-10-34" href="#__codelineno-10-34"></a>  -o, --output OUTPUT
 <a id="__codelineno-10-35" name="__codelineno-10-35" href="#__codelineno-10-35"></a>  --export EXPORT       also write the vendor-neutral export here
 <a id="__codelineno-10-36" name="__codelineno-10-36" href="#__codelineno-10-36"></a>  --export-shardy FILE  also write JAX/Shardy shardings (sharding-v1)
 <a id="__codelineno-10-37" name="__codelineno-10-37" href="#__codelineno-10-37"></a>  --export-dtensor FILE
@@ -3649,8 +3643,7 @@
 <a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>                        the shipped public calibration of this machine
 <a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>  --machine MACHINE     the machine file, to list every assumption and its source
 <a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>  --title TITLE
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>                        Markdown file to write
+<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>  -o, --output OUTPUT   Markdown file to write
 </code></pre></div>
 <h2 id="schema"><code>schema</code><a class="headerlink" href="#schema" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>usage: lamport schema [-h] [--draft] [--name NAME]
@@ -3681,8 +3674,8 @@
 <a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>  --force               run a plan marked not realisable
 </code></pre></div>
 <h2 id="size"><code>size</code><a class="headerlink" href="#size" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>usage: lamport size [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG] --model
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>                    MODEL --machine MACHINE --vary VARY [--tpot-target-ms TPOT_TARGET_MS]
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>usage: lamport size [-h] [--spec-k K] [--acceptance A1[,A2,...]] [--draft-model CONFIG]
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>                    --model MODEL --machine MACHINE --vary VARY [--tpot-target-ms TPOT_TARGET_MS]
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>                    [--prices PRICES] [--ttft-target-ms TTFT_TARGET_MS] [--prompt PROMPT]
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>                    [--jobs JOBS] [--calibration CALIBRATION] [--bracket]
 <a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>                    [--confidence CONFIDENCE] [--which-to-measure] [--extra-runs EXTRA_RUNS]
@@ -3735,18 +3728,17 @@
 <a id="__codelineno-14-52" name="__codelineno-14-52" href="#__codelineno-14-52"></a>  --compute COMPUTE
 <a id="__codelineno-14-53" name="__codelineno-14-53" href="#__codelineno-14-53"></a>  --groups GROUPS
 <a id="__codelineno-14-54" name="__codelineno-14-54" href="#__codelineno-14-54"></a>  --mode {hal,engine}
-<a id="__codelineno-14-55" name="__codelineno-14-55" href="#__codelineno-14-55"></a>  -o OUTPUT, --output OUTPUT
-<a id="__codelineno-14-56" name="__codelineno-14-56" href="#__codelineno-14-56"></a>                        write rows as JSON
-<a id="__codelineno-14-57" name="__codelineno-14-57" href="#__codelineno-14-57"></a>
-<a id="__codelineno-14-58" name="__codelineno-14-58" href="#__codelineno-14-58"></a>speculative decoding:
-<a id="__codelineno-14-59" name="__codelineno-14-59" href="#__codelineno-14-59"></a>  a drafter proposes K tokens, the model verifies them in one step (cost-model.md s5)
-<a id="__codelineno-14-60" name="__codelineno-14-60" href="#__codelineno-14-60"></a>
-<a id="__codelineno-14-61" name="__codelineno-14-61" href="#__codelineno-14-61"></a>  --spec-k K            draft tokens per step (default 0: no speculative decoding)
-<a id="__codelineno-14-62" name="__codelineno-14-62" href="#__codelineno-14-62"></a>  --acceptance A1[,A2,...]
-<a id="__codelineno-14-63" name="__codelineno-14-63" href="#__codelineno-14-63"></a>                        per-position conditional acceptance rates, one per draft token; one value
-<a id="__codelineno-14-64" name="__codelineno-14-64" href="#__codelineno-14-64"></a>                        applies to every position. An input: Lamport does not predict it
-<a id="__codelineno-14-65" name="__codelineno-14-65" href="#__codelineno-14-65"></a>  --draft-model CONFIG  separate draft model (HF config.json or its directory), run on the last
-<a id="__codelineno-14-66" name="__codelineno-14-66" href="#__codelineno-14-66"></a>                        pipeline stage at the same TP and DP; default: the model's MTP layers
+<a id="__codelineno-14-55" name="__codelineno-14-55" href="#__codelineno-14-55"></a>  -o, --output OUTPUT   write rows as JSON
+<a id="__codelineno-14-56" name="__codelineno-14-56" href="#__codelineno-14-56"></a>
+<a id="__codelineno-14-57" name="__codelineno-14-57" href="#__codelineno-14-57"></a>speculative decoding:
+<a id="__codelineno-14-58" name="__codelineno-14-58" href="#__codelineno-14-58"></a>  a drafter proposes K tokens, the model verifies them in one step (cost-model.md s5)
+<a id="__codelineno-14-59" name="__codelineno-14-59" href="#__codelineno-14-59"></a>
+<a id="__codelineno-14-60" name="__codelineno-14-60" href="#__codelineno-14-60"></a>  --spec-k K            draft tokens per step (default 0: no speculative decoding)
+<a id="__codelineno-14-61" name="__codelineno-14-61" href="#__codelineno-14-61"></a>  --acceptance A1[,A2,...]
+<a id="__codelineno-14-62" name="__codelineno-14-62" href="#__codelineno-14-62"></a>                        per-position conditional acceptance rates, one per draft token; one value
+<a id="__codelineno-14-63" name="__codelineno-14-63" href="#__codelineno-14-63"></a>                        applies to every position. An input: Lamport does not predict it
+<a id="__codelineno-14-64" name="__codelineno-14-64" href="#__codelineno-14-64"></a>  --draft-model CONFIG  separate draft model (HF config.json or its directory), run on the last
+<a id="__codelineno-14-65" name="__codelineno-14-65" href="#__codelineno-14-65"></a>                        pipeline stage at the same TP and DP; default: the model's MTP layers
 </code></pre></div>
 <h2 id="vendor"><code>vendor</code><a class="headerlink" href="#vendor" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>usage: lamport vendor [-h] {init} ...

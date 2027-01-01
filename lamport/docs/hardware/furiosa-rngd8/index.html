@@ -2710,10 +2710,10 @@
 <p>8x FuriosaAI RNGD (NXT RNGD Server), PCIe Gen5 peer-to-peer through switches</p>
 <ul>
 <li><strong>Devices:</strong> 8 · <strong>cost model:</strong> <code>layerwise</code> · <strong>HAL level:</strong> 0</li>
-<li><strong>Figures by confidence:</strong> assumed: 1, vendor_doc: 6</li>
+<li><strong>Figures by confidence:</strong> assumed: 2, vendor_doc: 5</li>
 <li><strong>Public calibration:</strong> none yet; predictions are uncalibrated.</li>
 </ul>
-<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/machines/furiosa-rngd8.yaml"><code>machines/furiosa-rngd8.yaml</code></a></p>
+<p>Machine file: <a href="https://github.com/inferphysics/lamport/blob/main/machines/furiosa-rngd8.yaml"><code>machines/furiosa-rngd8.yaml</code></a></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>lamport<span class="w"> </span>plan<span class="w"> </span>--model<span class="w"> </span>models/llama-3.1-8b<span class="w"> </span>--machine<span class="w"> </span>machines/furiosa-rngd8.yaml<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>--concurrency<span class="w"> </span><span class="m">8</span><span class="w"> </span>--context<span class="w"> </span><span class="m">4096</span>
 </code></pre></div>
@@ -2750,7 +2750,7 @@
 <tr>
 <td>Peak compute per device</td>
 <td>bf16 256 TFLOP/s, fp8 512 TFLOP/s, int8 512 TFLOP/s, int4 1.024 PFLOP/s</td>
-<td>BF16 256 TFLOPS, FP8 512 TFLOPS, INT8 512 TOPS, INT4 1024 TOPS per chip (developer.furiosa.ai; Hot Chips 2024). Server: 4096 TFLOPS FP8 for 8 cards, so dense. Efficiencies are defaults until calibrated · <em>vendor_doc</em></td>
+<td>BF16 256 TFLOPS, FP8 512 TFLOPS, INT8 512 TOPS, INT4 1024 TOPS per chip (developer.furiosa.ai; Hot Chips 2024). Server: 4096 TFLOPS FP8 for 8 cards, so dense. Efficiencies are defaults until calibrated. Block marked assumed because the decode/prefill/attention efficiencies are uncalibrated defaults; the peaks are from the vendor document. · <em>assumed</em></td>
 </tr>
 <tr>
 <td>Link at <code>switch</code> (4 units)</td>

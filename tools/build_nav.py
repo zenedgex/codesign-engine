@@ -15,11 +15,11 @@ SITE = Path(__file__).resolve().parent.parent
 PROJECTS = [
     {
         "id": "lamport", "name": "Lamport", "icon": "route",
-        "area": "LLM deployment planning", "status": "Open source · hackathon open",
-        "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist. Hackathon to 10 January 2027, ₹5,00,000 in prizes.",
-        "contact": ("lamport/hackathon/", "Join the hackathon"),
+        "area": "LLM deployment planning", "status": "Open source",
+        "blurb": "Plans how to run an LLM: the split across devices, where every weight and KV byte lives, and the exact vLLM or SGLang command. Sizes chips before they exist.",
+        "contact": ("lamport/#contact", "Get started"),
         "hint": "The model, your GPUs or the chip you are designing, and your latency target",
-        "pages": [("lamport/", "Overview", "route"), ("lamport/hackathon/", "Hackathon", "trophy")],
+        "pages": [("lamport/", "Overview", "route")],
         # Built by lamport/docs-src/build.py (MkDocs), so its chrome is not rewritten here.
         "links": [("lamport/docs/", "Docs", "book")],
     },

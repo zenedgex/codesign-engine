@@ -73,7 +73,3 @@ Uncalibrated predictions are optimistic; the [accuracy statement](accuracy.md) s
 ## Hardware
 
 NVIDIA H100, H200, B200, A100, L40S; AMD MI300X, MI325X, MI355X; Google TPU v6e; Intel Gaudi 3; FuriosaAI RNGD; Rebellions Rebel100; Tenstorrent Blackhole; d-Matrix Corsair; SambaNova SN40L; and a Fractile-like design. [All machines, with every figure's source](hardware/index.md).
-
-## Hackathon
-
-**13 December 2026 to 7 February 2027, ₹5,00,000 in prizes:** nine scored challenges, from measuring Lamport's plans on your own GPU to designing the cheapest chip. [Challenges](community/hackathon.md) · [Leaderboard](hackathon/leaderboard.md)

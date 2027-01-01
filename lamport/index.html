@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing. Hackathon 13 Dec 2026 to 10 Jan 2027, with ₹5,00,000 in prizes.">
-<meta property="og:title" content="Lamport: LLM deployment planner, and its hackathon">
-<meta property="og:description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing. Hackathon 13 Dec 2026 to 10 Jan 2027, with ₹5,00,000 in prizes.">
+<meta name="description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing.">
+<meta property="og:title" content="Lamport: LLM deployment planner">
+<meta property="og:description" content="Lamport is an open-source planner for LLM inference: the split across devices, memory placement, the launch command, and pre-silicon sizing.">
 <meta property="og:image" content="https://zenedgex.in/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -14,13 +14,13 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<title>Lamport: LLM deployment planner and hackathon · ZenEdgeX</title>
+<title>Lamport: LLM deployment planner · ZenEdgeX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 /* Lamport page: the site's light world and lime accent. Hero with an input-to-plan figure, measured
-   proof row, what it does, evidence with gaps labelled, the hackathon, challenges, how to join. */
+   proof row, what it does, evidence with gaps labelled, get started. */
 :root {
   --void: #FFFFFF; --slab: #F6F7F3; --slab-2: #EFF1EB; --slab-3: #E7EAE2;
   --line: #E2E5DD; --line-2: #CFD4C7;
@@ -178,7 +178,6 @@ ul.plain { margin: 0; padding-left: 1.1em; color: var(--muted); max-width: 70ch;
     <a class="zx-nav__link" href="../research/" data-zx-page="Research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Research</span></a>
     <p class="zx-nav__group">Lamport</p>
     <a class="zx-nav__link" href="../lamport/" data-zx-page="Lamport" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8.3M18 8l-5 8.3"/></svg><span>Overview</span></a>
-    <a class="zx-nav__link" href="../lamport/hackathon/" data-zx-page="Lamport · Hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg><span>Hackathon</span></a>
     <a class="zx-nav__link" href="../lamport/docs/" data-zx-page="Lamport · Docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg><span>Docs</span></a>
     <p class="zx-nav__group">Labs</p>
     <a class="zx-nav__link" href="../labs/" data-zx-page="Labs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>All labs projects</span></a>
@@ -209,7 +208,7 @@ ul.plain { margin: 0; padding-left: 1.1em; color: var(--muted); max-width: 70ch;
       <h1>Where every byte lives. <em>Decided, not guessed.</em></h1>
       <p class="sub">Lamport plans how to run a large language model: the split across devices, the card count, which memory tier holds which weights, experts and KV cache, and the exact vLLM or SGLang command that runs it. It also sizes accelerators that don't exist yet.</p>
       <p class="chip"><b>Open source, Apache-2.0</b> · Rust core, Python CLI · never changes model math</p>
-      <div class="cta"><a class="btn primary" href="hackathon/">Hackathon: ₹5,00,000 in prizes <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport">GitHub</a></div>
+      <div class="cta"><a class="btn primary" href="docs/">Read the docs <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport">GitHub</a></div>
     </div>
     <figure class="flow" aria-label="Lamport takes a model, a machine and a workload, and returns a plan and the launch command">
       <div class="in"><span>Model</span><b>HF config</b></div>
@@ -226,7 +225,7 @@ ties within 10%: tp=2 dp=4, tp=8
     </figure>
   </div>
 
-  <nav class="jump" aria-label="On this page"><a href="#what">What it does</a><a href="#evidence">Evidence</a><a href="#hackathon">Hackathon</a><a href="#challenges">Challenges</a><a href="#join">How to join</a></nav>
+  <nav class="jump" aria-label="On this page"><a href="#what">What it does</a><a href="#evidence">Evidence</a><a href="#contact">Get started</a></nav>
   <div class="proof" id="keys" style="margin-top:12px"><div class="metric"><b>5–15%</b><span>TPOT error on held-out published runs after calibration, most GPUs (MI325X 29%) <span class="tag m">measured</span></span></div><div class="metric"><b>98.7%</b><span>of configuration pairs predicted more than 10% apart are ordered correctly <span class="tag m">measured</span></span></div><div class="metric"><b>86%</b><span>of the time it picks the best tensor-parallel degree at a 20 ms target <span class="tag m">measured</span></span></div><div class="metric"><b>1.6–2.1×</b><span>predicted gain on MoE models over the engine default, not yet measured on hardware <span class="tag d">predicted</span></span></div></div>
 
   <section id="what">
@@ -245,7 +244,7 @@ ties within 10%: tp=2 dp=4, tp=8
   <section id="evidence">
     <div class="head">
       <div class="stack"><p class="label">Evidence</p><h2>What is measured, <em>and what isn't.</em></h2></div>
-      <div class="body"><p>Calibrated on published InferenceMAX results, checked on runs and models left out of the fit, and on our own runs on 4× H100. The gaps are listed as plainly as the wins; the hackathon is aimed at them.</p></div>
+      <div class="body"><p>Calibrated on published InferenceMAX results, checked on runs and models left out of the fit, and on our own runs on 4× H100. The gaps are listed as plainly as the wins, each with an open issue.</p></div>
     </div>
     <div class="tbl"><table><thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
       <tr class="ours"><td>TPOT, held-out runs</td><td>5–15% median error on most GPUs; MI325X 29%</td><td><span class="tag m">measured</span></td></tr>
@@ -262,61 +261,17 @@ ties within 10%: tp=2 dp=4, tp=8
     <p class="fine">Sources and methods are in the repository's documentation. Published benchmark data is downloaded by script and not redistributed.</p>
   </section>
 
-  <section id="hackathon">
-    <div class="head">
-      <div class="stack"><p class="label">Hackathon</p><h2>Make it measurably right. <em>₹5,00,000 in prizes.</em></h2></div>
-      <div class="body"><p><b style="color:var(--text)">13 December 2026 to 10 January 2027, 23:59 IST.</b> Online and open to anyone. Results by 24 January 2027.</p><p>Every challenge has a scoring script in the repository and a public leaderboard. Honest results count, including a measured loss. Most challenges need only a laptop.</p><p><a href="hackathon/">Full challenge briefs, timeline, rules and FAQ →</a></p></div>
-    </div>
-    <div class="grid3">
-      <div class="card prize"><span class="k">TOP PRIZE</span><h3>₹2,00,000</h3><p>The most careful, reproducible A/B of Lamport's plan against the engine default on a real GPU. A well-measured loss can win.</p></div>
-      <div class="card prize"><span class="k">MODELLING</span><h3>₹60,000 + ₹60,000</h3><p>Fix TTFT under load, and transfer calibrations across models on AMD and B200. Each must beat its baseline, including on runs published after the start.</p></div>
-      <div class="card prize"><span class="k">EVERYTHING ELSE</span><h3>₹1,80,000</h3><p>₹40,000 for the best GPU calibration, ₹40,000 for the cheapest chip, ₹15,000 each for the best new hardware, model, corpus and speed-up entries, and ₹8,000 for each of five good first issues.</p></div>
-    </div>
-  </section>
-
-  <section id="challenges">
-    <div class="head">
-      <div class="stack"><p class="label">Challenges</p><h2>Nine problems, <em>each with a score.</em></h2></div>
-      <div class="body"><p>Pick one, comment on its issue so others know, and score your work with <code>experiments/hackathon/score.py</code>. Lower is better unless noted.</p></div>
-    </div>
-    <div class="tbl"><table><thead><tr><th>#</th><th>Challenge</th><th>You need</th><th>Score</th><th class="n">Prize</th></tr></thead><tbody>
-      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/32">1</a></td><td>Measure it for real</td><td>A GPU running vLLM or SGLang</td><td>Plan throughput ÷ engine default, with a 95% interval</td><td class="n">₹2,00,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/33">2</a></td><td>Calibrate your GPU</td><td>A GPU</td><td>Median error on held-out runs</td><td class="n">₹40,000</td></tr>
-      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/34">3</a></td><td>Fix TTFT under load</td><td>A laptop</td><td>Median TTFT error over 186 runs, today 29.0%</td><td class="n">₹60,000</td></tr>
-      <tr class="ours"><td><a href="https://github.com/inferphysics/lamport/issues/35">4</a></td><td>Transfer across models on AMD and B200</td><td>A laptop</td><td>Held-out-model error, today 29.4%</td><td class="n">₹60,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/36">5</a></td><td>New hardware</td><td>Public documentation</td><td>Validated machine file, share of sourced figures</td><td class="n">₹15,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/37">6</a></td><td>New models</td><td>A laptop</td><td>Exact parameter count, plus one published check</td><td class="n">₹15,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/38">7</a></td><td>Grow the corpus</td><td>Care with sources</td><td>Points accepted, held-out error</td><td class="n">₹15,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/39">8</a></td><td>Design the cheapest chip</td><td>A laptop</td><td>Cost of Llama-3.1-70B at 10 ms/token</td><td class="n">₹40,000</td></tr>
-      <tr><td><a href="https://github.com/inferphysics/lamport/issues/40">9</a></td><td>Make the planner faster</td><td>Rust</td><td>Benchmark time, results unchanged</td><td class="n">₹15,000</td></tr>
-    </tbody></table></div>
-    <p class="fine">Full rules and prize terms are in <a href="https://github.com/inferphysics/lamport/blob/main/HACKATHON.md">HACKATHON.md</a>. Maintainers can take part but can't win prizes.</p>
-  </section>
-
-  <section id="join">
-    <div class="head">
-      <div class="stack"><p class="label">How to join</p><h2>Four steps, <em>no sign-up form.</em></h2></div>
-      <div class="body"><p>Everything happens on GitHub. Questions and team-finding go in the repository's Discussions.</p></div>
-    </div>
-    <div class="steps">
-      <div><span class="k">01 / PICK</span><h3>Choose a challenge</h3><p>Comment on its issue, labelled <code>hackathon</code>, so others can see who is working on what.</p></div>
-      <div><span class="k">02 / BUILD</span><h3>Work on a fork</h3><p>Read CONTRIBUTING.md first: every figure needs a source, nothing is tuned to a test set, and the full gate must pass.</p></div>
-      <div><span class="k">03 / SCORE</span><h3>Run the scorer</h3><p><code>score.py &lt;challenge&gt;</code> prints your score and a leaderboard row.</p></div>
-      <div><span class="k">04 / SUBMIT</span><h3>Open a pull request</h3><p>Title it <code>[hackathon N] …</code> with the scorer output, exact commands and your environment. Merged entries join the leaderboard.</p></div>
-    </div>
-  </section>
-
   <div class="close" id="contact">
     <div class="stack">
-      <p class="label">Start tomorrow</p>
-      <h2 style="font-size:clamp(30px,3.6vw,48px)">Bring a GPU or a laptop, <em>leave a measured result.</em></h2>
-      <p style="color:var(--muted)">The hackathon opens on 13 December 2026. Read the rules, pick a challenge and say hello in Discussions.</p>
+      <p class="label">Get started</p>
+      <h2 style="font-size:clamp(30px,3.6vw,48px)">Plan your next deployment, <em>before you buy it.</em></h2>
+      <p style="color:var(--muted)">Install it from GitHub, start with the quickstart, and bring questions to Discussions.</p>
     </div>
-    <div class="cta col"><a class="btn primary" href="hackathon/">Hackathon details <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport/discussions/50">Discussions</a><a class="btn line" href="https://github.com/inferphysics/lamport/blob/main/docs/hackathon/leaderboard.md">Leaderboard</a></div>
+    <div class="cta col"><a class="btn primary" href="docs/">Documentation <span>→</span></a><a class="btn line" href="https://github.com/inferphysics/lamport">GitHub</a><a class="btn line" href="https://github.com/inferphysics/lamport/discussions">Discussions</a></div>
   </div>
 
   <!--zx:pager-->
-<nav class="zx-pager" aria-label="Pages"><a class="next" href="../lamport/hackathon/"><span><small>Next</small><b>Lamport · Hackathon</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
+<nav class="zx-pager" aria-label="Pages"><a class="next" href="../perch/"><span><small>Next</small><b>Perch</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></nav>
 <!--/zx:pager-->
 </div>
 

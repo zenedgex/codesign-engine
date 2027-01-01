@@ -3071,9 +3071,9 @@
 
 
 <h1 id="lamport-hackathon-make-llm-inference-planning-measurably-right">Lamport Hackathon: make LLM inference planning measurably right<a class="headerlink" href="#lamport-hackathon-make-llm-inference-planning-measurably-right" title="Permanent link">&para;</a></h1>
-<p><strong>13 December 2026 to 10 January 2027 (23:59 IST), online, open to anyone. Prize pool: ₹5,00,000.</strong> Lamport plans how to run large language models on GPUs and memory-centric chips: the split across devices, the memory placement, the hardware to buy or build. It already predicts published GPU results to within about 5–15%. This hackathon is about the parts no single team can do alone: measuring it on real hardware, closing its known accuracy gaps, and extending it to new chips and models.</p>
+<p><strong>13 December 2026 to 7 February 2027 (23:59 IST), online, open to anyone. Prize pool: ₹5,00,000.</strong> (Extended on 2 January 2027 from 10 January.) Lamport plans how to run large language models on GPUs and memory-centric chips: the split across devices, the memory placement, the hardware to buy or build. It already predicts published GPU results to within about 5–15%. This hackathon is about the parts no single team can do alone: measuring it on real hardware, closing its known accuracy gaps, and extending it to new chips and models.</p>
 <p>Every challenge has an <strong>objective score</strong> from a script in this repository, and a <strong>public leaderboard</strong>. Honest results count, including a measured loss. That is data the project needs.</p>
-<p>Every merged submission is credited in <code>CONTRIBUTORS.md</code> and in the results write-up. Results are announced by 24 January 2027.</p>
+<p>Every merged submission is credited in <code>CONTRIBUTORS.md</code> and in the results write-up. Results are announced by 21 February 2027, and prizes are paid in March 2027.</p>
 <h2 id="prizes-500000">Prizes: ₹5,00,000<a class="headerlink" href="#prizes-500000" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3118,19 +3118,19 @@
 <li>A prize goes to a merged submission that meets its challenge's bar. Challenges 3 and 4 must beat the baseline, including on the final held-out scoring.</li>
 <li>If no entry qualifies for a prize, the maintainers may move that amount to other qualifying entries, or not award it.</li>
 <li>For challenge 1, the best report is the most careful and reproducible one, not the largest speedup. A well-measured loss can win.</li>
-<li>Prizes are paid in Indian rupees. Winners provide the details needed for payment, and any taxes are the winner's responsibility.</li>
+<li>Prizes are paid in Indian rupees, in March 2027. Winners provide the details needed for payment, and any taxes are the winner's responsibility. Payment to winners outside India is being worked out (<a href="https://github.com/inferphysics/lamport/discussions/218">#218</a>).</li>
 <li>A team shares one prize. The maintainers' decisions are final.</li>
 <li>Maintainers and their close collaborators can take part, but can't win prizes.</li>
 </ul>
 <h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Pick a challenge below and comment on its issue (label <code>hackathon</code>) so others know.</li>
-<li>Do the work on a fork. Read <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/CONTRIBUTING.md">CONTRIBUTING.md</a> first: every figure needs a source, nothing may be tuned to a test set, and the full gate must pass.</li>
+<li>Do the work on a fork. Read <a href="https://github.com/inferphysics/lamport/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> first: every figure needs a source, nothing may be tuned to a test set, and the full gate must pass.</li>
 <li>Score it: <code>python experiments/hackathon/score.py &lt;challenge&gt; ...</code> prints your score and a leaderboard row.</li>
 <li>Open a pull request titled <code>[hackathon N] &lt;what you did&gt;</code>. Include the scorer's output, the exact commands, and your environment: hardware, engine version, driver.</li>
 <li>Maintainers re-run the scorer. Merged entries go on the <a href="../../hackathon/leaderboard/">leaderboard</a>.</li>
 </ol>
-<p><strong>Final scoring.</strong> Challenges 3 and 4 are also scored, after 10 January 2027, on runs published after 13 December 2026, which nobody could have fitted to. A submission that only fits today's data won't hold its place.</p>
+<p><strong>Final scoring.</strong> Challenges 3 and 4 are also scored, after 7 February 2027, on runs published after 13 December 2026, which nobody could have fitted to. A submission that only fits today's data won't hold its place.</p>
 <h2 id="the-challenges">The challenges<a class="headerlink" href="#the-challenges" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3252,7 +3252,7 @@
 <li><strong>One person or team per entry.</strong> Collaboration across entries is welcome; credit each other.</li>
 <li><strong>AI tools and AI agents are allowed</strong>, including entries written and submitted by agents. Say so in the PR. Credit goes to the GitHub user who submits the entry, not to the agent or tool: that user is responsible for it, is named on the leaderboard, receives any prize, and authors the commits.</li>
 <li>Maintainers' re-runs of the scorer are final. Entries with exactly the same score share the place, and any prize for it is split equally between them (changed on 17 December 2026; previously the earlier merged PR won).</li>
-<li>Be respectful and constructive in issues and reviews, as <a href="https://github.com/inferphysics/lamport/blob/v0.5.0/CONTRIBUTING.md">CONTRIBUTING.md</a> asks.</li>
+<li>Be respectful and constructive in issues and reviews, as <a href="https://github.com/inferphysics/lamport/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> asks.</li>
 </ul>
 <p>Questions and team-ups: <a href="https://discord.gg/d2A7356kfC">Discord</a> for quick questions, <a href="https://github.com/inferphysics/lamport/discussions">GitHub Discussions</a> for anything that should stay searchable. Comment on a challenge issue before starting work on it; rulings and scores are posted on GitHub, not on Discord.</p>
 

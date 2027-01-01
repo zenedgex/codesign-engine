@@ -3079,7 +3079,8 @@
 <li><code>backend</code>: an open backend;</li>
 <li><code>piece</code>, <code>plan</code>: something that compiles and runs on it, or that <code>estimate</code> accepts;</li>
 <li><code>step</code>: a valid <code>run</code> input;</li>
-<li><code>slow_step</code> (optional): a <code>run</code> input that takes at least about 0.1 s. It lets the suite hold an event pending. Without it, the pending-event checks are reported as <strong>skipped, not passed</strong>.</li>
+<li><code>held_step</code> and <code>release_step</code> (optional, together): <code>run</code> inputs. An event run with <code>held_step</code> stays pending until a <code>release_step</code> run is issued after it; <code>release_step</code> itself completes at once. They let the suite hold an event pending for exactly as long as a check needs, so the checks below don't depend on the host's speed or load (#470). The reference backend's are <code>{"hold": true}</code> and <code>{"release": true}</code>.</li>
+<li><code>slow_step</code> (optional): a <code>run</code> input that takes at least about 1 s, used when the fixture has no <code>held_step</code>. Timed holds can still race on a heavily loaded host. Without either, the pending-event checks are reported as <strong>skipped, not passed</strong>. Without it, the pending-event checks are reported as <strong>skipped, not passed</strong>.</li>
 </ul>
 <p><code>lamport hal-conformance vendor_module:fixture -o results.json</code> runs 12 checks, in process or, with <code>--remote</code>, through the HAL socket (§5). A backend conforms at its level when none fails:</p>
 <table>
