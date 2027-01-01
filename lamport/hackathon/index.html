@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Lamport Hackathon, 13 December 2026 to 10 January 2027: nine scored challenges in LLM inference planning, a public leaderboard and ₹5,00,000 in prizes. Online, open to anyone, most challenges need only a laptop.">
-<meta property="og:title" content="Lamport Hackathon: ₹5,00,000, 13 Dec 2026 to 10 Jan 2027">
-<meta property="og:description" content="Lamport Hackathon, 13 December 2026 to 10 January 2027: nine scored challenges in LLM inference planning, a public leaderboard and ₹5,00,000 in prizes. Online, open to anyone, most challenges need only a laptop.">
+<meta name="description" content="Lamport Hackathon, 13 December 2026 to 7 February 2027: nine scored challenges in LLM inference planning, a public leaderboard and ₹5,00,000 in prizes. Online, open to anyone, most challenges need only a laptop.">
+<meta property="og:title" content="Lamport Hackathon: ₹5,00,000, 13 Dec 2026 to 7 Feb 2027">
+<meta property="og:description" content="Lamport Hackathon, 13 December 2026 to 7 February 2027: nine scored challenges in LLM inference planning, a public leaderboard and ₹5,00,000 in prizes. Online, open to anyone, most challenges need only a laptop.">
 <meta property="og:image" content="https://zenedgex.in/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -255,8 +255,8 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
       <div class="clock__digits"><div><b id="cd-d">–</b><span>days</span></div><div><b id="cd-h">–</b><span>hours</span></div><div><b id="cd-m">–</b><span>min</span></div><div><b id="cd-s">–</b><span>sec</span></div></div>
       <dl class="facts">
         <div><dt>Opens</dt><dd>13 Dec 2026</dd></div>
-        <div><dt>Closes</dt><dd>10 Jan 2027, 23:59 IST</dd></div>
-        <div><dt>Results</dt><dd>by 24 Jan 2027</dd></div>
+        <div><dt>Closes</dt><dd>7 Feb 2027, 23:59 IST</dd></div>
+        <div><dt>Results</dt><dd>by 21 Feb 2027</dd></div>
         <div><dt>Prize pool</dt><dd>₹5,00,000</dd></div>
       </dl>
     </div>
@@ -283,9 +283,9 @@ code { font: 400 .88em var(--mono); background: var(--slab-2); border: 1px solid
     <ol class="tl">
       <li><time>12 Dec 2026</time><h3>Announced</h3><p>Rules, challenges, scoring scripts and baselines published.</p></li>
       <li class="on"><time>13 Dec 2026</time><h3>Opens</h3><p>Comment on a challenge issue and start work. Pull requests are accepted from today.</p></li>
-      <li><time>10 Jan 2027 · 23:59 IST</time><h3>Closes</h3><p>Submissions close. Open your pull request before then.</p></li>
-      <li><time>After 10 Jan</time><h3>Final scoring</h3><p>Challenges 3 and 4 are re-scored on runs published after 13 December, which nobody could have fitted to.</p></li>
-      <li><time>By 24 Jan 2027</time><h3>Results</h3><p>Winners announced in Discussions and on the <a href="/lamport/docs/hackathon/leaderboard/">leaderboard</a>. Every merged entry is credited.</p></li>
+      <li><time>7 Feb 2027 · 23:59 IST</time><h3>Closes</h3><p>Submissions close. Open your pull request before then.</p></li>
+      <li><time>After 7 Feb</time><h3>Final scoring</h3><p>Challenges 3 and 4 are re-scored on runs published after 13 December, which nobody could have fitted to.</p></li>
+      <li><time>By 21 Feb 2027</time><h3>Results</h3><p>Winners announced in Discussions and on the <a href="/lamport/docs/hackathon/leaderboard/">leaderboard</a>. Every merged entry is credited.</p></li>
     </ol>
   </section>
 
@@ -455,7 +455,7 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
       <div><p class="label">Judging</p><h2>Scripts score it. <em>Held-out data settles it.</em></h2></div>
       <div class="prose">
         <p>Every score comes from <code>experiments/hackathon/score.py</code>, re-run by a maintainer on the merged pull request. Those re-runs are final, and a tie goes to the earlier merged pull request.</p>
-        <p>Challenges 3 and 4 are re-scored after 10 January on runs published after 13 December. A change that only fits today's data won't hold its place, and both must still beat the baseline without making their guard metric worse.</p>
+        <p>Challenges 3 and 4 are re-scored after 7 February on runs published after 13 December. A change that only fits today's data won't hold its place, and both must still beat the baseline without making their guard metric worse.</p>
         <p>Challenge 1 is judged on care and reproducibility: matched devices, seeded requests, confidence intervals, a full environment record. The size of the speedup doesn't decide it.</p>
       </div>
     </div>
@@ -468,7 +468,7 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
       <div><h3>Honest results count</h3><p>A measured loss in challenge 1 is a valid entry, and can win.</p></div>
       <div><h3>Your data stays yours</h3><p>Don't submit anything received under NDA. The pre-commit hook refuses private vendor files.</p></div>
       <div><h3>Teams</h3><p>One person or team per entry. A team shares one prize. Collaborate across entries and credit each other.</p></div>
-      <div><h3>Payment</h3><p>Prizes are paid in Indian rupees. Winners provide the details needed for payment; taxes are the winner's responsibility.</p></div>
+      <div><h3>Payment</h3><p>Prizes are paid in Indian rupees, in March 2027. Winners provide the details needed for payment; taxes are the winner's responsibility. Payment outside India: <a href="https://github.com/inferphysics/lamport/discussions/218">discussion #218</a>.</p></div>
       <div><h3>Unclaimed prizes</h3><p>If no entry meets a prize's bar, the maintainers may move it to other qualifying entries or not award it.</p></div>
       <div><h3>Eligibility</h3><p>Anyone can take part. Maintainers and close collaborators can enter but can't win prizes.</p></div>
       <div><h3>Conduct</h3><p>Be respectful and constructive in issues and reviews. The maintainers' decisions are final.</p></div>
@@ -480,7 +480,7 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
     <div class="faq">
       <details><summary>Do I need a GPU?</summary><p>No. Challenges 3 to 9 and all five good first issues run on a laptop. Only challenges 1 and 2 need a GPU, and any GPU that runs vLLM or SGLang counts.</p></details>
       <details><summary>I've never worked on inference systems. Can I take part?</summary><p>Yes. Start with a good first issue, or with challenge 5 or 7, which reward careful reading of public sources more than systems experience.</p></details>
-      <details><summary>Can I join after it opens?</summary><p>Yes, any time before 10 January 2027, 23:59 IST.</p></details>
+      <details><summary>Can I join after it opens?</summary><p>Yes, any time before 7 February 2027, 23:59 IST.</p></details>
       <details><summary>Can I enter more than one challenge?</summary><p>Yes. Each entry is scored in its own challenge.</p></details>
       <details><summary>What if Lamport's plan loses in my A/B test?</summary><p>Submit it. A careful measured loss is exactly the data the project needs, and it can win challenge 1.</p></details>
       <details><summary>Why re-score challenges 3 and 4 on new data?</summary><p>So that the winning change explains how the hardware behaves, rather than fitting the runs that were public during the hackathon.</p></details>
@@ -505,7 +505,7 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
 </main>
 </div>
 <div class="zx-footer"><div class="zx-footer__in"><footer>
-    <span>© 2026 ZenEdgeX · Lamport Hackathon, 13 Dec 2026 to 10 Jan 2027</span>
+    <span>© 2026 ZenEdgeX · Lamport Hackathon, 13 Dec 2026 to 7 Feb 2027</span>
     <!--zx:footnav-->
 <nav aria-label="Footer"><a href="../../lamport/">Lamport</a><a href="../../research/">Research</a><a href="../../labs/">Labs</a><a href="../../contact/">Contact</a><a href="mailto:hello@zenedgex.in">hello@zenedgex.in</a></nav>
 <!--/zx:footnav-->
@@ -514,14 +514,14 @@ python experiments/hackathon/score.py chip sizing.json silicon/&lt;yours&gt;.yam
 <script>
 (() => {
   // Countdown in IST: to the opening, then to the close, then a closed state.
-  const OPEN = Date.parse('2026-12-13T00:00:00+05:30'), CLOSE = Date.parse('2027-01-10T23:59:00+05:30');
+  const OPEN = Date.parse('2026-12-13T00:00:00+05:30'), CLOSE = Date.parse('2027-02-07T23:59:00+05:30');
   const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
   function tick() {
     const now = Date.now();
     let target, label, phase;
     if (now < OPEN) { target = OPEN; label = 'Opens in'; phase = 'Opens 13 December 2026'; }
-    else if (now < CLOSE) { target = CLOSE; label = 'Closes in'; phase = 'Open now · closes 10 January 2027'; }
-    else { label = 'Submissions closed'; phase = 'Closed · results by 24 January 2027'; }
+    else if (now < CLOSE) { target = CLOSE; label = 'Closes in'; phase = 'Open now · closes 7 February 2027'; }
+    else { label = 'Submissions closed'; phase = 'Closed · results by 21 February 2027'; }
     $('clock-label').textContent = label; $('phase').textContent = phase;
     const s = target ? Math.max(0, Math.floor((target - now) / 1000)) : 0;
     $('cd-d').textContent = Math.floor(s / 86400); $('cd-h').textContent = pad(Math.floor(s / 3600) % 24);
